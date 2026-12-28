@@ -230,6 +230,85 @@ No preparation for the first class. Bring a laptop, paper, and a pen, and start 
 2.  What does the algorithm become when $T$ is almost 0? When $T$ is huge?
 3.  Why must the algorithm store the best solution separately from the current one?
 
+## Linear algebra refresher {#linear-algebra}
+
+*Reading time: about 25 minutes in total. Read Parts 1 to 3 before Lecture 17 (March 16), Part 4 before Lecture 20 (April 6), and Part 5 before Lecture 21 (April 8). The midterm does not use it.*
+
+Linear algebra is not a prerequisite of this course. The five ideas below are what Lectures 17 to 28 use. If they are all new to you, watch chapters 3, 4 and 14 of [*Essence of linear algebra*](https://3blue1brown.com/topics/linear-algebra) first (optional). One small matrix is the example in all of them:
+
+$$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$$
+
+### Part 1: Products, and why shapes come first
+
+Entry $(i,j)$ of the product $AB$ is row $i$ of $A$ times column $j$ of $B$: multiply entry by entry and add. For example
+
+$$A\begin{pmatrix}1\\4\end{pmatrix}=\begin{pmatrix}2\cdot1+1\cdot4\\1\cdot1+2\cdot4\end{pmatrix}=\begin{pmatrix}6\\9\end{pmatrix}.$$
+
+-   The inner sizes must agree: $(n\times p)$ times $(p\times k)$ gives $(n\times k)$. Write the shapes down before you compute.
+-   The order matters: in general $AB\ne BA$. A transpose reverses the order: $(AB)^\top=B^\top A^\top$.
+-   In R, `A %*% B` is the matrix product, but `A * B` multiplies entry by entry. `crossprod(A, B)` is $A^\top B$, and `tcrossprod(A, B)` is $AB^\top$.
+
+### Part 2: Linear systems
+
+Solving $Ax=b$ means finding the $x$ that $A$ turns into $b$. For $b=(3,3)$ the answer is $x=(1,1)$.
+
+-   A square matrix is **singular** if one of its columns is a combination of the others. Then $Ax=b$ has no solution or infinitely many. Otherwise there is exactly one, written $x=A^{-1}b$. In R: `solve(A, b)`.
+-   **Least squares** also leads to a linear system, the normal equations $X^\top X\,\beta=X^\top y$. R's `lm()` does not solve them directly. It writes $X=QR$, where $R$ is triangular and $Q$ is **orthogonal**: its columns have length 1 and are perpendicular to each other.
+
+### Part 3: How large is a vector, and how much does a matrix stretch?
+
+-   The **norm** of a vector is its length, $\|x\|=\sqrt{x_1^2+\dots+x_p^2}$. In R: `sqrt(sum(x^2))`.
+-   The norm of a matrix is its largest stretch, $\|A\|=\max_{x\ne0}\|Ax\|/\|x\|$. This is why $\|Ax\|\le\|A\|\,\|x\|$ for every $x$. In R: `norm(A, "2")`.
+-   Our $A$ stretches $(1,1)$ to $(3,3)$, a factor of 3, and it stretches no vector by more. So $\|A\|=3$. In the same way $\|A^{-1}\|=1$. Lecture 17 explains why the product $\|A\|\,\|A^{-1}\|$ tells how much an input error can grow.
+
+### Part 4: Eigenvectors, the directions that stay
+
+An **eigenvector** $v\ne0$ keeps its direction when it is multiplied by the matrix: $Av=\lambda v$. The number $\lambda$ is its **eigenvalue**. Our matrix has two such directions:
+
+$$A\begin{pmatrix}1\\1\end{pmatrix}=3\begin{pmatrix}1\\1\end{pmatrix},\qquad A\begin{pmatrix}1\\-1\end{pmatrix}=1\begin{pmatrix}1\\-1\end{pmatrix}.$$
+
+-   Multiply again and again: $A^kv=\lambda^kv$. This grows if $|\lambda|>1$ and dies out if $|\lambda|<1$. Many iterative methods are explained by this one line.
+-   A **symmetric** $p\times p$ matrix has $p$ perpendicular eigenvectors. Every vector is a sum of pieces in these directions, and each piece can be followed on its own.
+
+### Part 5: Gradients with vectors and matrices
+
+The **gradient** $\nabla f(x)$ collects the partial derivatives of $f$. It points in the direction of steepest increase, and it is zero at a minimum. It always has the **same shape as the variable**: a vector for a vector, a matrix for a matrix.
+
+| Function | Gradient | The same rule for numbers |
+|:--|:--|:--|
+| $b^\top x$ | $b$ | $(bx)'=b$ |
+| $\tfrac12x^\top Ax$, with $A$ symmetric | $Ax$ | $(\tfrac12ax^2)'=ax$ |
+| $\tfrac12\|X\beta-y\|^2$, for the variable $\beta$ | $X^\top(X\beta-y)$ | $\big(\tfrac12(x\beta-y)^2\big)'=x(x\beta-y)$ |
+
+-   The last row is the **chain rule**. With matrices, the shapes tell you the order of the factors and where a transpose is needed.
+-   The **Hessian** $\nabla^2f$ is the matrix of second derivatives. In the second row it is $A$.
+
+### The example in R
+
+```{r}
+A <- matrix(c(2, 1, 1, 2), nrow = 2)
+A %*% c(1, 4)                       # Part 1
+solve(A, c(3, 3))                   # Part 2
+c(norm(A, "2"), norm(solve(A), "2"))  # Part 3
+eigen(A)                            # Part 4: eigenvectors scaled to length 1
+```
+
+**Check yourself:**
+
+1.  $X$ is a $100\times3$ matrix and $y$ is a column with 100 numbers. Which of $X^\top y$, $Xy$ and $X^\top X$ exist, and what are their shapes?
+2.  Let $B=\begin{pmatrix}4&0\\0&0.5\end{pmatrix}$. What are its eigenvalues, $\|B\|$ and $\|B^{-1}\|$?
+3.  Start with $x=(1,1)$ and multiply by $B$ many times. In which direction does the result point?
+4.  What is the gradient of $f(x)=\tfrac12x^\top Bx$ at $x=(1,2)$, and where is it zero?
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+1.  $X^\top y$ is $3\times1$ and $X^\top X$ is $3\times3$. $Xy$ does not exist, because $3\ne100$.
+2.  The eigenvalues are 4 and 0.5. $\|B\|=4$. $B^{-1}$ has 0.25 and 2 on its diagonal, so $\|B^{-1}\|=2$.
+3.  $B^kx=(4^k,\,0.5^k)$, so it points more and more along the first axis, the eigenvector with the largest eigenvalue.
+4.  $Bx=(4,\,1)$. It is zero only at $x=(0,0)$, the minimum.
+:::
+
 ## Week 8: March 9 and 11
 
 *Reading time: about 35 minutes.*
@@ -254,7 +333,7 @@ In class, closed book, Lectures 1 to 14. Use the checklist at the end of the [Le
 
 ## Week 9: March 16
 
-*Reading time: about 30 minutes.*
+*Reading time: about 45 minutes.*
 
 No class on Thursday, March 18 (Spring Break), Tuesday, March 23 (Spring Break), and Thursday, March 25 (Easter Break).
 
@@ -264,6 +343,7 @@ No class on Thursday, March 18 (Spring Break), Tuesday, March 23 (Spring Break),
 
 **Read:**
 
+-   The [linear algebra refresher](#linear-algebra), Parts 1 to 3 (15 min).
 -   [Heath, *Scientific Computing*, slides for Chapter 1](https://classpages.cselabs.umn.edu/Fall-2021/csci5304/HeathSlides/chap01.pdf): slides 13 to 23, on forward and backward error, conditioning, and stability (25 min).
 -   R help page `?rcond`, the first paragraphs (5 min).
 
@@ -308,7 +388,7 @@ No class on Thursday, March 18 (Spring Break), Tuesday, March 23 (Spring Break),
 
 ## Week 11: April 6 and 8
 
-*Reading time: about 50 minutes.*
+*Reading time: about 60 minutes.*
 
 ### Lecture 20 (Tuesday): [Sparse Computation and PageRank](slides/20-sparse.qmd)
 
@@ -316,6 +396,7 @@ No class on Thursday, March 18 (Spring Break), Tuesday, March 23 (Spring Break),
 
 **Read:**
 
+-   The [linear algebra refresher](#linear-algebra), Part 4 (5 min).
 -   [Brin and Page (1998), *The Anatomy of a Large-Scale Hypertextual Web Search Engine*](https://www2.math.upenn.edu/~kazdan/210/LectureNotes/Google/Brin-Page.html): Section 2.1 only (10 min). Their ranks add up to the number of pages; ours add up to 1.
 -   [*Introduction to the Matrix package*](https://cran.r-project.org/web/packages/Matrix/vignettes/Introduction.pdf): the part on sparse matrices, triplets and compressed columns (15 min).
 
@@ -329,6 +410,7 @@ No class on Thursday, March 18 (Spring Break), Tuesday, March 23 (Spring Break),
 
 **Read:**
 
+-   The [linear algebra refresher](#linear-algebra), Part 5 (5 min).
 -   [CS231n notes, "Optimization: Stochastic Gradient Descent"](https://cs231n.github.io/optimization-1/): from "Computing the gradient" to the end (15 min).
 -   [Goh, *Why Momentum Really Works*](https://distill.pub/2017/momentum/): the introduction and "First Steps: Gradient Descent" (10 min). Move the sliders for the step size.
 
