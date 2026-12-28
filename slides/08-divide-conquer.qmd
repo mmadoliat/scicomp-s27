@@ -1,0 +1,842 @@
+---
+title: "Divide and Conquer 🧩"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/08-divide-conquer/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 8: Divide and Conquer
+
+<h2> Divide, conquer, combine </h2>
+<h2> Merge sort and the price of merging </h2>
+<h2> Recursion trees and the master theorem </h2>
+<h2> A richer combine step: rank correlation and closest pairs </h2>
+
+::: notes
+- Pacing (Thursday, 75 minutes, no quiz): opening and template ~8 | binary search and merging ~10 | merge sort, animation, check ~10 | recurrences, tree, master theorem ~12 | group activity and its check ~15 | inversions and Kendall's tau ~9 | closest pair ~5 | limits, package, wrap-up ~6.
+- The two preparation questions are answered on "How Do You Merge Two Sorted Vectors?" and "What Is T(8)?". Ask students for their answers before you show those slides.
+- This is a full lecture. If you are more than 5 minutes behind after the activity, skip in this order: "Closest Pair in Ten Lines", "Seven Neighbors Are Enough", "Recursion Meets Reality in R". Show only the strip picture and say in one sentence why the strip is cheap.
+- "Explain It Without a Computer" is homework. Discuss the key in the next class.
+:::
+
+## Do Two Risk Models Agree?
+
+Two models score the same patients. **How often do they put two patients in a different order?** That is what Kendall's rank correlation $\tau$ measures.
+
+```{r}
+set.seed(6008)
+kendall_time <- function(n) {
+  x <- rnorm(n); y <- x + rnorm(n)                    # two related scores
+  min(replicate(5, system.time(cor(x, y, method = "kendall"))[["user.self"]]))
+}
+sec <- sapply(c("n=2000" = 2000, "n=4000" = 4000), kendall_time)
+c(sec, ratio = sec[[2]] / sec[[1]])                   # CPU seconds, doubling ratio
+```
+
+- Twice the patients, about four times the time: `cor()` looks at **all pairs** of patients.
+- For a **million** patients that predicts about `r sprintf("%.0f", sec[2] * 250^2 / 3600)` hours.
+
+::: question
+Sorting a million numbers takes a moment. Can we count disagreements **while sorting**?
+:::
+
+::: notes
+- Lecture 5 in action: two timings and the exponent give a prediction. From 4,000 to 1,000,000 is a factor of 250, so 250^2 = 62,500 times longer.
+- By the end of the lecture we compute the same number for large n in seconds, in plain R.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. name the **divide**, **conquer** and **combine** steps and the **base case** of an algorithm;
+2. run **merge sort** by hand and count its comparisons;
+3. turn an algorithm into a **recurrence** and solve it with a **recursion tree**;
+4. use the **master theorem**;
+5. **design a combine step** for a new problem;
+6. say when divide and conquer does **not** help.
+
+## The Template
+
+::: algo
+Solve a problem of size $n$:
+
+1. **Base case:** if $n$ is small, answer directly.
+2. **Divide** the input into $a$ smaller problems of the same kind, each of size $n/b$.
+3. **Conquer:** solve each one with the same function.
+4. **Combine** their answers into the answer for $n$.
+:::
+
+- If dividing and combining cost $f(n)$, the total cost follows the **recurrence**
+$$T(n)=a\,T(n/b)+f(n).$$
+
+- When you design such an algorithm, assume that the recursive calls **already work**. The only thing left to invent is the combine step.
+
+::: notes
+- "Assume the recursive calls work" is induction. Students who try to follow every call in their head get lost; students who trust the smaller answer do not.
+- a counts the subproblems that are really solved, not the pieces. Binary search has two pieces and a = 1.
+:::
+
+## Warm-Up: Binary Search
+
+Find a target in a **sorted** vector: look at the middle, throw half away.
+
+```{r}
+binary_search <- function(x, target) {
+  lo <- 1; hi <- length(x); steps <- 0
+  while (lo <= hi) {
+    mid <- (lo + hi) %/% 2; steps <- steps + 1
+    if (x[mid] == target) return(c(position = mid, steps = steps))
+    if (x[mid] < target) lo <- mid + 1 else hi <- mid - 1
+  }
+  c(position = NA, steps = steps)
+}
+x <- seq(2, 2e6, by = 2)                              # one million sorted values
+rbind(found = binary_search(x, 1234568), missing = binary_search(x, 7))
+```
+
+- One subproblem of half the size: $T(n)=T(n/2)+1$, at most $\lfloor\log_2 n\rfloor+1$ steps.
+
+::: question
+The vector is **not** sorted. Is it worth sorting first for one look-up? For a million look-ups?
+:::
+
+::: notes
+- For one million values at most 20 steps.
+- One look-up: no, sorting costs n log n and a linear scan costs n. Many look-ups: yes. Base R does this with findInterval().
+- Common bugs: forgetting + 1 or - 1 (endless loop), and `lo < hi` instead of `lo <= hi` (misses the last candidate).
+:::
+
+## How Do You Merge Two Sorted Vectors?
+
+Compare the two **front** values, take the smaller one, move on.
+
+```{r}
+merge_two <- function(left, right) {
+  out <- numeric(length(left) + length(right)); i <- j <- 1
+  for (k in seq_along(out)) {
+    take_left <- j > length(right) || (i <= length(left) && left[i] <= right[j])
+    if (take_left) { out[k] <- left[i];  i <- i + 1 }
+    else           { out[k] <- right[j]; j <- j + 1 }
+  }
+  out
+}
+merge_two(c(2, 5, 8, 9), c(1, 3, 4, 7))
+```
+
+- Every comparison puts **one** value in its final place. The last value needs no comparison.
+- So two sorted vectors with $n$ values in total need **at most $n-1$** comparisons.
+
+::: notes
+- This answers the first preparation question. Ask for the best case: if every left value is smaller than every right value, n/2 comparisons are enough.
+- Why is it correct? At every moment, the smallest value that is not yet placed must be at the front of one of the two vectors. That sentence is the loop invariant.
+- `left[i] <= right[j]`: with ties we take the left value. That makes the sort stable, and it matters again when we count inversions.
+:::
+
+## Merging, One Comparison at a Time
+
+```{r}
+#| label: merge-anim
+#| opts.label: anim
+#| interval: 1.5
+#| fig-asp: 0.45
+#| fig-alt: Two sorted vectors are merged with two pointers; each comparison moves one value into the output
+L <- c(2, 5, 8, 9); R <- c(1, 3, 4, 7)
+draw_merge <- function(i, j, out, title, cmp) {
+  par(mar = c(0.5, 0.5, 3, 0.5)); plot(NULL, xlim = c(0, 12.4), ylim = c(0, 6.2), axes = FALSE, xlab = "", ylab = "", main = title, cex.main = 1.8)
+  tile <- function(x, y, lab, col, tc = "black") { rect(x - .45, y - .5, x + .45, y + .5, col = col, border = "white", lwd = 2); text(x, y, lab, cex = 2.2, font = 2, col = tc) }
+  side <- function(v, p, y, name) {
+    text(1.9, y, name, cex = 1.8, pos = 2)
+    for (k in 1:4) tile(1.9 + k, y, v[k], if (k < p) "#E0E0E0" else if (k == p) "#FFCC00" else "#A7D5E8", if (k < p) "grey65" else "black")
+    if (p <= 4) text(1.9 + p, y - .85, "front", cex = 1.4, col = "#e36414", font = 2)
+  }
+  side(L, i, 5.2, "left"); side(R, j, 3.1, "right"); text(1.9, .9, "output", cex = 1.8, pos = 2)
+  rect(2.45 + 0:7, .4, 3.35 + 0:7, 1.4, border = "grey70", lwd = 2)
+  for (k in seq_along(out)) tile(1.9 + k, .9, out[k], "#003366", "white")
+  text(9.7, 5.2, "comparisons", cex = 1.8); text(9.7, 4.1, cmp, cex = 4, font = 2, col = "#e36414")
+}
+i <- j <- 1; out <- c(); cmp <- 0
+draw_merge(i, j, out, "Two sorted vectors. Only the two front values matter.", cmp)
+for (k in 1:8) {
+  both <- i <= 4 && j <= 4; cmp <- cmp + both
+  left_wins <- j > 4 || (i <= 4 && L[i] <= R[j])
+  txt <- if (both) sprintf("Compared %g and %g: %g moved to the output.", L[i], R[j], min(L[i], R[j])) else sprintf("One vector is empty: copied %g, no comparison.", c(L[i], R[j])[2 - left_wins])
+  if (left_wins) { out <- c(out, L[i]); i <- i + 1 } else { out <- c(out, R[j]); j <- j + 1 }
+  draw_merge(i, j, out, txt, cmp)
+}
+```
+
+::: notes
+- Step manually. The title says what just happened, the gold tiles are the two values that are compared next. Before each click ask: which one will move?
+- Count at the end: 8 values, 6 comparisons, at most 7 would be possible.
+- We never look inside a vector. Sortedness guarantees that the front is the smallest remaining value. This is what the recursive calls have paid for.
+:::
+
+## Merge Sort
+
+```{r}
+merge_sort <- function(x) {
+  n <- length(x)
+  if (n <= 1) return(x)                               # base case: already sorted
+  m     <- n %/% 2                                    # divide
+  left  <- merge_sort(x[1:m])                         # conquer
+  right <- merge_sort(x[(m + 1):n])
+  merge_two(left, right)                              # combine
+}
+merge_sort(c(8, 3, 2, 9, 7, 1, 5, 4))
+```
+
+```{r}
+set.seed(6008)
+all(replicate(300, { x <- sample(-20:20, sample(0:40, 1), replace = TRUE)   # with ties
+                     all(merge_sort(x) == sort(x)) }))
+```
+
+::: question
+What happens if the base case is `if (n == 0) return(x)`?
+:::
+
+::: notes
+- With n == 0 as the only base case, a vector of length 1 gives m = 0, and the recursion misbehaves: x[1:0] is c(x[1], nothing), so the size never shrinks and R stops with an error about nested evaluation.
+- The dividing step is trivial, all the work is in the combine step. Quicksort is the opposite: the work is in dividing.
+:::
+
+## Level by Level
+
+```{r}
+#| label: sort-anim
+#| opts.label: anim
+#| interval: 1.0
+#| fig-asp: 0.45
+#| fig-alt: Bars of sixteen values become sorted blocks of size 2, 4, 8 and 16 while the comparison count grows
+set.seed(6025); v <- sample(16)
+count_merge <- function(a, b) { i <- j <- 1; n <- 0; while (i <= length(a) && j <= length(b)) { n <- n + 1; if (a[i] <= b[j]) i <- i + 1 else j <- j + 1 }; n }
+draw_bars <- function(v, size, active, total, title) {
+  par(mar = c(1, 1, 3, 1)); plot(NULL, xlim = c(0.2, 20.5), ylim = c(-1.6, 17), axes = FALSE, xlab = "", ylab = "", main = title, cex.main = 1.7)
+  col <- ifelse(seq_along(v) %in% active, "#FFCC00", "#A7D5E8"); if (size == 16) col[] <- "#003366"
+  rect(1:16 - .42, 0, 1:16 + .42, v, col = col, border = NA); text(1:16, v + .6, v, cex = 1.3)
+  st <- seq(1, 16, by = size); segments(st - .35, -.7, st + size - 1 + .35, -.7, lwd = 6, col = "#003366")
+  text(18.6, 12, "comparisons", cex = 1.6); text(18.6, 9.6, total, cex = 3.6, font = 2, col = "#e36414")
+}
+total <- 0; draw_bars(v, 1, 0, 0, "Sixteen values: sixteen sorted blocks of length 1")
+for (size in c(1, 2, 4, 8)) for (s in seq(1, 16, by = 2 * size)) {
+  a <- v[s:(s + size - 1)]; b <- v[(s + size):(s + 2 * size - 1)]; k <- count_merge(a, b); total <- total + k
+  v[s:(s + 2 * size - 1)] <- sort(c(a, b))
+  done <- s + 2 * size > 16
+  draw_bars(v, if (done) 2 * size else size, s:(s + 2 * size - 1), total,
+            sprintf("Merged two blocks of %d: %d comparison%s.%s", size, k, if (k > 1) "s" else "", if (!done) "" else if (size == 8) " Everything is sorted." else sprintf(" Now every block of %d is sorted.", 2 * size)))
+}
+```
+
+::: notes
+- The blue line under the bars shows the sorted blocks. Each pass over the 16 values doubles their length: 1, 2, 4, 8, 16, so log2(16) = 4 passes.
+- One pass costs fewer than 16 comparisons, whatever the block size. Work per level about n, number of levels log2(n).
+- The recursive program does the same merges in a different order: it finishes the left half completely before it starts the right half. The count is the same.
+- Ask before the end: how many comparisons would all pairs need? 16 * 15 / 2 = 120.
+:::
+
+# Recurrences
+
+## What Is $T(8)$?
+
+Merging $n$ values costs at most $n$ steps: $T(n)=2\,T(n/2)+n$ with $T(1)=0$.
+
+$$T(2)=2\cdot0+2=2,\qquad T(4)=2\cdot2+4=8,\qquad T(8)=2\cdot8+8=\mathbf{24}.$$
+
+```{r}
+T_rec <- function(n) if (n == 1) 0 else 2 * T_rec(n / 2) + n
+n <- 2^(0:10)
+rbind(n = n, T = sapply(n, T_rec), n_log2_n = n * log2(n))[, c(2, 3, 4, 5, 8, 11)]
+```
+
+- The pattern is $T(n)=n\log_2 n$. **Check it by induction:** if it holds for $n/2$, then
+
+$$T(n)=2\cdot\frac n2\log_2\frac n2+n=n(\log_2 n-1)+n=n\log_2 n .$$
+
+::: notes
+- This answers the second preparation question.
+- Method: compute small cases, guess, verify by substitution. It works for any recurrence, also when the master theorem does not apply.
+- For n that is not a power of 2 the halves differ by one. The growth rate stays the same.
+:::
+
+## The Recursion Tree
+
+```{r}
+#| label: tree
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.32
+#| out-width: 84%
+par(mar = c(0, 0, 0, 0)); plot(NULL, xlim = c(-1.6, 21.5), ylim = c(0.5, 5), axes = FALSE, xlab = "", ylab = "")
+ys <- c(4, 3, 2, 1); cen <- lapply(0:3, function(l) (seq_len(2^l) - .5) * 16 / 2^l)
+for (l in 1:3) segments(cen[[l + 1]], ys[l + 1] + .3, rep(cen[[l]], each = 2), ys[l] - .3, col = "grey60", lwd = 2)
+for (l in 0:3) { w <- c(3.2, 2.2, 1.4, .8)[l + 1]; k <- 2^(3 - l)
+  rect(cen[[l + 1]] - w / 2, ys[l + 1] - .3, cen[[l + 1]] + w / 2, ys[l + 1] + .3, col = c("#003366", "#003366", "#003366", "#A7D5E8")[l + 1], border = "white")
+  text(cen[[l + 1]], ys[l + 1], k, col = if (l == 3) "black" else "white", cex = 2, font = 2)
+  text(-1.5, ys[l + 1], paste("level", l), cex = 1.7, adj = 0)
+  text(18.3, ys[l + 1], c("1 x 8 = 8", "2 x 4 = 8", "4 x 2 = 8", "8 x T(1) = 0")[l + 1], cex = 1.8, adj = 0.5) }
+text(18.3, 4.75, "work per level", cex = 1.7, font = 2); text(8, 4.75, "size of each subproblem", cex = 1.7, font = 2)
+```
+
+1. Write the **size** of the subproblem in every node, and the **work of that node alone** next to it.
+2. Add up each **level**: here every level costs $n=8$.
+3. Multiply by the number of levels: $\log_2 8=3$ levels with work, $3\cdot 8=24$.
+
+::: alert
+In general, level $k$ has $a^k$ nodes of size $n/b^k$. Draw two levels, find the pattern, sum over $k$.
+:::
+
+::: notes
+- Students often count the levels wrong. For n = 8 there are 4 rows in the picture and 3 of them do merging work.
+- This picture is the expected answer format on exams: tree, work per level, sum.
+:::
+
+## Three Shapes of Trees
+
+Work per level for $T(n)=a\,T(n/2)+n$ with $n=64$:
+
+```{r}
+#| label: shapes
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.32
+#| out-width: 88%
+par(mfrow = c(1, 3), mar = c(4.5, 6, 3.5, 1), las = 1)
+for (a in c(1, 2, 4)) { w <- a^(0:6) * 64 / 2^(0:6)
+  barplot(w, names.arg = 0:6, col = c("#A7D5E8", "#FFCC00", "#003366")[match(a, c(1, 2, 4))], border = "white", xlab = "level", ylab = "", cex.lab = 1.9, cex.axis = 1.6, cex.names = 1.6,
+          main = c("a = 1: the root dominates", "a = 2: all levels are equal", "a = 4: the leaves dominate")[match(a, c(1, 2, 4))], cex.main = 1.9) }
+```
+
+- $a=1$: $\;n+\frac n2+\frac n4+\cdots<2n$, so $\Theta(n)$. We met this sum in Lecture 5.
+- $a=2$: $\;n$ on each of about $\log_2 n$ levels, so $\Theta(n\log n)$.
+- $a=4$: $\;n+2n+4n+\cdots$, dominated by the last level with $4^{\log_2 n}=n^2$ leaves, so $\Theta(n^2)$.
+
+::: notes
+- The number of leaves is a^(log_b n) = n^(log_b a). Verify it once on the board by taking logs of both sides.
+- Mind the vertical axes: the three panels have different scales.
+- Everything in the master theorem is on this slide: does the root win, do the leaves win, or is it a tie?
+:::
+
+## The Master Theorem
+
+::: fact
+Let $T(n)=a\,T(n/b)+\Theta(n^d)$ with $a\ge1$, $b>1$, $d\ge0$. Compare $d$ with $\log_b a$:
+
+- $d>\log_b a$: the root dominates, $T(n)=\Theta(n^d)$;
+- $d=\log_b a$: a tie, $T(n)=\Theta(n^d\log n)$;
+- $d<\log_b a$: the leaves dominate, $T(n)=\Theta(n^{\log_b a})$.
+:::
+
+::: midi
+| Algorithm | $a$ | $b$ | $d$ | $\log_b a$ | $T(n)$ |
+|:------------------------|:--:|:--:|:--:|:---:|:------|
+| Binary search | 1 | 2 | 0 | 0 | $\Theta(\log n)$ |
+| Merge sort | 2 | 2 | 1 | 1 | $\Theta(n\log n)$ |
+| Karatsuba: multiply two $n$-digit numbers | 3 | 2 | 1 | 1.585 | $\Theta(n^{1.585})$ |
+| Matrix product, 8 half-size products | 8 | 2 | 2 | 3 | $\Theta(n^3)$ |
+| Matrix product, Strassen | 7 | 2 | 2 | 2.807 | $\Theta(n^{2.807})$ |
+:::
+
+::: notes
+- We use the theorem and do not prove it. The three bar plots are the idea of the proof: a geometric sum that decreases, stays constant, or increases.
+- Ask: T(n) = 2T(n/2) + n^2? d = 2 > 1, so n^2. T(n) = 2T(n/2) + 1? d = 0 < 1, so n.
+- It does not cover T(n) = T(n-1) + n or T(n) = 2T(n/2) + n log n. The tree method still works there.
+:::
+
+## Group Activity: Invent the Combine Step
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of three (in a pair, one person solves both halves): a **left** solver, a **right** solver and a **combiner**.
+
+The level of a lake is measured every day; $x_i$ is the change on day $i$ (cm). Find the run of **consecutive** days with the **largest total rise**:
+
+$$x=(\,3,\,-5,\,4,\,-1\;\mid\;2,\,1,\,-6,\,5\,)$$
+
+1. **(3 min)** Left and right solve their own half: the best run inside days 1 to 4, and inside days 5 to 8. The combiner finds the best run that **crosses the middle**.
+2. **(4 min)** Combiner: explain how to find the best crossing run **without trying all start and end days**. How much work is it for $n$ days?
+3. **(5 min)** Together: write the base case and the recurrence, draw two levels of the tree, and give $T(n)$. What would $T(n)$ be if the combiner tried **all** pairs of start and end days?
+:::
+
+::: notes
+- Left: 4 (day 3 alone). Right: 5 (day 8 alone). Crossing: 3 + 3 = 6 (days 3 to 6). The answer is 6, and neither half can see it.
+- Key insight: a crossing run is a run that ends at day m plus a run that starts at day m + 1. The two parts can be optimized separately, with one running sum to the left and one to the right. Work n.
+- T(n) = 2T(n/2) + n, so n log n. With all pairs, the combine step costs (n/2)^2, d = 2, the root dominates, and T(n) is of order n^2: no gain over brute force.
+- Typical mistake: combining only the two best runs of the halves (4 and 5) and forgetting the crossing ones.
+:::
+
+## Checking the Activity With Code
+
+```{r}
+max_run <- function(x) {
+  n <- length(x); m <- n %/% 2
+  if (n == 1) return(x)
+  crossing <- max(cumsum(x[m:1])) + max(cumsum(x[(m + 1):n]))    # left part + right part
+  max(max_run(x[1:m]), max_run(x[(m + 1):n]), crossing)
+}
+max_run(c(3, -5, 4, -1, 2, 1, -6, 5))
+```
+
+An oracle that looks at **all** pairs of start and end days (Lecture 6):
+
+```{r}
+max_run_brute <- function(x) {
+  S <- c(0, cumsum(x)); D <- outer(S, S, "-")            # D[j+1, i] = x[i] + ... + x[j]
+  max(D[lower.tri(D)])
+}
+set.seed(6008)
+all(replicate(500, { x <- sample(-9:9, sample(1:12, 1), replace = TRUE)
+                     max_run(x) == max_run_brute(x) }))
+```
+
+- `cumsum(x[m:1])` walks from the middle to the **left**: one pass, all possible starting days.
+
+::: notes
+- The oracle uses prefix sums: the sum of days i to j is S[j] - S[i-1], so all runs are differences of prefix sums.
+- If all changes are negative, the function returns the least negative day. Is that what we want, or should "no rise" be 0? Decide before you test.
+- A single pass can also solve this problem in Theta(n). Keep it in mind for dynamic programming.
+:::
+
+# Make the Combine Step Work Harder
+
+## Disagreements Are Inversions
+
+- An **inversion** of a vector $z$ is a pair of positions $i<j$ with $z_i>z_j$.
+- Sort the patients by model A. Each pair that B orders the other way is an inversion of B's scores.
+
+```{r}
+A <- c(1.2, 0.3, 2.2, 1.9, 0.8); B <- c(0.7, 0.1, 1.5, 3.0, 0.9)
+(z <- B[order(A)])                                              # B's scores in A's order
+```
+
+- Without ties, $n(n-1)/2$ pairs and $I$ inversions give
+$$\tau=\frac{\text{agreements}-\text{disagreements}}{n(n-1)/2}=1-\frac{4I}{n(n-1)} .$$
+
+```{r}
+inversions_brute <- function(z) sum(outer(z, z, ">") & upper.tri(diag(length(z))))
+I <- inversions_brute(z)
+c(I = I, formula = 1 - 4 * I / (5 * 4), cor = cor(A, B, method = "kendall"))
+```
+
+::: notes
+- Let the class find the two inversions in z by hand: 0.1, 0.9, 0.7, 3.0, 1.5 gives (0.9, 0.7) and (3.0, 1.5).
+- agreements + disagreements = n(n-1)/2, and that is all the algebra we need.
+- With ties R computes tau-b, which has a different denominator.
+:::
+
+## Count While You Merge
+
+When a **right** value goes to the output, it jumps over **all** values still waiting on the left.
+
+```{r}
+sort_count <- function(x) {
+  n <- length(x); if (n <= 1) return(list(x = x, inv = 0))
+  m <- n %/% 2; L <- sort_count(x[1:m]); R <- sort_count(x[(m + 1):n])
+  out <- numeric(n); inv <- L$inv + R$inv; i <- j <- 1
+  for (k in 1:n) {
+    if (j > n - m || (i <= m && L$x[i] <= R$x[j])) { out[k] <- L$x[i]; i <- i + 1 }
+    else { out[k] <- R$x[j]; j <- j + 1; inv <- inv + (m - i + 1) }      # the jump
+  }
+  list(x = out, inv = inv)
+}
+```
+
+```{r}
+z <- c(8, 3, 2, 9, 7, 1, 5, 4)
+c(fast = sort_count(z)$inv, brute = inversions_brute(z))
+```
+
+::: alert
+Let the recursion return **more** than the question asks: sorted halves make the counting cheap. One addition replaces up to $n/2$ comparisons, and still $T(n)=2T(n/2)+\Theta(n)$.
+:::
+
+::: notes
+- Go back to the merge animation: when 1 is taken from the right, four left values wait: 4 inversions. When 3 and 4 are taken, three values wait (5, 8, 9): 3 inversions each. When 7 is taken, 8 and 9 wait: 2. Total 12.
+- Ties: with <= a tie takes the left value first, so equal values are not counted as inversions.
+:::
+
+## A Hundred Thousand Patients
+
+```{r}
+kendall_fast <- function(x, y) {
+  n <- length(x)
+  1 - 4 * sort_count(y[order(x)])$inv / (n * (n - 1))
+}
+set.seed(6008); x <- rnorm(3000); y <- x + rnorm(3000)
+all.equal(kendall_fast(x, y), cor(x, y, method = "kendall"))
+```
+
+```{r}
+n <- 1e5; x <- rnorm(n); y <- x + rnorm(n)
+fast <- system.time(tau <- kendall_fast(x, y))[["user.self"]]
+c(tau = tau, seconds = fast, cor_predicted = sec[["n=4000"]] * (n / 4000)^2)
+```
+
+- Interpreted R code beats the compiled code of `cor()`, because $n\log n$ beats $n^2$.
+- For a million patients our function needs a little more than 10 times longer than here. `cor()` needs 100 times longer.
+
+::: question
+For which $n$ would you still use `cor()`? How would you find the crossover?
+:::
+
+::: notes
+- 1e6 log2(1e6) / (1e5 log2(1e5)) is 12.
+- For small n cor() wins because of its small constant. Find the crossover with a doubling experiment for both functions (Lecture 5), or solve c1 n^2 = c2 n log2 n with fitted constants.
+:::
+
+## Closest Pair: Which Two Points Almost Collide?
+
+:::: {.columns}
+::: {.column width="47%"}
+$n$ points in the plane. All pairs: $n(n-1)/2$ distances.
+
+1. Sort by $x$ and **divide** at the median.
+2. **Conquer:** closest pair left, closest pair right. Let $\delta$ be the smaller distance.
+3. **Combine:** a better pair must have one point on **each** side, both within $\delta$ of the line.
+
+::: question
+The strip can contain **all** $n$ points. Why are we not back to $n^2$?
+:::
+:::
+::: {.column width="53%"}
+```{r}
+#| label: strip
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.86
+set.seed(6020); spread <- function(k, lo, gap) { P <- cbind(runif(1, lo, lo + .5), runif(1))          # k points, no two closer than gap
+  while (nrow(P) < k) { p <- cbind(runif(1, lo, lo + .5), runif(1)); if (min(sqrt(colSums((t(P) - c(p))^2))) > gap) P <- rbind(P, p) }; P }
+X <- rbind(spread(14, 0, .115), spread(14, .5, .115)); X <- X[order(X[, 1]), ]; m <- 14; mid <- (X[m, 1] + X[m + 1, 1]) / 2
+near <- function(id) { D <- as.matrix(dist(X[id, ])); diag(D) <- Inf; w <- which(D == min(D), arr.ind = TRUE)[1, ]; c(id[w], min(D)) }
+l <- near(1:m); r <- near((m + 1):28); d <- min(l[3], r[3]); ins <- abs(X[, 1] - mid) < d
+par(mar = c(1, 1, 1, 1)); plot(X, type = "n", axes = FALSE, xlab = "", ylab = "", xlim = c(0, 1), ylim = c(0, 1.06), asp = 1)
+rect(mid - d, -.03, mid + d, 1.03, col = "#FFCC0055", border = NA); abline(v = mid, lty = 2, lwd = 3, col = "grey40")
+for (p in list(l, r)) segments(X[p[1], 1], X[p[1], 2], X[p[2], 1], X[p[2], 2], lwd = 5, col = "#e36414")
+D <- as.matrix(dist(X))[1:m, (m + 1):28]; w <- which(D == min(D), arr.ind = TRUE)[1, ]; segments(X[w[1], 1], X[w[1], 2], X[m + w[2], 1], X[m + w[2], 2], lwd = 5, col = "#F26BAA")
+points(X, pch = 21, cex = 2.6, bg = ifelse(ins, "#FFCC00", ifelse(seq_len(28) <= m, "#003366", "#A7D5E8")), lwd = 1.5)
+arrows(mid, 1.05, mid + d, 1.05, code = 3, length = .1, lwd = 2, xpd = NA); text(mid + d / 2, 1.09, expression(delta), cex = 2, xpd = NA)
+```
+:::
+::::
+
+::: notes
+- The orange segments are the closest pairs of the two halves. Delta is the shorter of the two lengths. The yellow strip has width 2 delta.
+- The pink pair crosses the line and is closer than delta. Neither recursive call can see it: the same situation as the crossing run in the activity.
+- Points outside the strip are at least delta away from every point on the other side. They cannot be part of a better pair.
+:::
+
+## Seven Neighbors Are Enough
+
+:::: {.columns}
+::: {.column width="55%"}
+Sort the strip by $y$. Take a point $p$ and look only **upward**.
+
+- A better partner is less than $\delta$ higher, so it lies in a $2\delta\times\delta$ box above $p$.
+- Cut the box into **8 squares** with side $\delta/2$. Two points in the same square are on the same side and at most $\delta/\sqrt2<\delta$ apart. Impossible!
+- So the box holds at most 8 points, $p$ included: compare $p$ with the **next 7** in the $y$ order.
+
+::: alert
+A strip with $s$ points costs at most $7s$ distances, not $s^2/2$.
+:::
+:::
+::: {.column width="45%"}
+```{r}
+#| label: box
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.86
+par(mar = c(1, 1, 1, 1)); plot(NULL, xlim = c(-1.35, 1.35), ylim = c(-.55, 1.6), asp = 1, axes = FALSE, xlab = "", ylab = "")
+rect(-1, -.5, 1, 1.5, col = "#FFCC0033", border = NA); rect(rep(seq(-1, .5, .5), 2), rep(c(0, .5), each = 4), rep(seq(-.5, 1, .5), 2), rep(c(.5, 1), each = 4), col = "#A7D5E8", border = "white", lwd = 4)
+segments(0, -.5, 0, 1.5, lty = 2, lwd = 3, col = "grey40")
+pts <- rbind(c(-.35, 0), c(-.8, .32), c(.2, .4), c(.75, .15), c(-.25, .85), c(.6, .8)); points(pts, pch = 21, cex = 3, bg = c("#e36414", rep("#003366", 5)), lwd = 1.5)
+text(-.35, -.14, "p", cex = 2.2, font = 2)
+arrows(-1, -.3, 0, -.3, code = 3, length = .1, lwd = 2); text(-.75, -.42, expression(delta), cex = 2); arrows(1.12, 0, 1.12, 1, code = 3, length = .1, lwd = 2); text(1.25, .5, expression(delta), cex = 2)
+```
+:::
+::::
+
+::: notes
+- The argument uses what the recursion told us: inside one half, no two points are closer than delta. That is why a small square cannot hold two points.
+- The number 7 is not tight, fewer are enough with a finer argument. Any constant gives the same growth rate.
+:::
+
+## Closest Pair in Ten Lines
+
+```{r}
+closest <- function(X) {                                # rows sorted by x
+  n <- nrow(X); m <- n %/% 2
+  if (n <= 3) return(min(dist(X)))
+  d <- min(closest(X[1:m, ]), closest(X[(m + 1):n, ]))
+  S <- X[abs(X[, 1] - X[m, 1]) < d, , drop = FALSE]     # the strip
+  S <- S[order(S[, 2]), , drop = FALSE]                 # sorted by y
+  for (k in seq_len(min(7, max(nrow(S) - 1, 0))))       # k-th next neighbor
+    d <- min(d, sqrt(rowSums(diff(S, lag = k)^2)))
+  d
+}
+```
+
+```{r}
+set.seed(6008); by_x <- function(X) X[order(X[, 1]), ]
+all(replicate(100, { X <- matrix(runif(100), ncol = 2)
+                     all.equal(closest(by_x(X)), min(dist(X))) }))
+```
+
+```{r}
+#| echo: false
+X <- matrix(runif(1e5), ncol = 2); sec_cp <- system.time(closest(by_x(X)))[["user.self"]]
+```
+
+- For 50,000 points this takes `r sprintf("%.1f", sec_cp)` seconds here. `dist()` would need `r 4 * 5e4^2 / 1e9` GB of memory.
+- We sort the strip in every call: $T(n)=2T(n/2)+O(n\log n)=O(n\log^2 n)$.
+
+::: notes
+- diff(S, lag = k) subtracts row i from row i + k. Seven vectorized operations replace the inner loop.
+- To reach O(n log n), do not sort the strip again and again: return each half sorted by y and merge, as in merge sort.
+- dist() stores all n(n-1)/2 distances, only to throw away all of them but one.
+:::
+
+## When Divide and Conquer Does Not Help
+
+::: midi
+| Situation | Example | Result |
+|:----------|:-----------------|:---------|
+| Same work as a loop | sum of $n$ numbers: $T(n)=2T(n/2)+1$ | $\Theta(n)$, nothing gained |
+| Combine step too expensive | all pairs across the middle: $f(n)=n^2/4$ | $\Theta(n^2)$, as before |
+| Subproblems hardly smaller | $T(n)=T(n-1)+n$ | $\Theta(n^2)$ |
+| Subproblems **overlap** | $F_n=F_{n-1}+F_{n-2}$ | exponential |
+:::
+
+```{r}
+calls <- function(n) if (n < 2) 1 else 1 + calls(n - 1) + calls(n - 2)
+n <- c(10, 20, 25)
+rbind(n = n, function_calls = sapply(n, calls), different_problems = n + 1)
+```
+
+- Hundreds of thousands of calls to solve 26 **different** problems. Remembering the answers is the idea of Lecture 9.
+
+::: notes
+- Quicksort with bad pivots is the third row: on sorted input with the first element as pivot, one side is empty.
+- The first row still has its uses: halves can run in parallel, and summing in pairs reduces the rounding error (Lecture 16).
+:::
+
+## Recursion Meets Reality in R
+
+```{r}
+depth <- function(n) if (n == 0) 0 else 1 + depth(n - 1)
+tryCatch(depth(1e4), error = conditionMessage)
+ceiling(log2(1e6))                       # depth of merge sort for a million values
+```
+
+- R limits the **nesting** of calls (`options("expressions")`). Halving is safe, "one smaller" is not.
+
+```{r}
+set.seed(6008); x <- runif(5e4)
+ours <- system.time(merge_sort(x))[["user.self"]]
+base <- system.time(for (i in 1:50) sort(x))[["user.self"]] / 50
+data.frame(ours, base, times_slower = round(ours / base))     # CPU seconds
+```
+
+- A very different **constant**. For sorting use `sort()`. Write your own recursion when the **combine step** does something that base R cannot.
+- Real libraries stop dividing at a few dozen values and switch to a simple method.
+
+::: notes
+- The overhead: copies x[1:m], function calls, the interpreted loop. None of it changes the exponent.
+- sort() uses a compiled radix sort for vectors like this one.
+- A recursion that goes down one step at a time should be written as a loop.
+- Why stop dividing early? For small n the overhead dominates (Lecture 5).
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+Each of $k$ hospitals delivers a list of $m$ patients, already **sorted** by admission time. We need one sorted list with all $n=km$ patients. Assume that merging two lists costs the sum of their lengths.
+
+1. Describe a divide-and-conquer algorithm: base case, divide, conquer, combine.
+2. Run it on the lists $(1,8)$, $(3,4)$, $(2,9)$, $(5,6)$. Show every merge.
+3. Let $T(k)$ be the cost for $k$ lists. Write the recurrence, draw the tree, and solve it.
+4. A colleague merges list 2 into list 1, then list 3 into the result, and so on. What does that cost for $k=8$ and $m=1{,}000$? Compare.
+5. How would you test an implementation?
+:::
+
+::: notes
+1. One list: done. Otherwise split the k lists into two groups of k/2, merge each group recursively, merge the two results.
+2. (1,8)+(3,4) gives (1,3,4,8); (2,9)+(5,6) gives (2,5,6,9); together (1,2,3,4,5,6,8,9). Cost 4 + 4 + 8 = 16.
+3. T(k) = 2T(k/2) + km with T(1) = 0. The list length m is fixed, so the combine cost for k lists is km. Every level costs n = km, log2(k) levels, so n log2(k).
+4. One by one: 2000 + 3000 + ... + 8000 = 35,000, in general about nk/2. Divide and conquer: 8000 * 3 = 24,000.
+5. Compare with sort(unlist(lists)) on many random inputs, with ties, empty lists, one list, and k that is not a power of 2.
+:::
+
+## Into the Package: `SciComp` 0.0.8
+
+::: checkpoint
+New in `R/lec08-divide.R`:
+
+- `merge_sort(x)` and `count_inversions(x)` share one internal merge function
+- `closest_pair(X)` returns `solution` (two row numbers), `value` (their distance) and `evals`
+:::
+
+```{r}
+#| eval: false
+test_that("count_inversions gives Kendall's tau", {
+  set.seed(6008)
+  x <- rnorm(60); y <- x + rnorm(60)
+  tau <- 1 - 4 * count_inversions(y[order(x)]) / (60 * 59)
+  expect_equal(tau, cor(x, y, method = "kendall"))
+})
+```
+
+- Three kinds of tests: against a **brute-force** oracle, against **base R**, and on extreme inputs (empty, one value, ties, all points on a line).
+
+## The Same Idea in Python
+
+::: midi
+```python
+def sort_count(x):
+    """Return (sorted list, number of inversions) in O(n log n)."""
+    if len(x) <= 1:
+        return list(x), 0
+    m = len(x) // 2
+    (left, a), (right, b) = sort_count(x[:m]), sort_count(x[m:])
+    out, count, i = [], a + b, 0
+    for r in right:
+        while i < m and left[i] <= r:             # left values that go first
+            out.append(left[i]); i += 1
+        out.append(r); count += m - i             # r jumps over the rest of left
+    return out + left[i:], count
+
+print(sort_count([8, 3, 2, 9, 7, 1, 5, 4]))       # ([1, 2, 3, 4, 5, 7, 8, 9], 17)
+```
+:::
+
+- Python also limits the recursion depth (1,000 by default). The full script, `python/08-divide-conquer.py`, checks $\tau$ against `scipy.stats.kendalltau`.
+
+## Summary
+
+- **Divide, conquer, combine**, with a base case. Trust the recursive calls and design the combine step.
+- Merging $n$ sorted values takes at most $n-1$ comparisons; merge sort takes $\Theta(n\log n)$ time.
+- **Recursion tree:** work per level, then sum. The master theorem says who wins: root, leaves, or a tie.
+- Returning more (sorted halves, $\delta$) can make the combine step cheap.
+- No gain when combining is expensive or when subproblems **overlap**.
+
+::: prep
+**Dynamic programming I (Lecture 9).** Read the section linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. Draw the call tree of `fib(5)`, where `fib(n) = fib(n-1) + fib(n-2)`. How many times is `fib(2)` computed, and how could you avoid that?
+2. The coins are 1, 3 and 4. Somebody tells you the fewest coins for the amounts 2, 3 and 5. How do you get the fewest coins for 6 without any further search?
+:::

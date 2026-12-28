@@ -1,0 +1,67 @@
+---
+title: "Scientific Computing - HW 6"
+subtitle: "Due Monday, May 3, 11:59 pm on D2L"
+editor: visual
+---
+
+**Covers** Lectures 24 to 26. **Package:** SciComp 0.0.26 ([how to update](../scicomp-package.html)). **Total:** 100 points, about 3 to 4 hours. Start early: Problem 1 (a), (b) and Problem 3 (a), (b) need only Lecture 24, and Problem 2 (a) needs only calculus. The rest needs Lecture 26 (April 27).
+
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures, and in its first line the link to your GitHub homework repository with the functions in `R/` and the tests in `tests/`.
+
+**Rules:** Homework is individual work; discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty).
+
+## Problem 1. On Paper: Tomorrow's Avalanche Bulletin (40 points)
+
+*Solve this problem without a computer, as in an exam. Include a readable photo or scan, or type your answer.*
+
+A mountain service wants a network that predicts the avalanche danger of a slope: **low**, **moderate**, or **high**. For each of 60,000 past slope-days the archive has:
+
+-   the new snow of the last 24 hours, 0 to 150 cm;
+-   the air temperature, −30 to 10 °C;
+-   the wind speed, **missing** in 8% of the records;
+-   the wind direction, 0° up to but not including 360°;
+-   the steepness of the slope, 20° to 50°;
+-   the snow surface: powder, crust, wet snow, or wind slab;
+-   whether there was an avalanche on the slope in the last three days;
+-   the danger level.
+
+a.  (12 points) Make a table with one row per field: how do you represent it, and how many input units does it need? How many input units in total? How do you represent the label? Two of the fields are angles. Do you treat them in the same way?
+
+b.  (6 points) The network has two hidden layers with 20 and 10 units. Give the shapes of all weight matrices and the number of parameters. Which activation, output, and loss do you use, and how do you get the predicted level?
+
+c.  (14 points) Now a tiny version with 2 inputs, 2 hidden ReLU units, and 3 classes. The rows of $W$ belong to the inputs of a layer, as in class:
+
+    $$W^{(1)}=\begin{pmatrix}1&-1\\1&1\end{pmatrix},\;\mathbf b^{(1)}=(0,-2),\qquad
+    W^{(2)}=\begin{pmatrix}1&2&0\\2&1&1\end{pmatrix},\;\mathbf b^{(2)}=(-3,-6,0).$$
+
+    Take the case $\mathbf x=(1,2)$, whose true class is 2. Compute the hidden values, the scores, the probabilities, and the cross-entropy loss. Then do the backward pass and give the gradients of all four parameter blocks.
+
+d.  (8 points) Use your result from (c). (1) After one small step against the gradient, what happens to the loss of this case, to the probability of class 2, and to the value of the first hidden unit? Up or down, with a reason. (2) Which entries of the gradient are zero, and why? Is the second hidden unit useless from now on? (3) You start to train a network with three classes, and the first loss is 9. What would you expect instead, and what do you suspect?
+
+## Problem 2. Implementation: A Network That Knows How Sure It Is (35 points)
+
+A regression network usually predicts one number. Ours will predict two: the mean $\mu$ and the logarithm of the variance $s=\log\sigma^2$. If $y$ is normal with this mean and variance, the negative log-likelihood of one case is, up to a constant,
+
+$$\ell(\mu,s)=\tfrac12\left(s+(y-\mu)^2\,e^{-s}\right),$$
+
+and the loss $L$ is the mean over the cases.
+
+a.  (7 points) Derive $\partial\ell/\partial\mu$ and $\partial\ell/\partial s$. Explain in words when the second derivative is zero, and what a gradient step does to $s$ otherwise.
+
+b.  (10 points) Write `gauss_backprop(net, X, y)` for networks with two linear outputs, the first for $\mu$ and the second for $s$. Like `nn_backprop()`, it returns a list with `loss` and `grads`. Use `nn_forward()` for the forward pass.
+
+c.  (8 points) Write at least three tests of different kinds. One must compare with numerical derivatives (`num_grad()`; the functions `unlist()` and `relist()` turn a network into a vector and back).
+
+d.  (10 points) The data set `MASS::mcycle` contains the head acceleration (`accel`) at different times (`times`) after the impact in a simulated motorcycle accident, recorded to test helmets. Standardize both variables. Train a network with two hidden layers of 20 units with `gauss_backprop()` and 5,000 steps of full-batch gradient descent with step size 0.02. Plot the trace of the loss. It will not fall smoothly: say why, and keep the network with the **smallest** loss. Train a second network with one output and the squared error, and use the square root of its smallest loss as its standard deviation. For both, plot the data, the curve, and the band $\mu\pm2\sigma$ on the original scale. Where are the two networks "sure"? Which one would you trust, and why?
+
+## Problem 3. Investigation: What a Network Can Do and What Training Finds (25 points)
+
+We approximate $g(u)=\sin(\pi u)$ on $[-1,1]$ with networks that have one input, one hidden layer with $K$ ReLU units, and one linear output.
+
+a.  (6 points) No training yet. Take $K+1$ equally spaced points $x_0,\dots,x_K$ in $[-1,1]$ and connect the values $g(x_k)$ by straight lines. Write a function that returns a network (weights and biases) that computes exactly this broken line on $[-1,1]$. Check it against `approx()`.
+
+b.  (5 points) Compute the largest error on a fine grid for $K=4,8,16,32$. How does it depend on $K$?
+
+c.  (8 points) Now train networks of the same four sizes from random starts (`nn_init()`), with at least five seeds for each size. Use the squared error on a grid of 401 points, full-batch gradient descent, step size 0.05, and 5,000 steps. Add the largest errors of the trained networks to a log-log plot of the errors from (b).
+
+d.  (6 points) Compare the two results for small and for large $K$. What limits the trained networks? Look **inside** one of them for evidence, for example at the places where its hidden units switch on and off, and compare them with your construction.

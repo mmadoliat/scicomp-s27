@@ -1,0 +1,70 @@
+---
+title: "Scientific Computing - HW 2"
+subtitle: "Due Friday, February 19, 11:59 pm on D2L"
+editor: visual
+---
+
+**Covers** Lectures 5 to 9. **Package:** SciComp 0.0.9 or later ([how to update](../scicomp-package.html)). **Total:** 100 points, about 3 to 4 hours.
+
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures, and in its first line the link to your GitHub homework repository with the functions in `R/` and the tests in `tests/`.
+
+**Rules:** Homework is individual work; discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty).
+
+## Problem 1. On Paper: Huts on a Long Trail (35 points)
+
+*Solve this problem without a computer, as in an exam. Include a readable photo or scan, or type your answer.*
+
+A trail starts at km 0 and ends at km $L$. Huts stand at the positions $h_1<h_2<\dots<h_n$. A hiker walks at most $D$ km per day and must spend every night in a hut. The hiker always walks forward and decides in which huts to sleep.
+
+*Instance:* $L=60$, $D=20$.
+
+| hut $i$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|:---------------------|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| position $h_i$ (km) | 8 | 15 | 19 | 27 | 34 | 41 | 52 |
+| price $p_i$ (dollars) | 20 | 45 | 60 | 25 | 55 | 30 | 40 |
+
+a.  (6 points) What does one element of the search space look like? How many elements are there for $n$ huts? List the entire space for $n=2$, and state the constraint.
+
+b.  (7 points) Ignore the prices. Propose a greedy rule for the smallest number of nights and run it on the instance. Give an exchange argument that shows that the rule is optimal.
+
+c.  (6 points) Now the total price counts. A friend proposes: "Every day, walk to the **cheapest** hut within reach." Run this rule on the instance. Then invent an example with only **two** huts in which the rule is not optimal.
+
+d.  (10 points) Solve the price problem with dynamic programming. Define the subproblem in one sentence, give the recurrence, the base case, the order, and the cost. Fill the table for the instance and trace back the huts.
+
+e.  (6 points) Someone gives you an implementation for trails with 200 huts. Describe two checks that work at this size, where trying everything is impossible.
+
+## Problem 2. Implementation: Write Your Own `git diff` (35 points)
+
+`git diff` shows how to get from the old version of a file to the new one: lines are kept, deleted, or added. There is no "changed" line; a changed line is one deletion and one addition.
+
+``` text
+  read data
+- clean
+  fit model
++ check residuals
+  plot
+```
+
+Write `line_diff(old, new)`. The inputs are two character vectors with one element per line. The output is a data frame with the columns `op` (`" "`, `"-"` or `"+"`) and `line`, in the order in which the lines are printed. The number of `-` and `+` lines must be as small as possible.
+
+a.  (5 points) Define a subproblem for the first $i$ old and the first $j$ new lines, and give the recurrence and the cost for files with $m$ and $n$ lines.
+
+b.  (12 points) Implement the function with a table and a trace back. It must work for empty files.
+
+c.  (10 points) Write tests. At least one must check that both files can be recovered from the output, and at least one must check that the number of changes is really the smallest possible, for short files, with a brute force that uses `all_subsets()`.
+
+d.  (4 points) Let $c$ be the number of `-` and `+` lines and $e$ the edit distance of Lecture 9, both for the same two sequences. How are $c$ and $e$ related? State two inequalities, give a reason for each, and check them on random strings with `edit_distance()`.
+
+e.  (4 points) Run your function on two versions of a file from your own repository and compare the result with `git diff`. You can read an old version into R with `system2("git", c("show", "HEAD~1:R/nearest_two.R"), stdout = TRUE)`. Explain any difference.
+
+## Problem 3. Investigation: Which Coin Is Missing? (30 points)
+
+In the United States a cashier pays out amounts with coins of 1, 5, 10, and 25 cents. Assume that all amounts from 1 to 99 cents are equally likely. The mint wants to add a **fifth coin**, worth $c$ cents. Which one?
+
+a.  (5 points) Compute the average number of coins today, with `min_coins()`. Check whether "largest coin first" is optimal for all 99 amounts.
+
+b.  (10 points) For every possible value $c$ of the fifth coin, compute the average of the smallest number of coins. Show the result in one figure. Which coin is best?
+
+c.  (7 points) Cashiers do not run dynamic programming, they use "largest coin first". For how many of the 99 amounts does this fail when your best coin is added? Mark in your figure the values of $c$ for which it never fails. Which coin would you recommend, and to whom?
+
+d.  (8 points) Choose one coin for which "largest coin first" fails, find the smallest amount where this happens, and explain what goes wrong. Then look at your own computation in (b): about how many coin choices did your program try in total? How could you get the same numbers with far fewer, and how many would that be?

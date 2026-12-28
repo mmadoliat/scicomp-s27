@@ -1,0 +1,880 @@
+---
+title: "Reusable Scientific Tools 🧰"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/22-scientific-tools/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 22: Reusable Scientific Tools
+
+<h2> The contract: what goes in, what comes out, what can fail </h2>
+<h2> One result class for the whole package: S3 </h2>
+<h2> How R decides which <code>print()</code> to run </h2>
+<h2> Documentation, tests, versions and sharing </h2>
+
+::: notes
+- Pacing (one 75-min lecture; Tuesday, so the first 10 minutes are the quiz): quiz ~10 | the script that worked once ~5 | contract, errors, side effects ~12 | S3 class and dispatch animation ~17 | group activity ~14 | documentation, tests, versions, sharing ~12 | wrap-up ~5.
+- If time is short, skip "The Smallest Package That Installs" and "Dependency Discipline". Both read well at home. "Explain It Without a Computer" is for home.
+- The case study is our own package: after 20 lectures it has many functions that return similar lists.
+:::
+
+## It Worked Yesterday
+
+From somebody's project folder: the 90% point of a mixture of two normal distributions.
+
+```{r}
+lo <- -10; hi <- 10; tol <- 0.001
+find_q90 <- function() {
+  while (hi - lo > tol) {
+    mid <- (lo + hi) / 2
+    if (0.7 * pnorm(mid) + 0.3 * pnorm(mid, 4) < 0.9) lo <<- mid else hi <<- mid
+  }
+  cat("The answer is", round(mid, 3), "\n")
+}
+answer <- find_q90()
+answer                                  # what did we store?
+try(find_q90())                         # run the same line again
+```
+
+::: question
+The number 4.431 is **correct**. List everything that stops a colleague from using this function.
+:::
+
+::: notes
+- Give two minutes in pairs. Expected list: it reads lo, hi and tol from the workspace; it changes lo and hi with <<-; it prints the answer instead of returning it, so answer is NULL; the second call fails because the loop never runs; the distribution and the 90% are hard-coded; the tolerance is invisible.
+- The algorithm (bisection) is fine. Everything that is wrong is about the interface.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. write the **contract** of a function before its body;
+2. remove **hidden inputs** and **side effects**, and write errors that help;
+3. return a **structured result** with an S3 constructor and `print`, `summary`, `plot` methods;
+4. predict which method R runs, including `NextMethod()`;
+5. explain what documentation, tests, `R CMD check` and version numbers do for a **user**.
+
+::: alert
+A tool is reusable when somebody who has never met you can use it, trust it, and notice when it fails.
+:::
+
+## From Script to Tool
+
+| | Script | Tool |
+|:----|:----------|:------------|
+| **Inputs** | whatever is in the workspace | arguments, with sensible defaults |
+| **Output** | printed on the screen | returned, always with the same structure |
+| **Side effects** | many, undocumented | none, or announced and undone |
+| **Failure** | a strange message, or a wrong number | an error that says what to change |
+| **Evidence** | "it worked for me" | examples and tests that run every time |
+
+- Scripts are not bad. A project needs both: a short script that **calls** tools.
+- Move code into a function when you paste it for the second time.
+
+::: notes
+- Ask which row is the most expensive in practice. Many will say failure: a wrong number without a message can end up in a paper.
+- Link to the project repositories: R/ holds the tools, run.R is the script.
+:::
+
+# A Function Others Can Use
+
+## Write the Contract First
+
+::: midi
+| | `bisect(f, lower, upper, tol = 1e-8, max_iter = 200)` |
+|:---|:-----------------|
+| **Purpose** | find a point where a continuous function $f$ changes sign |
+| **Inputs** | `f`: function of one number; `lower < upper` with $f(\text{lower})$ and $f(\text{upper})$ of opposite signs |
+| **Output** | a list: `solution`, `value` $=f(\text{solution})$, `evals`, `trace` (interval width per step) |
+| **Guarantee** | the solution is within `tol` of a sign change, if `evals` shows that `max_iter` was not reached |
+| **Errors** | `lower` is not smaller than `upper`; no sign change |
+| **Side effects** | none |
+:::
+
+- The most important argument comes first; the **details** come last and have defaults.
+- A default is a **decision** for users who do not read the help page. Choose a value that is safe, not fast.
+
+::: question
+Which line of this contract turns the 90% point into a problem that `bisect()` can solve?
+:::
+
+::: notes
+- Answer: the purpose. Define f(x) = F(x) - 0.9 and look for a sign change. The specific problem moved from the body into an argument.
+- Point at the difference between assumptions that we check (signs) and assumptions that we cannot check (continuity). Both belong in the documentation.
+:::
+
+## The Algorithm Behind the Contract
+
+```{r}
+bisect <- function(f, lower, upper, tol = 1e-8, max_iter = 200) {
+  stopifnot(lower < upper); f_lo <- f(lower); width <- numeric(0)
+  if (f_lo * f(upper) > 0) stop("no sign change on [lower, upper]", call. = FALSE)
+  for (k in seq_len(max_iter)) {
+    mid <- (lower + upper) / 2
+    if (f(mid) * f_lo > 0) lower <- mid else upper <- mid
+    width[k] <- upper - lower; if (width[k] < tol) break
+  }
+  list(solution = mid, value = f(mid), evals = k + 3,
+       trace = data.frame(iter = seq_len(k), value = width))
+}
+```
+
+```{r}
+mix <- function(x) 0.7 * pnorm(x) + 0.3 * pnorm(x, 4) - 0.9
+bisect(mix, -10, 10)$solution
+```
+
+- The 90%, the distribution, the interval and the tolerance are now **visible** in the call.
+- The loop did not change. Good interfaces rarely cost anything in the algorithm.
+
+::: notes
+- The same loop as in the script. New are the arguments, the two checks, and the last line.
+- Ask what bisect(mix, 10, -10) would do without stopifnot(): the width is negative, so the loop stops after one step and returns 0 as if it were a solution.
+- evals = k + 3: two end points, k midpoints, and one final evaluation for value.
+- Why max_iter if bisection always converges? With a tolerance below the spacing of floating-point numbers the width never gets there (Lecture 16).
+:::
+
+## The Worst Error Is No Error
+
+What if we **delete the sign check** and call the function on an interval without a sign change?
+
+```{r}
+#| echo: false
+silent <- bisect
+body(silent)[[5]] <- NULL                      # remove the sign check
+```
+
+```{r}
+silent(cos, 0, 1)$solution                    # same code without that check
+cos(1)                                        # not even close to a root
+try(bisect(cos, 0, 1))
+```
+
+Better: say **which argument**, **what is required**, and **what was received**.
+
+```r
+stop("`f` must have opposite signs at `lower` and `upper`; got f(", lower, ") = ",
+     signif(f_lo, 3), " and f(", upper, ") = ", signif(f_up, 3), ".", call. = FALSE)
+```
+
+- Check at the **door**, before any expensive work. Our checkers from Lecture 3 do this.
+- Error: the contract cannot be kept. Warning: a result exists, but read this first (`max_iter` reached).
+
+::: notes
+- The silent version converges to the right end point, because the sign never changes and the interval always moves to the right. It reports a plausible number with full precision.
+- Compare with uniroot(cos, c(0, 1)): "f() values at end points not of opposite sign". Good, but it does not show the values.
+:::
+
+## No Surprises, No Side Effects
+
+:::: {.columns}
+::: {.column width="50%"}
+**A return value that changes meaning**
+
+```{r}
+pick <- function(v) sample(v, 1)
+set.seed(6000)
+table(replicate(1000, pick(c(7, 9))))
+table(replicate(1000, pick(9)))
+```
+
+- `sample(9, 1)` means "one of 1 to 9". Convenient at the console, a trap inside a function.
+:::
+::: {.column width="50%"}
+**A change that nobody asked for**
+
+```{r}
+noise <- function(n) {
+  set.seed(1)          # "reproducible"
+  mean(rnorm(n))
+}
+replicate(4, { noise(10); runif(1) })
+```
+
+- `noise()` resets the generator of the **caller**. The four "random" numbers are identical.
+:::
+::::
+
+::: tip
+Let the caller set the seed. Undo other changes: `old <- par(mfrow = c(1, 2)); on.exit(par(old))`.
+:::
+
+::: notes
+- Left: the same function call has two meanings, depending on the length of the input. Safe version: v[sample.int(length(v), 1)].
+- Right: this bug destroys a simulation study without any message. All replications use the same numbers.
+- on.exit runs even if the function stops with an error.
+:::
+
+# One Result Class: S3
+
+## Twenty Lectures of Plain Lists
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+r <- bisect(mix, -10, 10)
+```
+
+```r
+r           # what is left on your screen:
+```
+
+```{r}
+#| echo: false
+cat("...", tail(capture.output(print(r)), 8), sep = "\n")
+```
+:::
+::: {.column width="50%"}
+- `hill_climb()`, `simulated_anneal()`, `knapsack_bb()`, `pagerank()`, `grad_descent()`, ... all return `solution`, `value`, `evals` or `nodes`, and `trace`.
+- The **content** is right. The **display** is useless: `r nrow(r$trace)` lines of trace and the answer has left the screen.
+
+::: question
+We do not want to change what is stored. What do we want to change, and where?
+:::
+:::
+::::
+
+::: notes
+- Answer: only how the object is shown, and only in one place, not in 20 functions.
+- This is the situation in which a class pays off: many functions, one common structure, one set of methods.
+:::
+
+## One Constructor
+
+An S3 object is an ordinary R object with a **class label**. The constructor attaches it.
+
+```{r}
+new_scicomp_result <- function(solution, value, method, evals = NA_integer_,
+                               trace = NULL, ...) {
+  if (length(value) != 1L) stop("`value` must be a single number.", call. = FALSE)
+  if (!is.null(trace) && !all(c("iter", "value") %in% names(trace)))
+    stop("`trace` needs the columns `iter` and `value`.", call. = FALSE)
+  structure(list(solution = solution, value = value, method = method,
+                 evals = evals, trace = trace, ...), class = "scicomp_result")
+}
+b <- new_scicomp_result(r$solution, r$value, "bisection", r$evals, r$trace)
+```
+
+```{r}
+c(is.list(b), inherits(b, "scicomp_result"), b$solution == r$solution)
+```
+
+- Still a **list**: every script that uses `b$solution` keeps working. New names go into `...`.
+- The checks here protect the **methods**: they may rely on `iter` and `value`.
+
+::: notes
+- Nothing prevents a user from writing class(x) <- "scicomp_result" on anything. S3 is a convention, not a lock. That is why the constructor checks and why users should not build objects by hand.
+- The ... stores method-specific parts, for example the number of nodes of a tree search, or the draws of a bootstrap.
+:::
+
+## `print()`: What Does the Reader Need First?
+
+```{r}
+print.scicomp_result <- function(x, digits = 4, ...) {
+  cat("<scicomp_result> ", x$method, "\n", sep = "")
+  cat("  value:    ", format(x$value, digits = digits), "\n", sep = "")
+  cat("  evals:    ", x$evals, "\n", sep = "")
+  cat("  solution: "); utils::str(x$solution, digits.d = digits)
+  if (!is.null(x$trace)) cat("  trace:   ", nrow(x$trace), "steps, see plot()\n")
+  invisible(x)
+}
+b
+```
+
+- The name is the rule: `generic.class`. Typing `b` at the console calls `print(b)`.
+- Return the object **invisibly**, so that `print(b)$solution` and pipes still work.
+
+::: alert
+A print method only **shows**. It must not compute, change, or hide a problem.
+:::
+
+::: notes
+- Ask what a statistician wants to see first in lm: coefficients, not residuals. Same idea here.
+- digits.d is the argument name of str.
+:::
+
+## `summary()` and `plot()`
+
+:::: {.columns}
+::: {.column width="58%"}
+```{r}
+summary.scicomp_result <- function(object, ...) {
+  v <- object$trace$value
+  c(steps = length(v), first = v[1],
+    last = v[length(v)], best = min(v))
+}
+summary(b)
+```
+
+```{r}
+plot.scicomp_result <- function(x, log = "", ...) {
+  if (is.null(x$trace)) stop("No trace to plot.")
+  plot(x$trace$iter, x$trace$value, log = log,
+       type = "l", lwd = 4, col = "#003366",
+       xlab = "iteration", ylab = "value",
+       main = x$method, ...)
+  invisible(x)
+}
+```
+:::
+::: {.column width="42%"}
+```r
+plot(b, log = "y")
+```
+
+```{r}
+#| label: plot-method
+#| echo: false
+#| fig-width: 7
+#| fig-asp: 0.8
+par(mar = c(4.5, 5, 2.5, 1))
+plot(b, log = "y", cex.lab = 1.5, cex.axis = 1.3, cex.main = 1.5)
+```
+
+- The same line works for **every** method in the package.
+:::
+::::
+
+::: notes
+- The method must have the same first arguments as the generic: x for print and plot, object for summary, and ... at the end. R CMD check complains otherwise.
+- The straight line on the log scale: the interval is halved in every step. That is the topic of the next lecture.
+:::
+
+## A Subclass Adds Its Own Line
+
+A root finder can say more than the general class. Put the **more specific** class first:
+
+```{r}
+class(b) <- c("root_result", class(b))        # now "root_result", "scicomp_result"
+print.root_result <- function(x, ...) {
+  cat("Sign change near", format(x$solution, digits = 6), "\n")
+  NextMethod()                                # continue with the next class
+}
+b
+```
+
+- We wrote one method. `summary()` and `plot()` are **inherited** from `scicomp_result`.
+
+::: alert
+Create a class when several functions share a structure **and** need the same methods.
+:::
+
+::: notes
+- NextMethod() does not mean "call the default". It means: continue the search after the current class.
+- R also has S4, R6 and S7. S3 is enough for this course, and it is what lm, glm and most of base R use.
+:::
+
+## How R Finds the Method
+
+```{r}
+#| label: dispatch-anim
+#| opts.label: anim
+#| interval: 2
+#| fig-asp: 0.45
+#| fig-alt: R walks along the class vector of an object to find the method for print, summary, head and predict
+has  <- function(g, cl) !is.null(getS3method(g, cl, optional = TRUE))
+cont <- function(g, cl) has(g, cl) && "NextMethod" %in% all.names(body(getS3method(g, cl)))
+frame <- function(g, cand, state, title, out = NULL) {
+  col <- c(open = "#E0E0E0", now = "#FFCC00", missing = "white", ran = "#003366")
+  layout(matrix(1:2, 1), widths = c(1, 1.02)); par(mar = c(0, 0, 3.2, 0))
+  plot(NULL, xlim = c(0, 10), ylim = c(0, 10), axes = FALSE, xlab = "", ylab = "")
+  title(main = title, outer = TRUE, line = -2, cex.main = 1.7)
+  text(0.3, 9.2, if (g == "head") "head(b, 2)" else sprintf("%s(b)", g), pos = 4, cex = 2, font = 2, family = "mono", col = "#e36414")
+  y <- 7.4 - 2.6 * (seq_along(cand) - 1)
+  for (i in seq_along(cand)) {
+    rect(0.5, y[i] - 0.85, 9.6, y[i] + 0.85, col = col[state[i]], border = "#003366", lwd = 2, lty = if (state[i] == "missing") 2 else 1)
+    text(0.8, y[i], paste0(g, ".", cand[i]), pos = 4, cex = 1.65, family = "mono",
+         col = if (state[i] == "ran") "white" else if (state[i] == "missing") "grey60" else "black")
+    lab <- c(open = "", now = "?", missing = "none", ran = "runs")[state[i]]
+    text(9.4, y[i], lab, pos = 2, cex = 1.5, font = 2, col = if (state[i] == "ran") "#FFCC00" else "#e36414")
+    if (i < length(cand)) arrows(5, y[i] - 0.9, 5, y[i + 1] + 0.95, length = 0.12, lwd = 2, col = "grey50")
+  }
+  plot(NULL, xlim = c(0, 10), ylim = c(0, 10), axes = FALSE, xlab = "", ylab = "")
+  text(0.2, 9.2, "Console", pos = 4, cex = 1.6, font = 2)
+  rect(0.2, 1.2, 9.9, 8.4, col = "#f6f6f6", border = "grey70")
+  if (length(out)) text(0.3, 7.7 - 1.05 * (seq_along(out) - 1), substr(out, 1, 42), pos = 4, cex = 1.45, family = "mono")
+}
+quiet <- function(e) capture.output(invisible(e))
+walk <- function(g, x, out_of) {
+  cand <- c(class(x), "default"); state <- rep("open", length(cand)); out <- character(0)
+  frame(g, cand, state, sprintf("The call %s(b): read the class vector of b, from left to right", g))
+  for (i in seq_along(cand)) {
+    st <- state; st[i] <- "now"
+    if (!has(g, cand[i])) {
+      state[i] <- "missing"
+      frame(g, cand, state, sprintf("Is there a %s.%s()? No. %s", g, cand[i], if (cand[i] == "default") "The list is finished" else "Try the next one"), out)
+      next
+    }
+    frame(g, cand, st, sprintf("Is there a %s.%s()? Yes", g, cand[i]), out)
+    state[i] <- "ran"; out <- c(out, out_of(cand[i]))
+    if (!cont(g, cand[i])) {
+      frame(g, cand, state, "It runs and does not call NextMethod(). The search is over", out); return(invisible())
+    }
+    frame(g, cand, state, "It runs, then calls NextMethod(): continue to the right", out)
+  }
+  msg <- strwrap(conditionMessage(tryCatch(get(g)(x), error = identity)), 38)
+  frame(g, cand, state, "Nothing found, not even a default: this is an error", c("Error in UseMethod(\"predict\") :", msg))
+}
+full <- quiet(print(b))
+walk("print", b, function(cl) if (cl == "root_result") full[1] else full[-1])
+walk("summary", b, function(cl) capture.output(summary(b)))
+walk("head", b, function(cl) capture.output(str(head(b, 2))))
+walk("predict", b, function(cl) NULL)
+```
+
+::: notes
+- Before each click ask: does this method exist, and what happens next?
+- print: two of our methods run, print.default is never reached.
+- summary: summary.root_result does not exist, so the general method is inherited.
+- head: neither of our classes has a method, the default treats b as the list it is.
+- predict: no default exists. Students know this error message; now they know where it comes from.
+- The frames are computed with getS3method() from the real class vector, so the picture is what R does.
+:::
+
+## Group Activity: API Review
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of three: a **user**, a **designer** and a **tester** (in a pair, test together). A colleague sends you this function for a bootstrap confidence interval of a mean.
+
+```r
+bs <- function(d, v, B, a = 5, plt = T) {
+  set.seed(123); attach(d)
+  for (i in 1:B) out[i] <- mean(sample(get(v), replace = T))
+  if (plt) hist(out)
+  if (a > 50) return("bad alpha")
+  out <<- sort(out)
+  cat("CI:", out[B * a / 200], out[B * (1 - a / 200)], "\n")
+}
+```
+
+1. **User (4 min):** list at least six things that would surprise you.
+2. **Designer (5 min):** write a new first line (names, order, defaults) and describe the returned object.
+3. **Tester (3 min):** write two error messages and one test that the old version would fail.
+
+**Deliverable:** half a page, ready to be posted as a GitHub issue.
+:::
+
+::: notes
+- Problems: cryptic names; fixed seed resets the caller's generator; attach() changes the search path, once per call; out is never created, so the first call fails with "object 'out' not found" (and works later if a global out exists); T can be overwritten; B has no default; the check for a comes after the work and returns a string instead of an error; a is a percentage without saying so; B * a / 200 may not be a whole number or may be 0; out <<- sort(out) sorts a **global** copy, while the local out stays unsorted, so the printed limits are two arbitrary draws (for faithful$eruptions it prints 3.58 and 3.47: the lower limit is above the upper one); prints instead of returning; plots by default; only the mean; missing values give NA without a message.
+- Good signature: boot_ci(x, stat = mean, level = 0.95, reps = 2000). The data vector, not a data frame plus a name.
+- A test that the old version fails: calling twice with different seeds gives different draws; or the result is a numeric vector of length two with ci[1] <= ci[2].
+- If no group finds the wrong sort, ask: "which out does cat() print?" It is the most serious bug, because the output looks fine.
+:::
+
+## One Possible Redesign
+
+```{r}
+boot_ci <- function(x, stat = mean, level = 0.95, reps = 2000) {
+  if (!is.numeric(x) || anyNA(x) || length(x) < 2)
+    stop("`x` must be numeric, without missing values, length >= 2.", call. = FALSE)
+  if (level <= 0 || level >= 1)
+    stop("`level` must be between 0 and 1, for example 0.95.", call. = FALSE)
+  draws <- replicate(reps, stat(x[sample.int(length(x), replace = TRUE)]))
+  ci <- quantile(draws, c(1 - level, 1 + level) / 2, names = FALSE)
+  new_scicomp_result(ci, stat(x), "percentile bootstrap", evals = reps, draws = draws)
+}
+```
+
+```{r}
+set.seed(6000)                                         # the caller owns the seed
+(ci <- boot_ci(faithful$eruptions))
+try(boot_ci(faithful$eruptions, level = 95))
+```
+
+- `boot_ci(x, median)` works too, and the **user** decides whether to plot: `hist(ci$draws)`.
+
+::: notes
+- Compare with the sheets of the groups. There is no single right answer, but every surprise on their list should be gone.
+- We get print() for free from the common class. That is the payoff.
+- quantile() interpolates, so reps does not need to be a multiple of anything.
+:::
+
+# From Functions to a Package
+
+## Documentation Next to the Code
+
+`roxygen2` turns comments above the function into the help page and the `NAMESPACE` file.
+
+```r
+#' Find a root by bisection
+#'
+#' @param f Continuous function of one number.
+#' @param lower,upper End points; `f` must have opposite signs there.
+#' @param tol Stop when the interval is shorter than `tol`.
+#' @return An object of class `scicomp_result`; `trace$value` is the interval width.
+#' @examples
+#' bisect(cos, 0, 3)$solution        # pi / 2
+#' @export
+bisect <- function(f, lower, upper, tol = 1e-8, max_iter = 200) { ... }
+```
+
+- The tags **are** the contract: `@param` for the inputs, `@return` for the output, `@examples` for a first check.
+- `@export` makes the function visible to users. Helpers stay internal, so you may change them at any time.
+- For S3 methods write `@export` above `print.scicomp_result`: roxygen2 registers it as `S3method(print, scicomp_result)`.
+
+::: notes
+- devtools::document() writes man/*.Rd and NAMESPACE. Never edit them by hand.
+- A sentence such as "x: the x value" is not documentation. Say type, units, restrictions.
+:::
+
+## Examples, Tests and Vignettes
+
+::: midi
+| | Reader | Question it answers | Runs when |
+|:---|:------|:-------------|:--------|
+| **Example** | a new user | How do I call it? | `?bisect`, `R CMD check` |
+| **Test** | the maintainer | Is the contract still kept? | after every change |
+| **Vignette** | somebody with a problem | How do the functions solve it together? | when the package is built |
+:::
+
+```{r}
+library(testthat)
+test_that("bisect() keeps its contract", {
+  r <- bisect(cos, 0, 3)
+  expect_equal(r$solution, pi / 2, tolerance = 1e-7)          # a known answer
+  expect_true(all(diff(r$trace$value) < 0))                   # an invariant
+  expect_error(bisect(cos, 0, 1), "sign change")              # errors are part of it
+})
+```
+
+::: question
+A colleague "improves" the message to "bad interval" and the third expectation fails. Is the test too strict?
+:::
+
+::: notes
+- Three kinds of tests: known answer, invariant, error. Lecture 7 added the fourth: an independent slow oracle.
+- Discussion: the test checks only a key phrase. If users or other code rely on the phrase, a change is a change of the contract. Otherwise update the test in the same commit.
+- A vignette is a Quarto or R Markdown document in vignettes/. Our package gets one at the end of the semester.
+:::
+
+## The Smallest Package That Installs
+
+A package is a folder with a fixed structure. Three files are enough:
+
+```{r}
+#| results: hide
+pkg <- file.path(tempdir(), "rootfinder"); lib <- file.path(tempdir(), "lib")
+dir.create(file.path(pkg, "R"), recursive = TRUE); dir.create(lib)
+writeLines(c("Package: rootfinder", "Version: 0.0.1", "Title: Roots by Bisection",
+             "License: GPL-3"), file.path(pkg, "DESCRIPTION"))
+writeLines("export(bisect)", file.path(pkg, "NAMESPACE"))
+dump("bisect", file.path(pkg, "R", "bisect.R"))
+install.packages(pkg, lib = lib, repos = NULL, type = "source", quiet = TRUE)
+loadNamespace("rootfinder", lib.loc = lib)
+```
+
+```{r}
+rootfinder::bisect(cos, 0, 3)$solution
+```
+
+In practice four commands do the work, and you repeat them all day:
+
+```r
+devtools::load_all(); devtools::document(); devtools::test(); devtools::check()
+```
+
+- `R CMD check` finds undocumented arguments, broken examples, failing tests and undeclared dependencies.
+- It **cannot** find a wrong formula. Only your tests know what the right answer is.
+
+::: notes
+- usethis::create_package() creates the same folder with more helpful files.
+- These three files install, but R CMD check would still complain: no help page, no author, no description. Ask: a complete package without tests can pass the check. Is it correct? Nobody knows, because it has nothing to fail.
+:::
+
+## Version Numbers Are Promises
+
+`MAJOR.MINOR.PATCH`: for example, from version 1.4.2
+
+::: midi
+| Change | Next version | Message to the user |
+|:-------------------|:---:|:--------|
+| fixed a bug, same interface | 1.4.3 | update without fear |
+| new function, or new argument **with a default** | 1.5.0 | update, old code still runs |
+| removed or renamed an argument, changed a default or the returned structure | 2.0.0 | read `NEWS.md` first |
+:::
+
+```{r}
+c(text = "0.0.9" < "0.0.10", version = package_version("0.0.9") < "0.0.10")
+```
+
+- Version numbers are **not** text and not decimals. Use `packageVersion("SciComp")` in scripts.
+- Below 1.0.0 everything may change. In our package, version `0.0.22` means "after Lecture 22".
+
+::: question
+Today all functions get a class, but stay lists with the same names. Major, minor or patch?
+:::
+
+::: notes
+- Arguable, and that is the point. Code that uses r$solution still works, so minor. But code that relies on the printed output, or on identical(class(r), "list"), breaks. State it in NEWS.md.
+- Comparing versions as text fails because "9" > "1".
+:::
+
+## Dependency Discipline
+
+Every package you import can break yours. How many packages come along?
+
+```{r}
+db   <- installed.packages()
+base <- rownames(db)[db[, "Priority"] %in% "base"]
+needs <- function(p) {
+  all <- tools::package_dependencies(p, db = db, recursive = TRUE)[[1]]
+  length(setdiff(all, base))
+}
+sapply(c("Rcpp", "Matrix", "ggplot2", "shiny", "devtools"), needs)
+```
+
+- **Imports**: the package does not work without it. Installed automatically. Ours: `Matrix` and `Rcpp`.
+- **Suggests**: needed for tests, examples or an optional feature. Check first: `requireNamespace("shiny", quietly = TRUE)`.
+- Inside a package write `Matrix::colSums(A)`, never `library(Matrix)`.
+
+::: alert
+Before you import a package, ask: could I write the three lines I need myself?
+:::
+
+::: notes
+- The numbers count all direct and indirect dependencies, without the base packages. The one package that Matrix needs is lattice, which is also part of every R installation.
+- library() inside a function changes the search path of the user: a side effect.
+- renv (Lecture 2) records versions for a project. A package states minimum versions in DESCRIPTION.
+:::
+
+## Sharing and Licensing
+
+:::: {.columns}
+::: {.column width="50%"}
+**Sharing**
+
+```r
+# you, once per release
+usethis::use_version("patch")
+# git commit; git tag v0.0.22
+# git push origin main --tags
+
+# everybody else
+remotes::install_github("mmadoliat/SciComp")
+remotes::install_github(
+  "mmadoliat/SciComp@v0.0.22")
+```
+
+- A **tag** lets a paper name the exact version it used. A plain `git push` does not send tags.
+- `README.md`: purpose, installation, one example. `CITATION`: how to cite.
+:::
+::: {.column width="50%"}
+**Licensing in one table**
+
+::: midi
+| License | Others may | If they share their version |
+|:--|:--|:--|
+| *none* | read it, nothing else | not allowed |
+| **MIT** | use, change, sell | keep the notice |
+| **GPL** | use, change, sell | same license, open source |
+| **CC-BY** | for text and data | give credit |
+:::
+
+- No license does **not** mean free. It means all rights reserved.
+- Our package uses GPL ($\ge 2$), like R itself. Your project needs a license too.
+:::
+::::
+
+::: notes
+- This is orientation, not legal advice. For code written as an employee or in a funded project, ask the university first.
+- For the group project: add a LICENSE file in the first week, before other people contribute.
+- CRAN adds a review by humans and a check on several platforms. We do not need it for the course.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+A clinic uses a 60-line script that simulates its waiting room. The script reads `clinic.csv` from the desktop, sets a seed, stores ten objects in the workspace and prints the mean waiting time. Other clinics want to use it.
+
+1. Write the **contract** of one function that replaces the script: inputs with defaults, output, two errors.
+2. Name three **side effects or hidden inputs** of the script and say how you remove each one.
+3. The function returns an object with class vector `("queue_sim", "scicomp_result")`. There is a `print` method for each class, and the first one ends with `NextMethod()`; `summary` exists only for the second class. Which functions run for `print(x)` and for `summary(x)`, in which order?
+4. Version 1.3.0 reports minutes. You want to report hours. What is the next version number, and why?
+5. Describe two **tests** for a simulation whose exact answer is unknown.
+:::
+
+::: notes
+- Item 3: print.queue_sim, then print.scicomp_result; summary.scicomp_result only.
+- Item 4: 2.0.0, because old code silently gets different numbers.
+- Item 5: the same seed gives the same result; more arrivals give longer average waiting times (monotonicity); no waiting time is negative; with one server and exponential times compare with the M/M/1 formula.
+:::
+
+## Into the Package: `SciComp` 0.0.22
+
+::: checkpoint
+One file, `R/lec22-result.R`, changes how the **whole package** feels:
+
+- `new_scicomp_result(solution, value, method, evals, trace, ...)` with input checks
+- methods `print()`, `summary()` and `plot()`
+- every iterative or search function now ends with a call to this constructor
+:::
+
+```{r}
+#| eval: false
+test_that("old code that treats the result as a list still works", {
+  r <- new_scicomp_result(pi / 2, 0, "bisection", evals = 23)
+  expect_true(is.list(r))
+  expect_equal(r$solution, pi / 2)
+  expect_named(r, c("solution", "value", "method", "evals", "trace"))
+})
+```
+
+- This test protects **your** scripts from the last 20 lectures. Run it before and after the change.
+
+## The Same Idea in Python
+
+::: midi
+```python
+@dataclass
+class SciCompResult:
+    solution: object
+    value: float
+    method: str
+    evals: int | None = None
+    trace: list = field(default_factory=list)
+
+    def __str__(self):
+        return f"<{self.method}> value {self.value:.4g}, {self.evals} evaluations"
+
+class RootResult(SciCompResult):
+    def __str__(self):
+        return f"Sign change near {self.solution:.6g}\n" + super().__str__()
+```
+:::
+
+- `print(x)` looks for `__str__` along the classes `RootResult`, `SciCompResult`, `object`; `super()` plays the role of `NextMethod()`.
+- In Python the method lives **in the class**, in R's S3 it belongs to the generic function.
+- The full script, with `bisect()` and its tests, is `python/22-scientific-tools.py`.
+
+## Summary
+
+- Write the **contract** first: inputs, output, errors, side effects.
+- No globals, no `<<-`, no `set.seed()` inside; **return** the result and let the caller decide what to show.
+- An S3 class is a label on a list. `print`, `summary` and `plot` find their method by walking along `class(x)`.
+- **Documentation** states the contract, **tests** protect it, **versions** announce when it changes.
+- `R CMD check` proves that a package is complete, not that it is correct.
+
+::: prep
+**Diagnostic visualization (Lecture 23).** Read the pages linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. An error is divided by 10 in every iteration. What does its trace look like on a linear and on a logarithmic axis?
+2. Why is a rainbow color scale a poor choice for a heat map?
+:::

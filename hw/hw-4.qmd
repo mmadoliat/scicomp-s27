@@ -1,0 +1,67 @@
+---
+title: "Scientific Computing - HW 4"
+subtitle: "Due Friday, April 9, 11:59 pm on D2L"
+editor: visual
+---
+
+**Covers** Lectures 16 to 20. **Package:** SciComp 0.0.19 or later ([how to update](../scicomp-package.html)); you also need `bench` and a working C++ compiler. **Total:** 100 points, about 3 to 4 hours. You can do Problems 1 (a) to (d) and 3 right after the break; Problem 2 needs Lecture 19.
+
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures, and in its first line the link to your GitHub homework repository with the functions in `R/`, the C++ file in `src/`, and the tests in `tests/`.
+
+**Rules:** Homework is individual work; discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty).
+
+## Problem 1. On Paper: Two Boats, Five Meters Apart (35 points)
+
+*Solve this problem without a computer, as in an exam. Include a readable photo or scan, or type your answer.*
+
+Two boats have the latitudes $\varphi_1,\varphi_2$ and the longitudes $\lambda_1,\lambda_2$ (in radians). On a sphere with radius $R=6.4\cdot10^6$ m, their distance is $d=R\,\delta$ with
+
+$$\cos\delta=\sin\varphi_1\sin\varphi_2+\cos\varphi_1\cos\varphi_2\cos(\lambda_1-\lambda_2),$$
+
+so a program computes the right side and then `R * acos(...)`. Useful: for small $\delta$, $\cos\delta\approx1-\delta^2/2$. The gap between 1 and the next **smaller** double is about $1.1\cdot10^{-16}$.
+
+a.  (7 points) The boats are 6.4 m apart. What is $\delta$, and how large is $1-\cos\delta$? How many gaps of the floating-point numbers is that? The value of $\cos\delta$ is stored with an error of up to half a gap. About how large is the resulting error of $d$, in meters? (Use the derivative of the cosine.)
+
+b.  (6 points) Now the boats are 6.4 cm apart. What does the program return, and why? What is the smallest distance other than 0 that it can ever return?
+
+c.  (8 points) Use $1-\cos x=2\sin^2(x/2)$ to derive a formula for $\sin^2(\delta/2)$ that does not lose digits for close boats. Why does nothing cancel in it?
+
+d.  (5 points) The positions come from GPS and are uncertain by about 3 m. The boats are 5 m apart. What does your formula from (c) repair, and what can it not repair? Use the words **conditioning** and **stability**.
+
+e.  (9 points) A harbor program computes the distances between all pairs of 40,000 boats.
+
+    1.  How much memory does the full distance matrix need?
+    2.  75% of the time is spent on distances, 25% on reading files. A C++ version computes the distances 15 times faster. What is the overall speedup? What is the largest speedup that a faster distance function can ever give?
+    3.  Only pairs that are closer than 100 m matter, about 10 neighbors for each boat. How much memory does a sparse matrix in compressed column format need (8 bytes per value, 4 bytes per index)?
+    4.  Describe in three or four sentences an algorithm that finds these pairs without comparing all pairs. What does it cost when the boats are spread out?
+
+## Problem 2. Implementation: A Counter That Goes Blind (35 points)
+
+A Geiger counter registers a particle and is then blind for $\tau$ seconds (the *dead time*). Particles that arrive during this time are lost and do not make the blind time longer. So the first particle is registered, and a particle that arrives at time $t_j$ is registered if and only if $t_j\ge t_i+\tau$, where $t_i$ is the time of the last **registered** particle.
+
+a.  (8 points) Write the contract and an R function `registered_r(t, tau)` with a loop. `t` contains sorted arrival times, and the result is a logical vector of the same length. Why can this loop not simply be replaced by a vectorized comparison such as `diff(t) >= tau`?
+
+b.  (9 points) Write the same function in C++, in a file `src/registered.cpp` that you compile with `Rcpp::sourceCpp()`, and an R wrapper `registered_cpp(t, tau)` that checks the inputs.
+
+c.  (8 points) Write tests that you can apply to **both** versions. Include one example computed by hand, a case with `tau = 0` and two equal times, random inputs, and a test that `t` is unchanged after the call. If particles arrive at random with rate $r$, theory says that the share of registered particles is $1/(1+r\tau)$. Compare with a simulation of $10^6$ particles (`cumsum(rexp(n, r))`) for $r\tau=0.1, 1, 10$.
+
+d.  (5 points) Compare the running times of the two versions with `bench::mark()` for $10^6$ particles.
+
+e.  (5 points) In front of a strong source, $r\tau$ is large and almost all particles are lost. Write a third version in plain R that does not look at every lost particle. What does it cost, as a function of the number $n$ of arrivals and the number $k$ of registered particles? For which values of $r\tau$ is it faster than your C++ version? Try $r\tau=10,10^2,\dots,10^5$ and show the times in one figure.
+
+## Problem 3. Investigation: The Year Zero (30 points)
+
+A cubic trend is fitted to yearly data from 1950 to 2026. The user is free to choose the year from which time is counted: with the origin $s$, the columns of $X$ are $1,\ (x-s),\ (x-s)^2,\ (x-s)^3$, where $x$ is the year. In exact arithmetic the choice of $s$ does not matter for the fitted curve.
+
+a.  (6 points) Write a function `study(s)` that builds $X$, sets all four true coefficients to 1 and $y=X\beta$ (no noise), and estimates $\beta$ in two ways:
+
+    -   with the normal equations, using `solve_report(crossprod(X), crossprod(X, y))`,
+    -   with QR, using `qr.coef(qr(X, LAPACK = TRUE), y)`.
+
+    It returns $\kappa(X)$ (`kappa(X, exact = TRUE)`) and, for both methods, the largest error of a coefficient and the largest relative error of the fitted curve.
+
+b.  (9 points) Run it for at least ten origins between $s=0$ and $s=1980$. Plot the coefficient errors of both methods against $\kappa(X)$ on log-log axes. Add the lines $u\,\kappa$ and $u\,\kappa^2$ with $u=2^{-53}$. Estimate the slopes.
+
+c.  (8 points) Explain the two slopes. About how many digits does each method lose when $\kappa(X)=10^6$? From which origin on would you not trust the coefficients of the normal equations at all?
+
+d.  (7 points) Compare the errors of the coefficients with the errors of the fitted curve for $s=0$. How can both be true? What does $\beta_0$ mean when $s=0$? Finally, suppose $y$ is measured with only three correct digits. Does it still help to use the better algorithm? What helps?

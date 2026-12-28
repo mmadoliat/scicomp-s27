@@ -1,0 +1,853 @@
+---
+title: "Reliable Code 🧪"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+library(testthat)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/03-reliable-code/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 3: Reliable Code
+
+<h2> Contracts: what a function promises, and to whom </h2>
+<h2> Comparing numbers that are never exactly equal </h2>
+<h2> Tests that can fail, and tests for your tests </h2>
+<h2> Debugging as a search problem </h2>
+
+::: notes
+- Pacing (Tuesday: 10 minutes of quiz, 65 minutes of content): rmse opening and goals ~6 | contracts and messages ~9 | tolerances ~7 | testthat, first_bad and bisection animation ~12 | oracle and mutants ~9 | five debugging steps and shrinking ~5 | group activity and check ~14 | wrap-up ~3.
+- There are more slides than minutes. This plan leaves out "The Mutant That Gives Correct Answers", "Read the Traceback" and "Stop the Program and Look Around"; all three are good reading. The last frame of the mutant animation tells the story of the first one.
+- "Explain It Without a Computer" is homework, to be discussed at the start of Lecture 4.
+:::
+
+## One Function, Four Reports
+
+The root mean squared error, exactly as in the textbook:
+
+```{r}
+rmse <- function(observed, predicted) sqrt(mean((observed - predicted)^2))
+```
+
+Four laboratories send their predictions for the same measurements $(2, 4, 6, 8)$:
+
+```{r}
+obs <- c(2, 4, 6, 8)
+c(lab_1 = rmse(obs, c(2, 4, 6, 9)), lab_2 = rmse(obs, c(2, 4)),
+  lab_3 = rmse(obs, 5), lab_4 = rmse(numeric(0), numeric(0)))
+```
+
+::: question
+Which of these four numbers would you print in a paper? For the others: what **should** the function have done?
+:::
+
+- The formula is right in all four cases. What is missing is the agreement on **what may go in**.
+
+::: notes
+- Lab 1 is fine. Lab 2 sent two predictions; R recycles them to 2, 4, 2, 4 (Lecture 1) without a word. Lab 3 predicts the constant 5: legal or a mistake? Lab 4 has no data, and the answer NaN travels on into every later table.
+- Let the class argue about lab 3. There is no right answer until somebody writes down the contract.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. write the **contract** of a function: requirements, result, errors;
+2. compare computed numbers with a **tolerance**, and defend the tolerance;
+3. choose tests of five kinds: known answer, edge case, property, **oracle**, invalid input;
+4. judge a test suite by the bugs it **would catch** (mutation testing);
+5. debug by **shrinking** the input and **bisecting** the computation.
+
+::: alert
+"It ran" is no evidence. "It passed" is evidence only if the test **could have failed**.
+:::
+
+## A Function Is a Promise
+
+A contract has two sides. If the caller keeps the left side, the function owes the right side.
+
+::: midi
+| | The caller guarantees (**preconditions**) | The function guarantees (**postconditions**) |
+|:---|:---------------|:---------------|
+| `rmse(observed, predicted)` | two numeric vectors, same length $n\ge 1$, no missing values | one number $\ge 0$; it is 0 exactly when the vectors are equal |
+| `nearest_center(X, centers)` | numeric matrices with the same number of columns | one label in $1,\dots,K$ per row; ties go to the first center |
+| `sort(x)` | ? | ? |
+:::
+
+::: question
+Fill in the last row. Hint: "the result is increasing" is not enough. The function `function(x) rep(0, length(x))` would keep that promise.
+:::
+
+- If a precondition is broken, there are only two honest reactions: **an error**, or **a documented special value**. A plausible number is neither.
+
+::: notes
+- sort: precondition: elements can be compared. Postcondition: increasing AND a permutation of the input. (R's sort also drops NA by default, which should be part of the contract.)
+- This is the most common gap on paper too: students promise half of the property.
+:::
+
+## Check at the Door
+
+```{r}
+check_numeric <- function(x, name = deparse(substitute(x))) {
+  if (!is.numeric(x) || anyNA(x))
+    stop("`", name, "` must be numeric without missing values.", call. = FALSE)
+  invisible(x)
+}
+rmse <- function(observed, predicted) {
+  check_numeric(observed); check_numeric(predicted)
+  if (length(observed) != length(predicted))
+    stop("`observed` and `predicted` must have the same length.", call. = FALSE)
+  sqrt(mean((observed - predicted)^2))
+}
+```
+
+```{r}
+#| error: true
+rmse(obs, c(2, 4))
+```
+
+- `deparse(substitute(x))` recovers the **name** that the caller used, so the message can point at it.
+- You write a checker once. From now on the functions in `SciComp` check their input this way.
+
+::: notes
+- lab_4 (length zero) is still open here. The package version also stops for zero observations. Ask the class to add that line.
+- Do not check everything everywhere: check at the door of the functions that users call, not inside every inner loop.
+:::
+
+## What a Good Message Says
+
+The same mistake, a column that was read as text, without and with the check:
+
+```{r}
+bad <- c("2.1", "3.9", "6.2", "8.0")
+message_of <- function(expr) tryCatch(expr, error = conditionMessage)
+message_of(sqrt(mean((obs - bad)^2)))                 # no check
+message_of(rmse(obs, bad))                            # with check
+```
+
+| Tool | Meaning | Use it when |
+|:--|:--|:--|
+| `stop()` | "I cannot keep my promise" | the input violates the contract |
+| `warning()` | "Done, but look at this" | the result is usable, something is unusual |
+| `stopifnot()` | "This must be true by now" | a check of **your own** reasoning inside a function |
+
+- A good message says **which** argument, **what** was expected, and if possible what arrived.
+
+::: notes
+- Students often use warning() where stop() is right. Rule: if you would not put the result in a paper, stop.
+:::
+
+## Equal Is Not `==`
+
+```{r}
+c(0.1 + 0.2 == 0.3, seq(0, 1, by = 0.1)[4] == 0.3)
+isTRUE(all.equal(0.1 + 0.2, 0.3))
+```
+
+A computer stores 0.1 in **binary** with 53 significant bits, so it stores a neighbor of 0.1. Sums of neighbors are neighbors.
+
+$$\texttt{all.equal(x, y)}:\qquad \frac{\text{mean}\,|x_i-y_i|}{\text{mean}\,|x_i|}\;\le\;\text{tolerance}\quad(\approx 1.5\times10^{-8})$$
+
+- Both means run only over the entries that **differ**, so one wrong value in a long vector is not averaged away.
+- `expect_equal()` uses a tolerance too; `expect_identical()` wants every bit equal (integers, labels).
+
+::: question
+`all.equal(1e-10, 2e-10)` is `r all.equal(1e-10, 2e-10)`. The second number is twice the first. What happened?
+:::
+
+::: notes
+- When the reference is itself smaller than the tolerance, all.equal() switches from relative to absolute difference: 1e-10 is less than 1.5e-8, so "equal". Two p-values, 1e-10 and 2e-10, count as equal. Compare logs, or scale first.
+- Lecture 16 opens the box: bits, machine epsilon, cancellation.
+:::
+
+## A Tolerance Is a Claim
+
+A colleague's variance divides by $n$ instead of $n-1$. Does the test notice? It depends on **one number**:
+
+```{r}
+var_n <- function(x) mean((x - mean(x))^2)            # divides by n, not n - 1
+set.seed(6000); x <- rnorm(200)
+tol <- c(1e-1, 1e-2, 1e-3, 1.5e-8)
+passes <- sapply(tol, function(t) isTRUE(all.equal(var(x), var_n(x), tolerance = t)))
+setNames(passes, tol)                                 # one test per tolerance
+```
+
+- The relative error is exactly $1/n = 0.005$. A tolerance of $0.01$ **declares the wrong formula correct**.
+
+::: tip
+How tight? It depends on where the difference comes from.
+
+- Same formula, two implementations: $10^{-8}$ relative is generous.
+- An iterative method that stops at $10^{-6}$: test at about $10^{-5}$, and say why.
+- A simulation: use the **standard error**, for example four standard errors, not a guess.
+:::
+
+::: notes
+- var_n / var = (n-1)/n, so the relative error is 1/n = 1/200.
+- When a test fails, raising the tolerance until it passes is the numerical version of changing the data.
+:::
+
+# Tests That Can Fail
+
+## `testthat` in Two Minutes
+
+```{r}
+#| comment: ""
+library(testthat)
+test_that("rmse reproduces a hand calculation", {
+  expect_equal(rmse(c(1, 2, 3), c(1, 2, 5)), sqrt(4 / 3))
+  expect_error(rmse(obs, c(2, 4)), "same length")
+})
+```
+
+A test that fails says what it expected and what it got. Here somebody rounded the hand result:
+
+```{r}
+#| error: true
+#| comment: ""
+test_that("rounded by hand", expect_equal(rmse(c(1, 2, 3), c(1, 2, 5)), 1.2))
+```
+
+- Tests live in `tests/testthat/`. Run them with `devtools::test()` after **every** change.
+
+::: notes
+- The name of a test is a sentence about behavior. When it fails, the name is the first line of the bug report.
+- Ask: who is wrong in the second output, the function or the test? The test: 1.2 is a rounded number.
+:::
+
+## A Function Worth Testing
+
+Version 1 of a simulation gave the right answer, version 32 does not. **Which version broke it?** Checking one version takes 20 minutes.
+
+```{r}
+first_bad <- function(is_bad, n) {
+  lo <- 0                                    # "version 0" counts as good
+  hi <- n + 1                                # "version n + 1" counts as bad
+  while (hi - lo > 1) {
+    mid <- (lo + hi) %/% 2
+    if (is_bad(mid)) hi <- mid else lo <- mid
+  }
+  hi                                         # n + 1 means: never bad
+}
+```
+
+- **Contract:** once a version is bad, all later ones are bad. Returns the first bad one.
+- **Invariant:** before and after every round, `lo` is good and `hi` is bad. When they are neighbors, `hi` is the answer.
+- The gap starts at $n+1$ and each round halves it (up to rounding), so at most $\lceil\log_2(n+1)\rceil$ checks.
+
+::: notes
+- The invariant is the whole proof: it holds at the start by definition of the two artificial versions, each branch keeps it, and the gap shrinks every round because mid is strictly between lo and hi whenever the gap is at least 2.
+- A student may ask why we do not start with lo = 1 and hi = 32, since these two versions were already checked. In this story we could. The function does not know the story, so it assumes nothing about 1 and n, and it can also answer "never bad".
+- Ask what happens if the bug comes and goes. Then the precondition is broken and the answer is only "some" change from good to bad.
+:::
+
+## Bisection, Step by Step
+
+```{r}
+#| label: bisect-anim
+#| opts.label: anim
+#| interval: 1.8
+#| fig-asp: 0.36
+#| fig-alt: Bisection search over 32 versions, one check per round, until the first bad version is found
+n_v <- 32; culprit <- 23
+draw_versions <- function(lo, hi, mid = NA, title = "", checks = 0) {
+  par(mar = c(0.5, 0.5, 3.4, 0.5))
+  plot(NULL, xlim = c(-0.6, 33.6), ylim = c(-2.3, 1.5), axes = FALSE, xlab = "", ylab = "", main = title, cex.main = 1.65)
+  v <- 0:(n_v + 1)
+  col <- ifelse(v <= lo, "#003366", ifelse(v >= hi, "#e36414", "#E0E0E0"))
+  if (!is.na(mid)) col[v == mid] <- "#FFCC00"
+  lty <- ifelse(v %in% c(0, n_v + 1), 3, 1)
+  rect(v - .45, -.55, v + .45, .55, col = col, border = ifelse(lty == 3, "black", "white"), lty = lty, lwd = 1.5)
+  text(v, 0, v, cex = 1.15, font = 2, col = ifelse(col %in% c("#003366", "#e36414"), "white", "black"))
+  arrows(c(lo, hi), -1.35, c(lo, hi), -.65, lwd = 4, length = .12, col = c("#003366", "#e36414"))
+  text(c(lo, hi), -1.65, c("lo", "hi"), cex = 1.7, font = 2, col = c("#003366", "#e36414"))
+  if (!is.na(mid)) { arrows(mid, 1.35, mid, .65, lwd = 4, length = .12); text(mid, 1.5, "mid", cex = 1.6, font = 2, xpd = NA) }
+  text(16.5, -2.15, sprintf("checks so far: %d  (%d minutes)      candidates left: %d", checks, 20 * checks, hi - lo), cex = 1.5)
+}
+lo <- 0; hi <- n_v + 1; checks <- 0
+draw_versions(lo, hi, title = "Blue: known good. Orange: known bad. Grey: unknown. 0 and 33 are only assumptions.")
+while (hi - lo > 1) {
+  mid <- (lo + hi) %/% 2
+  draw_versions(lo, hi, mid, sprintf("Check the middle: version %d", mid), checks)
+  checks <- checks + 1
+  bad_mid <- mid >= culprit
+  if (bad_mid) hi <- mid else lo <- mid
+  draw_versions(lo, hi, NA, sprintf(if (bad_mid) "Version %d is bad, so everything after it is bad too"
+                                    else "Version %d is good, so everything before it is good too", mid), checks)
+}
+draw_versions(lo, hi, NA, sprintf("Neighbors: %d is good, %d is bad. Version %d broke it.", lo, hi, hi), checks)
+```
+
+::: notes
+- Read the invariant aloud at each frame: blue is good, orange is bad, always.
+- Candidates left counts the possible answers lo + 1, ..., hi, including "never bad" (33). It starts at 33 and roughly halves until one is left.
+- Scanning from version 1 would need 23 checks, almost eight hours. Bisection needs 5 checks, 100 minutes.
+- Git has this built in: git bisect (next lecture).
+:::
+
+## Which Tests Would You Write?
+
+```{r}
+at <- function(k) function(v) v >= k              # versions k, k + 1, ... are bad
+
+tests <- list(
+  known = function(f) f(at(5), 8) == 5,           # known answer, solved by hand
+  first = function(f) f(at(1), 8) == 1,           # edge: broken from the start
+  last  = function(f) f(at(8), 8) == 8,           # edge: only the last one is bad
+  never = function(f) f(at(Inf), 8) == 9,         # edge: nothing is bad
+  empty = function(f) f(at(1), 0) == 1)           # edge: no versions at all
+sapply(tests, function(test) test(first_bad))
+```
+
+::: midi
+| Kind | Question it answers |
+|:---|:---------------------|
+| **Known answer** | does it solve a case that I solved on paper? |
+| **Edge case** | smallest size, first, last, none, all equal, ties |
+| **Property** | does something that must always hold really hold? (`rmse(x, x)` is 0; shifting both inputs changes nothing) |
+| **Oracle** | does it agree with a slow method that is obviously right? |
+| **Invalid input** | does it refuse what the contract forbids? |
+:::
+
+::: notes
+- Here a test is written as a function of f, because in a minute we want to run the same tests on broken versions of first_bad.
+- A repaired bug gives a sixth kind: the regression test. It keeps the bug from coming back.
+:::
+
+## The Oracle: Slow, Simple, Independent
+
+```{r}
+first_bad_slow <- function(is_bad, n) {            # look at every version in turn
+  for (v in seq_len(n)) if (is_bad(v)) return(v)
+  n + 1
+}
+cases <- subset(expand.grid(k = 1:21, n = 0:20), k <= n + 1)
+fast  <- mapply(function(k, n) first_bad(at(k), n), cases$k, cases$n)
+slow  <- mapply(function(k, n) first_bad_slow(at(k), n), cases$k, cases$n)
+c(cases = nrow(cases), mismatches = sum(fast != slow))
+```
+
+- These are **all** situations with up to 20 versions, not a sample. If there are too many, sample them.
+
+```{r}
+tests$oracle <- function(f)
+  all(mapply(function(k, n) f(at(k), n), cases$k, cases$n) == slow)
+```
+
+::: question
+The same person wrote both functions. What kind of error can the comparison **not** find?
+:::
+
+::: notes
+- A shared misunderstanding of the problem: for example if both return n for "never bad" although the contract says n + 1. That is why we also keep hand-computed cases.
+:::
+
+## Would Your Tests Notice a Bug?
+
+**Mutation testing:** plant a small bug on purpose, run the tests, see whether they complain. A bug that survives shows a **hole in the tests**.
+
+```{r}
+mutate <- function(from, to)                       # change one piece of the source code
+  eval(parse(text = sub(from, to, deparse(first_bad), fixed = TRUE)))
+
+broken <- mutate("hi <- mid", "hi <- mid - 1")    # looks harmless
+sapply(tests, function(test) test(broken))
+```
+
+- `TRUE` means the test is satisfied. The hand-computed case lets this bug pass; the edge cases `first` and `last` and the oracle catch it.
+
+::: alert
+Coverage asks "was this line executed?". Mutation testing asks "would anybody notice if this line were wrong?". The second question is the one you care about.
+:::
+
+```{r}
+#| echo: false
+mutants <- rbind(c("lo <- 0", "lo <- 1"), c("hi <- n + 1", "hi <- n"), c("> 1", "> 2"), c("> 1", "> 0"),
+                 c("if (is_bad", "if (!is_bad"), c("lo <- mid", "lo <- mid + 1"), c("hi <- mid", "hi <- mid - 1"),
+                 c("(lo + hi)%/%2", "lo + 1"))
+guard <- function(f, limit = 5000) function(is_bad, n) {      # an endless loop counts as caught
+  calls <- 0
+  f(function(v) { calls <<- calls + 1; if (calls > limit) stop("endless loop"); is_bad(v) }, n)
+}
+count_calls <- function(f, n, k) { calls <- 0; f(function(v) { calls <<- calls + 1; v >= k }, n); calls }
+tests$cost <- function(f) count_calls(f, 1000, 1000) <= 10
+passes <- function(test, f) isTRUE(tryCatch(test(guard(f)), error = function(e) FALSE))
+kill <- sapply(seq_len(nrow(mutants)), function(m) {
+  f <- mutate(mutants[m, 1], mutants[m, 2])
+  !sapply(tests, passes, f = f)
+})
+stopifnot(all(sapply(tests, passes, f = first_bad)))
+```
+
+## Eight Planted Bugs, One Test at a Time
+
+```{r}
+#| label: mutant-anim
+#| opts.label: anim
+#| interval: 2.2
+#| fig-asp: 0.44
+#| fig-alt: Tests are added one by one to a suite; a table shows which of eight planted bugs each test catches and how many bugs are still alive
+test_label <- c(known = "known answer", first = "edge: first", last = "edge: last", never = "edge: never",
+                empty = "edge: empty", oracle = "oracle", cost = "cost <= 10 calls")
+draw_kill <- function(r, title) {
+  par(mar = c(0.4, 11.5, 6.2, 0.4))
+  nm <- ncol(kill); nt <- nrow(kill)
+  plot(NULL, xlim = c(0.5, nm + 0.5), ylim = c(nt + 1.75, 0.5), axes = FALSE, xlab = "", ylab = "")
+  title(main = title, line = 4.6, cex.main = 1.65)
+  old <- mutants[, 1]; old[nm] <- "the middle"
+  text(seq_len(nm), -0.22, old, xpd = NA, cex = 1.2, col = "grey40")
+  text(seq_len(nm), 0.28, mutants[, 2], xpd = NA, cex = 1.2, font = 2, col = "#e36414")
+  mtext(c("original", "planted"), side = 2, at = c(-0.22, 0.28), las = 1, line = 0.6, cex = 1.15, col = c("grey40", "#e36414"))
+  if (r > 0) for (i in 1:r) {
+    rect(1:nm - .47, i - .42, 1:nm + .47, i + .42, border = NA, col = ifelse(kill[i, ], "#003366", "#EDEDED"))
+    text(1:nm, i, ifelse(kill[i, ], "caught", "missed"), cex = 1.25, col = ifelse(kill[i, ], "white", "grey45"), font = ifelse(kill[i, ], 2, 1))
+    mtext(test_label[i], side = 2, at = i, las = 1, line = 0.6, cex = 1.35, font = if (i == r) 2 else 1)
+  }
+  alive <- if (r == 0) rep(TRUE, nm) else colSums(kill[1:r, , drop = FALSE]) == 0
+  rect(1:nm - .47, nt + .75, 1:nm + .47, nt + 1.65, border = NA, col = ifelse(alive, "#e36414", "#A7D5E8"))
+  text(1:nm, nt + 1.2, ifelse(alive, "ALIVE", "dead"), cex = 1.4, font = 2, col = ifelse(alive, "white", "black"))
+  mtext("so far", side = 2, at = nt + 1.2, las = 1, line = 0.6, cex = 1.35, font = 2)
+  sum(alive)
+}
+invisible(draw_kill(0, "Eight altered versions of first_bad(). No tests yet: all of them would be shipped."))
+for (r in seq_len(nrow(kill))) {
+  before <- if (r == 1) rep(TRUE, ncol(kill)) else colSums(kill[seq_len(r - 1), , drop = FALSE]) == 0
+  new <- sum(before & kill[r, ]); left <- sum(before) - new
+  draw_kill(r, sprintf("Add '%s': %s. Still alive: %d", test_label[r],
+                       if (new == 0) "nothing new" else sprintf("%d new %s", new, if (new == 1) "bug caught" else "bugs caught"), left))
+}
+```
+
+::: notes
+- Columns are planted bugs (original code in grey, planted code in orange). Rows are tests, added from top to bottom.
+- Before each new row ask: which column will this test kill?
+- The oracle row kills all bugs that change an answer, but it cannot see the last column. That one needs a test about the cost.
+- The edge cases are cheap and find the off-by-one bugs. This is typical.
+:::
+
+## The Mutant That Gives Correct Answers
+
+Take `mid <- lo + 1` instead of the middle. The invariant still holds, because `lo < mid < hi`, so the result is **always right**. No test of the answer can notice.
+
+```{r}
+creep <- mutate("(lo + hi)%/%2", "lo + 1")       # deparse() prints %/% without spaces
+count_calls <- function(f, n, k) {
+  calls <- 0
+  f(function(v) { calls <<- calls + 1; v >= k }, n)
+  calls
+}
+worst <- function(f) max(sapply(1:1001, function(k) count_calls(f, 1000, k)))
+c(middle = worst(first_bad), creep = worst(creep), promised = ceiling(log2(1001)))
+```
+
+- If the contract promises a **cost**, test the cost. Count operations; seconds are too noisy for a test.
+- If the contract does not promise it, this mutant is not a bug. It is another correct program.
+
+::: notes
+- calls <<- calls + 1 changes the variable in the enclosing function: the environment idea from Lecture 1, used on purpose.
+- The mutant is linear search in disguise. At 20 minutes per check: 10 checks are 200 minutes, 1000 checks are two weeks.
+:::
+
+# Debugging Is a Search
+
+## Five Steps, in This Order
+
+::: algo
+1. **Reproduce.** One script, clean session, fixed seed: it fails **every time**.
+2. **Shrink.** Remove everything that is not needed to make it fail.
+3. **Locate.** Check the state in the **middle** of the computation. Fine there? Look right. Wrong there? Look left.
+4. **Explain.** Say in one sentence why it happens, **before** you change anything. Then change one thing.
+5. **Keep.** The small failing input becomes a **test**.
+:::
+
+- Step 3 is `first_bad()` with your brain as `is_bad()`: 1000 lines of computation, ten looks.
+- What most of us do instead: change something plausible, run again, repeat. That is a random walk.
+
+::: notes
+- Ask who has fixed a bug without knowing why the fix worked. Everybody. Then ask what happened later.
+:::
+
+## Read the Traceback
+
+A report fails deep inside. The message alone does not say where, but R knows the whole chain of calls:
+
+```{r}
+#| echo: false
+rep_file <- file.path(tempdir(), "report.R")
+writeLines(c(
+  "options(error = quote({ traceback(2); q(status = 1) }))",
+  "errors <- function(o, p) o - p",
+  "rmse   <- function(o, p) sqrt(mean(errors(o, p)^2))",
+  "report <- function(d) round(rmse(d$observed, d$predicted), 2)",
+  "d <- data.frame(observed = 1:3, predicted = c('1.1', '2.0', '2.7'))",
+  "report(d)"), rep_file)
+```
+
+```{r}
+#| comment: ""
+cat(readLines(rep_file)[-1], sep = "\n")
+```
+
+```{r}
+#| echo: false
+#| comment: ""
+cat(system2(file.path(R.home("bin"), "Rscript"), c("--vanilla", rep_file), stdout = TRUE, stderr = TRUE), sep = "\n")
+```
+
+- Read it from the **bottom**: I called `report`, it called `rmse`, and so on. The error **appears** in call 4.
+- The **cause** is elsewhere: `predicted` was text before the first call. A check at the door of `report()` would have named it.
+
+::: notes
+- In the console: run traceback() after an error, or click "Show Traceback" in RStudio.
+- The place where a program stops and the place where it went wrong are usually different. The distance between them is what input checks reduce.
+:::
+
+## Stop the Program and Look Around
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| eval: false
+debugonce(first_bad)      # stop at the
+first_bad(at(3), 8)       # first line
+
+first_bad <- function(is_bad, n) {
+  ...
+  if (mid == lo) browser()  # stop only
+  ...                       # in that case
+}
+options(error = recover)  # stop where
+                          # it failed
+```
+
+- In RStudio, a click left of the line number sets a red **breakpoint**.
+:::
+::: {.column width="50%"}
+| In the browser | |
+|:--|:--|
+| `n` | next line |
+| `s` | step into the call |
+| `c` | continue |
+| `Q` | quit |
+| `where` | the chain of calls |
+| `ls.str()` | all local variables |
+
+::: tip
+`print()` is a fine debugging tool for one question. When you add the third `print()`, use `browser()`.
+:::
+:::
+::::
+
+::: notes
+- Demonstrate live for two minutes: debugonce(first_bad), then type n a few times, look at lo, hi, mid with ls.str(). Check the invariant at each stop.
+:::
+
+## Shrink the Failing Input
+
+`my_rank()` disagrees with R's `rank()` on 30 numbers. Let the computer throw away what is not needed:
+
+```{r}
+my_rank <- function(x) order(order(x))
+fails   <- function(x) !identical(my_rank(x), rank(x, ties.method = "min"))
+shrink <- function(x, fails) {
+  i <- 1
+  while (i <= length(x))
+    if (fails(x[-i])) x <- x[-i] else i <- i + 1     # still fails without x[i]? drop it
+  x
+}
+set.seed(6000); x <- sample(1:40, 30, replace = TRUE)
+fails(x)                                             # all 30 numbers
+shrink(x, fails)
+```
+
+- Two equal numbers. The small input does not only **show** the bug, it **explains** it: ties.
+- Now the test writes itself: `expect_equal(my_rank(c(1, 1)), c(1, 1))`.
+
+::: notes
+- The result is minimal in this sense: removing any single element makes the failure disappear.
+- This greedy trick is the simplest form of delta debugging. Property-based testing packages (hedgehog, quickcheck) do it automatically.
+:::
+
+## Group Activity: Break My Function
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: a **lawyer**, a **tester** and a **saboteur**. In a pair, the lawyer is also the saboteur.
+
+`trim_mean(x, k)` drops the `k` smallest and the `k` largest values and averages the rest.
+
+```r
+trim_mean <- function(x, k) {
+  x <- sort(x)
+  n <- length(x)
+  mean(x[(k + 1):(n - k)])
+}
+```
+
+1. **Lawyer (3 min):** write the contract. Which $k$ are legal? What if something is missing?
+2. **Tester (4 min):** write **four tests** with inputs and expected numbers. Start with $x=(3, 100, 5, 4, -50, 6)$, $k=1$.
+3. **Saboteur (3 min):** change **one** thing in the function so that it is wrong but passes all four tests. If you succeed, the tester adds a fifth test.
+:::
+
+::: notes
+- Known answer: sorted -50, 3, 4, 5, 6, 100; dropping one on each side leaves 3, 4, 5, 6; mean 4.5.
+- Contract: x numeric, no NA, k a whole number, 0 <= 2k < n.
+- The surprise is 2k >= n: (k+1):(n-k) counts down and returns a plausible number.
+- A good saboteur returns median(x): for the suggested x the median is also 4.5.
+:::
+
+## Checking the Lawyer: A Hole in the Contract
+
+```{r}
+#| echo: false
+trim_mean <- function(x, k) { x <- sort(x); n <- length(x); mean(x[(k + 1):(n - k)]) }
+```
+
+Drop the 3 smallest and the 3 largest of **four** numbers:
+
+```{r}
+trim_mean(c(1, 2, 10, 100), k = 3)               # should be an error
+(3 + 1):(4 - 3)                                  # a:b counts DOWN without complaint
+```
+
+The repaired version says no:
+
+```{r}
+#| error: true
+trim_mean <- function(x, k) {
+  check_numeric(x); check_numeric(k)
+  if (k < 0 || 2 * k >= length(x))
+    stop("`k` must satisfy 0 <= 2k < length(x).", call. = FALSE)
+  mean(sort(x)[(k + 1):(length(x) - k)])
+}
+trim_mean(c(1, 2, 10, 100), k = 3)
+```
+
+- Whenever you write `a:b`, ask what happens when `b < a`. For `1:n` with $n=0$, use `seq_len(n)`.
+
+::: notes
+- Another silent accident: sort() drops missing values, so without check_numeric() an NA would disappear without a trace.
+- 28.25 is the mean of all four numbers: nothing was trimmed. It looks perfectly reasonable in a table.
+- Legal k: a whole number with 0 <= 2k < n. Ask what k = 1.5 does (x[2.5:4.5] is truncated to 2, 3, 4) and why check_count() from the package is the better check.
+:::
+
+## Checking the Saboteur
+
+Four wrong versions against four tests (`TRUE` means caught):
+
+```{r}
+near <- function(a, b) isTRUE(all.equal(a, b)); x <- c(3, 100, 5, 4, -50, 6)
+sabotage <- list(
+  no_sort  = function(x, k) mean(x[(k + 1):(length(x) - k)]),
+  one_side = function(x, k) mean(sort(x)[(k + 1):length(x)]),
+  off_by_1 = function(x, k) mean(sort(x)[k:(length(x) - k)]),
+  median   = function(x, k) median(x))
+sapply(sabotage, function(f) !c(
+  known = near(f(x, 1), 4.5), k_zero = near(f(c(1, 2, 6), 0), 3),
+  shift = near(f(x + 10, 1), f(x, 1) + 10),
+  order = near(f(x[c(2, 1, 3:6)], 1), f(x, 1))))
+```
+
+- The hand example misses the **median**: for this $x$ it is also 4.5. The case $k=0$ catches it.
+- The shift property holds for all four wrong versions, so here it catches **nothing**.
+
+::: notes
+- A true property is not automatically a useful test. Ask what wrong function would violate it.
+- The missing fifth test is the invalid input: expect_error(trim_mean(1:4, 2)).
+- Try == instead of near(): the shift test then "catches" off_by_1, but only because of rounding error. Right verdict, wrong reason.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+`moving_average(x, w)` returns the averages of all windows of `w` neighboring values of `x`.
+
+1. Write the **contract**: legal inputs, the length of the result, and two situations that must give an error.
+2. Give **four tests of different kinds**, each with an input and the expected output or property.
+3. A program applies it to 1000 days of data. From some day on, all results are wrong. Checking one day takes 10 minutes. Describe a strategy, state its **assumption**, and bound the time.
+4. All your tests pass. Give **two different reasons** why the function may still be wrong.
+:::
+
+::: notes
+- 1: x numeric without NA, w whole number with 1 <= w <= n; the result has length n - w + 1; errors for w = 0, w > n, missing values.
+- 2: known: x = 1, 3, 5, 7 and w = 2 gives 2, 4, 6. Edge: w = 1 returns x; w = n returns the mean. Property: a constant vector stays constant; adding c shifts the result by c. Oracle: a double loop on random inputs. Invalid: w > n is an error.
+- 3: bisection: check day 500 and go left or right. Assumption: once wrong, always wrong. At most 10 checks, 100 minutes.
+- 4: no test covers the failing kind of input; tests and code share the same misunderstanding; the tolerance is too generous.
+:::
+
+## Into the Package: `SciComp` 0.0.3
+
+::: checkpoint
+`R/lec03-checks.R` contains three **internal** checkers, `check_numeric()`, `check_count()` and `check_matrix()`, used by every later function, and the exported `rmse(observed, predicted)`.
+:::
+
+```{r}
+check_count <- function(n, name = deparse(substitute(n))) {
+  if (!is.numeric(n) || length(n) != 1 || is.na(n) || n < 0 || n != round(n))
+    stop("`", name, "` must be a single non-negative whole number.", call. = FALSE)
+  invisible(n)
+}
+sapply(list(3, 2.5, -1, "3", c(1, 2)),
+       function(n) !inherits(try(check_count(n), silent = TRUE), "try-error"))
+```
+
+- *Internal* means: no `#' @export`, no help page, free to change. Users see only the messages.
+- From today on, a function enters the package **only together with its tests**.
+
+::: notes
+- Note that is.integer(3) is FALSE in R, because 3 is stored as a double. That is why we compare n with round(n).
+- Order of the conditions matters: with || the later conditions are evaluated only if the earlier ones are FALSE, so is.na(n) never sees a vector.
+:::
+
+## The Same Idea in Python
+
+::: midi
+```python
+def first_bad(is_bad, n):
+    """Smallest v in 1..n with is_bad(v), assuming bad stays bad; n + 1 if none."""
+    lo, hi = 0, n + 1                 # invariant: lo is good, hi is bad
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if is_bad(mid):
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+for n in range(21):                   # all situations with up to 20 versions
+    for k in range(1, n + 2):
+        assert first_bad(lambda v: v >= k, n) == k
+```
+:::
+
+- `assert` plays the role of `stopifnot()`; the usual test framework is `pytest`, with `pytest.approx()` for tolerances and `pytest.raises()` for errors.
+- The full script, with the mutants, is `python/03-reliable-code.py`.
+
+## Summary
+
+- A **contract** says what may go in, what comes out, and what is an error. Check it at the door.
+- Compare computed numbers with a **tolerance**, and be able to defend the number.
+- Known answer, edge, property, **oracle**, invalid input: five kinds, five different holes.
+- Judge tests by the bugs they catch: **plant one and look**.
+- Debugging: reproduce, **shrink**, **bisect**, explain, keep the test.
+
+::: prep
+**Version control (Lecture 4).** Install Git, read the chapters of *Happy Git* linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html), and be ready to answer:
+
+1. What is the difference between saving a file, `git add` and `git commit`?
+2. What does Git create when you make a new **branch**? A copy of all files?
+:::

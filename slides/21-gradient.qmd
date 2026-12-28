@@ -1,0 +1,860 @@
+---
+title: "Gradient-Based Iteration 🧭"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/21-gradient/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 21: Gradient-Based Iteration
+
+<h2> A loop that walks downhill and stops at a fixed point </h2>
+<h2> Which step sizes converge, oscillate or explode, and why </h2>
+<h2> Conditioning, zigzag and momentum </h2>
+<h2> Stopping rules, and checking a gradient numerically </h2>
+<h2> Logistic regression without <code>glm()</code> </h2>
+
+::: notes
+- Pacing (75 min, Thursday, no quiz): logistic regression opening and the loop ~10 | one dimension ~8 | group activity and check ~13 | p dimensions and the animation ~12 | conditioning and momentum ~10 | stopping and numerical gradients ~10 | logistic regression, Newton, mini-batches ~8 | wrap-up ~4.
+- If time is short, skip "Newton in One Slide" and show only the picture on the mini-batch slide. "Explain It Without a Computer" is for home. Both come back: Newton inside glm(), mini-batches in Lecture 27.
+- This is a lecture on iteration: rates, stopping, checking. It is not an optimization course.
+:::
+
+## A Model Without a Formula
+
+```{r}
+#| echo: false
+set.seed(6021)
+n <- 200
+age <- rnorm(n, 60, 8); marker <- rnorm(n, 2, 0.5)
+y <- rbinom(n, 1, plogis(-7 + 0.08 * age + 1.2 * marker))
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+200 patients: age, a blood marker, and whether the treatment worked ($y_i=1$) or not ($y_i=0$).
+
+$$p_i = \frac{1}{1+e^{-\bx_i^\T\bbeta}}$$
+
+- **Linear** regression: $\bX^\T\bX\bbeta=\bX^\T\by$, one linear system and done.
+- **Logistic** regression: maximum likelihood gives $\bX^\T(\by-\mathbf{p}(\bbeta))=\mathbf{0}$, where $\bbeta$ sits **inside** $\mathbf{p}$. No formula.
+
+::: question
+You can compute the slope of the likelihood at any $\bbeta$. How would you use it to find the best $\bbeta$?
+:::
+:::
+::: {.column width="50%"}
+```{r}
+#| label: patients
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.78
+par(mar = c(4.5, 5, 0.5, 1))
+plot(marker, age, pch = 21, bg = ifelse(y == 1, "#FFCC00", "#003366"), col = "grey30", cex = 2, xlab = "blood marker", ylab = "age (years)", cex.lab = 1.6, cex.axis = 1.4, bty = "l")
+legend("topright", c("worked", "did not work"), pch = 21, pt.bg = c("#FFCC00", "#003366"), pt.cex = 2, cex = 1.4, bg = "white")
+```
+:::
+::::
+
+::: notes
+- They have all used glm(). Today we look inside: an iteration, not a formula.
+- Expected answer: go a little in the direction in which the likelihood increases, look again, repeat. The two open questions are "how far?" and "when do I stop?". They are the plan for today.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. write gradient descent as a **fixed-point iteration**;
+2. derive the condition $0 < s < 2/L$ and the exact **contraction factors** for a quadratic;
+3. explain slow, zigzag progress with the **condition number**, and two remedies;
+4. choose **stopping rules** and say how each of them can be fooled;
+5. **check a gradient** with central differences and choose a sensible $h$.
+
+::: alert
+For a quadratic we can predict everything on paper. Near a minimum most smooth functions look like a quadratic, so the predictions carry over.
+:::
+
+## You Already Know This Loop
+
+$$\bx^{(k+1)} = G(\bx^{(k)}), \qquad\text{stop when } \bx^{(k+1)}\approx\bx^{(k)} .$$
+
+| Method | Update $G(\bx)$ | At the fixed point $\bx = G(\bx)$ |
+|:-----|:------|:-----|
+| **PageRank** (Lecture 20) | multiply by the Google matrix | $\bx$ is the ranking |
+| **Gradient descent** | $\bx - s\,\nabla f(\bx)$ | $\nabla f(\bx)=\mathbf{0}$: a flat point |
+| **Newton's method** | $\bx - [\nabla^2 f(\bx)]^{-1}\nabla f(\bx)$ | $\nabla f(\bx)=\mathbf{0}$ again |
+
+- The question is always the same: does $G$ **shrink the error** in every step, and by which factor?
+- Error factor 0.9: about 22 steps per correct digit. Factor 0.1: one step. Factor 1.01: never.
+
+::: question
+The power method for PageRank with damping $0.85$ multiplies the error by at most $0.85$ per step. How many steps for 10 digits?
+:::
+
+::: notes
+- log(0.1)/log(0.9) = 21.9 steps per digit. For PageRank: 0.85^k = 1e-10 gives k = 142.
+- Fixed point of gradient descent: x = x - s grad f(x) if and only if grad f(x) = 0. The step size does not change WHERE the fixed point is, only whether we get there.
+:::
+
+## The Gradient Step
+
+The gradient $\nabla f(\bx)$ points in the direction of **steepest increase**, so go the other way: $\;\bx \leftarrow \bx - s\,\nabla f(\bx)$. It tells you the direction, **not how far** to go: that is the step size $s$.
+
+```{r}
+grad_descent <- function(f, grad, x0, step, tol = 1e-8, max_iter = 1000) {
+  x <- x0;  path <- list(x0)
+  for (k in seq_len(max_iter)) {
+    g <- grad(x)
+    if (sqrt(sum(g^2)) <= tol) break                # flat: we have arrived
+    x <- x - step * g
+    path[[k + 1]] <- x
+  }
+  list(solution = x, value = f(x), evals = k, path = do.call(rbind, path))
+}
+```
+
+```{r}
+fit <- grad_descent(f = function(x) 2 * (x - 5)^2, grad = function(x) 4 * (x - 5),
+                    x0 = 1, step = 0.1)
+c(solution = fit$solution, evals = fit$evals)
+```
+
+::: notes
+- The unit of work is one gradient evaluation, so evals counts gradients.
+- f is used only at the end. Gradient descent never needs the value of f, but we want it for the diagnostics.
+- The path is collected in a list and bound together at the end. Growing a matrix with rbind() in the loop would copy it each time (Lecture 18).
+:::
+
+## One Dimension, Completely
+
+:::: {.columns}
+::: {.column width="52%"}
+Let $f(x)=\frac a2 (x-c)^2$ with $a>0$, so $f'(x)=a(x-c)$. The error $e_k = x_k-c$ obeys
+
+$$e_{k+1} = e_k - s\,a\,e_k = (1-sa)\,e_k .$$
+
+| $s\,a$ | $1-sa$ | behavior |
+|:----|:--:|:---------|
+| in $(0,1)$ | $(0,1)$ | walks in from one side |
+| $1$ | $0$ | arrives in **one** step |
+| in $(1,2)$ | $(-1,0)$ | overshoots, converges |
+| $2$ | $-1$ | bounces forever |
+| $>2$ | $<-1$ | **diverges** |
+:::
+::: {.column width="48%"}
+```{r}
+#| label: one-dim
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.85
+par(mar = c(4.5, 5, 0.5, 1)); k <- 0:12
+plot(NULL, xlim = c(0, 12), ylim = c(-3.2, 3.2), xlab = "iteration k", ylab = expression(error ~ e[k]), cex.lab = 1.6, cex.axis = 1.4, bty = "l")
+abline(h = 0, col = "grey60")
+sty <- list(c(0.75, "#003366"), c(-0.75, "#e36414"), c(-1.1, "#F26BAA"))
+for (z in sty) lines(k, as.numeric(z[1])^k, type = "o", pch = 19, lwd = 4, cex = 1.4, col = z[2])
+legend("topleft", c("factor 0.75", "factor -0.75", "factor -1.1"), col = sapply(sty, `[`, 2), lwd = 4, pch = 19, cex = 1.5, bty = "n")
+```
+:::
+::::
+
+::: alert
+It converges from every start $\iff |1-sa|<1 \iff 0<s<2/a$. The curvature $a$ sets the limit.
+:::
+
+::: notes
+- Derive the recursion on the board; it is two lines. Then let them fill the last column of the table before you show it.
+- Same direction, opposite results: with a too large step the direction is right and the distance is wrong.
+:::
+
+## Group Activity: Predict, Then Verify
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three (or two), **no computer**. Everybody computes, then compare.
+
+**Part 1 (5 min).** $f(x)=2(x-5)^2$, start $x_0=1$. For which steps does gradient descent converge? Fill the table.
+
+| step $s$ | 0.05 | 0.25 | 0.4 | 0.5 | 0.6 |
+|:-----|:---:|:---:|:---:|:---:|:---:|
+| error factor | | | | | |
+| $x_1$ and $x_2$ | | | | | |
+| behavior in one word | | | | | |
+
+**Part 2 (5 min), detective.** A colleague ran gradient descent on **another** quadratic with $s=0.4$ and lost everything except the first iterates: $\;10,\; 4,\; 6$.
+
+1. What is the next iterate? Where is the minimum?
+2. Which curvature $a$ does the quadratic have? Which step would have been the best?
+:::
+
+::: notes
+- Part 1: f'(x) = 4(x - 5), a = 4, converges for 0 < s < 0.5. Factors 0.8, 0, -0.6, -1, -1.4. x1, x2: (1.8, 2.44), (5, 5), (7.4, 3.56), (9, 1), (10.6, -2.84). Slow, one step, overshoots but converges, bounces forever, diverges.
+- Part 2: successive differences are -6 and 2, so the factor is -1/3. Next difference -2/3, next iterate 5.33. Minimum: 10 + (-6)/(1 + 1/3) = 5.5. Factor 1 - 0.4 a = -1/3 gives a = 10/3; the best step is 1/a = 0.3.
+- Hint for stuck groups: the differences x_(k+1) - x_k shrink by the same factor as the errors.
+:::
+
+## Checking the Activity With Code
+
+```{r}
+tab <- t(sapply(c(0.05, 0.25, 0.4, 0.5, 0.6), function(s) {
+  path <- sapply(0:20, function(k) 5 + (1 - 4 * s)^k * (1 - 5))      # our formula
+  run  <- grad_descent(identity, function(x) 4 * (x - 5), 1, s, max_iter = 20)$path[, 1]
+  stopifnot(all.equal(run, path[seq_along(run)]))
+  c(step = s, factor = 1 - 4 * s, x1 = path[2], x2 = path[3], x20 = path[21])
+}))
+print(tab, digits = 4)
+```
+
+```{r}
+x <- c(10, 4, 6);  r <- diff(x)[2] / diff(x)[1]              # the detective case
+c(factor = r, minimum = x[1] + diff(x)[1] / (1 - r), curvature = (1 - r) / 0.4)
+```
+
+- The ratio of two differences reveals the **rate** when the error factor is constant.
+
+::: notes
+- The best step is 1/a = 0.3.
+- Why it works: x_(k+1) - x_k = e_(k+1) - e_k = (r - 1) r^k e_0, a geometric sequence with the same factor r.
+- The minimum: sum of all future differences, a geometric series.
+:::
+
+# From One Dimension to Many
+
+## A Quadratic in $p$ Dimensions
+
+$f(\bx) = \tfrac12\,\bx^\T A\,\bx - \mathbf{b}^\T\bx$ has the gradient $\nabla f(\bx) = A\bx-\mathbf{b}$. Let $A$ be symmetric with eigenvalues $0<\mu=\lambda_1\le\dots\le\lambda_p=L$.
+
+With $\mathbf{e}_k=\bx^{(k)}-\bx^\star$ the same two lines give $\mathbf{e}_{k+1} = (\bI - sA)\,\mathbf{e}_k$. In the direction of the $i$-th **eigenvector** the error is multiplied by
+
+$$\boxed{\,1-s\lambda_i\,}\qquad\Longrightarrow\qquad \text{convergence from every start} \iff 0<s<\frac{2}{L}.$$
+
+- One step size must serve **all** directions. The steepest one ($L$) sets the limit, the flattest one ($\mu$) sets the pace.
+- The worst factor is $\rho(s)=\max\left(|1-s\mu|,\,|1-sL|\right)$. It is smallest at
+
+$$s^\star = \frac{2}{L+\mu}, \qquad \rho(s^\star) = \frac{\kappa-1}{\kappa+1}, \qquad \kappa = \frac{L}{\mu}\ \text{ (the condition number of } A).$$
+
+::: notes
+- p independent one-dimensional problems, one per eigenvector. That is the whole proof: write e_k in the eigenvector basis.
+- Least squares is such a quadratic: A = X^T X, b = X^T y.
+- For a general smooth f whose Hessian eigenvalues never exceed L, the same condition 0 < s < 2/L guarantees that every step lowers f (as long as the gradient is not zero).
+:::
+
+## Does the Theory Predict the Computer?
+
+```{r}
+A <- matrix(c(8, 3, 3, 3), 2);  b <- c(1, 2);  x_star <- solve(A, b)
+lambda <- eigen(A)$values;  L <- max(lambda);  mu <- min(lambda)
+predicted <- function(s) max(abs(1 - s * lambda))
+observed  <- function(s, k = 40) {                     # error shrinkage in step 40
+  path <- grad_descent(function(x) 0, function(x) drop(A %*% x - b), c(4, 4), s,
+                       tol = 0, max_iter = k)$path
+  err <- sqrt(colSums((t(path) - x_star)^2))
+  err[k + 1] / err[k]
+}
+```
+
+```{r}
+s <- c(small = 0.02, `1/L` = 1 / L, best = 2 / (L + mu), large = 0.2, too_large = 0.22)
+round(rbind(step = s, predicted = sapply(s, predicted),
+            observed = sapply(s, observed)), 4)
+```
+
+- $L=$ `r round(L, 2)`, so the limit is $2/L=$ `r round(2 / L, 4)`. The last column has crossed it.
+- The factor describes the **late** iterations, when the slowest direction dominates.
+
+::: notes
+- "Best" minimizes the worst factor. In practice L and mu are unknown; people use s = 1/L with an upper bound for L, or a trial run.
+:::
+
+## Same Start, Three Step Sizes
+
+```{r}
+#| label: gd-anim
+#| opts.label: anim
+#| interval: 1.1
+#| fig-asp: 0.45
+#| fig-alt: Gradient descent on elliptical contours with three step sizes; the first converges smoothly, the second oscillates across the valley, the third diverges
+q  <- function(x) (10 * x[1]^2 + x[2]^2) / 2
+dq <- function(x) c(10 * x[1], x[2])
+s3 <- c(0.09, 0.19, 0.205)
+paths <- lapply(s3, function(s) grad_descent(q, dq, c(4, 20), s, tol = 0, max_iter = 16)$path)
+gx <- seq(-10, 10, length.out = 120); gy <- seq(-10, 22, length.out = 120)
+gz <- outer(gx, gy, function(a, b) (10 * a^2 + b^2) / 2)
+word <- c("shrinks in both directions", "jumps across, still converges", "jumps farther every time")
+for (k in 0:16) {
+  par(mfrow = c(1, 3), mar = c(4, 4.8, 3, 0.5), oma = c(0, 0, 2.6, 0))
+  for (j in 1:3) {
+    P <- paths[[j]][1:(k + 1), , drop = FALSE]
+    contour(gx, gy, gz, levels = c(2, 10, 30, 70, 130, 220, 340, 480), drawlabels = FALSE, col = "#A7D5E8", lwd = 2, xlab = expression(x[1]), ylab = if (j == 1) expression(x[2]) else "",
+            main = sprintf("s = %g: factors %.2f and %.2f", s3[j], 1 - 10 * s3[j], 1 - s3[j]), cex.main = 1.6, cex.lab = 1.6, cex.axis = 1.4)
+    points(0, 0, pch = 8, cex = 2, lwd = 3, col = "#F26BAA")
+    lines(P, lwd = 3, col = "#003366"); points(P, pch = 19, cex = 1.1, col = "#003366")
+    points(P[k + 1, 1], P[k + 1, 2], pch = 21, cex = 2.6, bg = c("#FFCC00", "#FFCC00", "#e36414")[j], lwd = 2)
+    text(0, -8, sprintf("f = %.1f: %s", q(P[k + 1, ]), word[j]), cex = 1.5)
+  }
+  mtext(if (k == 0) "Start at (4, 20). The limit is 2/L = 0.2. What will happen?" else sprintf("Iteration %d. Distance from the valley floor: %.2f (left), %.2f (middle), %.2f (right)", k, abs(paths[[1]][k + 1, 1]), abs(paths[[2]][k + 1, 1]), abs(paths[[3]][k + 1, 1])), outer = TRUE, cex = 1.3, font = 2)
+}
+```
+
+::: notes
+- f(x) = (10 x1^2 + x2^2)/2, eigenvalues 10 and 1. The titles show the factor for x1 and for x2.
+- Before you press play, ask for a prediction for each panel. The first factor tells the story: 0.10, -0.90, -1.05.
+- Panel 3: the x2 direction still converges (factor 0.80). One bad direction is enough to ruin the run.
+- Panel 3 starts to diverge slowly. In a log the objective goes down first and only later up. Ask when they would have noticed.
+:::
+
+# Slow Valleys
+
+## Conditioning Decides the Speed
+
+:::: {.columns}
+::: {.column width="56%"}
+Best possible step, stop at $\|\nabla f\|\le 10^{-6}$:
+
+```{r}
+iterations <- function(kappa) {
+  grad_descent(function(x) 0,
+    grad = function(x) c(kappa, 1) * x,
+    x0 = c(1, 1), step = 2 / (kappa + 1),
+    tol = 1e-6, max_iter = 1e5)$evals - 1
+}
+kappa <- c("1" = 1, "10" = 10,
+           "100" = 100, "1000" = 1000)
+sapply(kappa, iterations)
+```
+
+- Contours are ellipses with axis ratio $\sqrt\kappa$. The gradient points mostly **across** the valley, not along it: the path **zigzags**.
+- The number of iterations grows like $\kappa$.
+:::
+::: {.column width="44%"}
+```{r}
+#| label: zigzag
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 1.02
+par(mfrow = c(2, 1), mar = c(3, 3, 2.5, 0.5))
+for (kp in c(2, 25)) {
+  P <- grad_descent(function(x) 0, function(x) c(1, kp) * x, c(10, 10 / kp), 2 / (kp + 1), tol = 0, max_iter = 25)$path
+  u <- seq(-3, 11, length.out = 150); w <- seq(-8, 8, length.out = 150) / sqrt(kp)
+  contour(u, w, outer(u, w, function(a, b) a^2 + kp * b^2), levels = (c(1, 3, 5, 7, 9, 11, 13))^2, drawlabels = FALSE, col = "#A7D5E8", lwd = 2, main = bquote(kappa == .(kp) * ": 25 steps"), cex.main = 1.7, cex.axis = 1.2)
+  lines(P, lwd = 3, col = "#003366"); points(P, pch = 19, cex = 0.9, col = "#003366"); points(0, 0, pch = 8, cex = 2, lwd = 3, col = "#e36414")
+}
+```
+:::
+::::
+
+::: notes
+- For large kappa the factor is 1 - 2/(kappa + 1), so k is about (kappa/2) log(1/tolerance).
+- The vertical axis of the lower panel is stretched; the zigzag is real, the angles are not.
+- Link to Lecture 17: there kappa(A) amplified errors in the data. Here the same number costs iterations.
+:::
+
+## Remedy 1: Momentum
+
+Remember the previous move. Steps that keep their direction add up; steps that alternate cancel.
+
+$$\bv \leftarrow m\,\bv - s\,\nabla f(\bx), \qquad \bx\leftarrow\bx+\bv, \qquad 0\le m<1 .$$
+
+```{r}
+grad_descent <- function(f, grad, x0, step, momentum = 0, tol = 1e-8, max_iter = 1000) {
+  x <- x0;  v <- 0 * x0;  path <- list(x0)
+  for (k in seq_len(max_iter)) {
+    g <- grad(x)
+    if (sqrt(sum(g^2)) <= tol) break
+    v <- momentum * v - step * g                    # new: a velocity with memory
+    x <- x + v
+    path[[k + 1]] <- x
+  }
+  list(solution = x, value = f(x), evals = k, path = do.call(rbind, path))
+}
+```
+
+- `momentum = 0` is the old method, so old results must not change: a free **regression test**.
+- $f$ may now go **up** for a while. That is normal, and a stopping rule must tolerate it.
+
+## What Momentum Buys
+
+:::: {.columns}
+::: {.column width="55%"}
+```{r}
+with_momentum <- function(kappa) {
+  r <- sqrt(kappa)
+  grad_descent(function(x) 0,
+    grad = function(x) c(kappa, 1) * x,
+    x0 = c(1, 1), step = 4 / (r + 1)^2,
+    momentum = ((r - 1) / (r + 1))^2,
+    tol = 1e-6, max_iter = 1e5)$evals - 1
+}
+rbind(plain = sapply(kappa, iterations),
+      momentum = sapply(kappa, with_momentum))
+```
+
+- With the best constants, iterations grow like $\sqrt\kappa$ instead of $\kappa$.
+- **Remedy 2:** change the variables so that $\kappa$ becomes small. We do it for the patients soon.
+:::
+::: {.column width="45%"}
+```{r}
+#| label: momentum-path
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 1.02
+par(mfrow = c(2, 1), mar = c(3, 3, 2.5, 0.5)); kp <- 25
+for (type in 1:2) {
+  P <- if (type == 1) grad_descent(function(x) 0, function(x) c(1, kp) * x, c(10, 10 / kp), 2 / (kp + 1), tol = 0, max_iter = 25)$path else
+    grad_descent(function(x) 0, function(x) c(1, kp) * x, c(10, 10 / kp), 4 / (sqrt(kp) + 1)^2, ((sqrt(kp) - 1) / (sqrt(kp) + 1))^2, tol = 0, max_iter = 25)$path
+  u <- seq(-3, 11, length.out = 150); w <- seq(-6, 6, length.out = 150) / sqrt(kp)
+  contour(u, w, outer(u, w, function(a, b) a^2 + kp * b^2), levels = (c(1, 3, 5, 7, 9, 11))^2, drawlabels = FALSE, col = "#A7D5E8", lwd = 2, main = c("plain, 25 steps", "momentum, 25 steps")[type], cex.main = 1.7, cex.axis = 1.2)
+  lines(P, lwd = 3, col = "#003366"); points(P, pch = 19, cex = 0.9, col = "#003366"); points(0, 0, pch = 8, cex = 2, lwd = 3, col = "#e36414")
+}
+```
+:::
+::::
+
+::: notes
+- For a quadratic with these constants the error factor improves from (kappa - 1)/(kappa + 1) to (sqrt(kappa) - 1)/(sqrt(kappa) + 1).
+- In practice L and mu are unknown and one simply takes m = 0.9.
+- This is Polyak's "heavy ball". The analysis is exact for quadratics; for general functions it is a good heuristic.
+:::
+
+# When to Stop, and Is the Gradient Right?
+
+## Every Stopping Rule Can Be Fooled
+
+::: midi
+| Rule | Stop when | Fooled by |
+|:----|:-------|:---------|
+| **Gradient norm** | $\lVert\nabla f(\bx)\rVert\le\tau$ | the units of $f$; flat regions and saddle points |
+| **Relative change of $\bx$** | $\lVert\bx_{k+1}-\bx_k\rVert\le\tau(1+\lVert\bx_k\rVert)$ | a tiny step size: small moves are not convergence |
+| **Relative change of $f$** | $\lvert f_{k+1}-f_k\rvert\le\tau(1+\lvert f_k\rvert)$ | slow progress in a long valley |
+| **Iteration limit** | $k = k_{\max}$ | everything: it is a safety net, not a success |
+:::
+
+```{r}
+stop_by_change <- function(s, tau = 1e-4) {             # (10 x1^2 + x2^2) / 2, minimum 0
+  x <- c(4, 20);  size <- function(z) sqrt(sum(z^2))
+  for (k in 1:1e5) {
+    move <- s * dq(x);  x <- x - move
+    if (size(move) <= tau * (1 + size(x))) return(c(iterations = k, f = q(x))) }
+}
+s <- c(0.1, 0.001, 0.00001)
+print(data.frame(step = s, t(sapply(s, stop_by_change))), digits = 3)
+```
+
+- All three report "converged", but the last run has hardly moved. **Return the reason**, too.
+
+::: notes
+- With s = 0.00001 the first move is already below the tolerance, so the rule fires at iteration 1 with f = 280, the value at the start. The gradient norm would have shown it: it is still 45.
+- This is the iterative version of Lecture 17: a small change is not a small error. If the factor is rho, the remaining error is up to rho/(1 - rho) times the last change.
+:::
+
+## A Gradient Without Calculus
+
+Central differences, one coordinate at a time ($\bu_j$ is the $j$-th unit vector):
+
+$$\frac{\partial f}{\partial x_j}(\bx) \approx \frac{f(\bx+h\,\bu_j)-f(\bx-h\,\bu_j)}{2h}, \qquad \text{error} \approx \frac{h^2}{6}\,|f'''|\ \text{(truncation)} + \frac{\varepsilon\,|f|}{h}\ \text{(rounding)}.$$
+
+```{r}
+num_grad <- function(f, x, h = 1e-6) {
+  g <- numeric(length(x))
+  for (j in seq_along(x)) {
+    up <- down <- x;  up[j] <- x[j] + h;  down[j] <- x[j] - h
+    g[j] <- (f(up) - f(down)) / (2 * h)
+  }
+  g
+}
+rbind(numerical = num_grad(q, c(4, 20)), analytic = dq(c(4, 20)))
+```
+
+- **Cost:** $2p$ evaluations of $f$ per gradient. A good check, hopeless for a million parameters.
+
+::: notes
+- Backpropagation (Lecture 26) computes the whole gradient for roughly the cost of a few evaluations of f.
+- up[j] - down[j] is not exactly 2h in floating point; the package version divides by the real difference.
+:::
+
+## How Small Should $h$ Be?
+
+```{r}
+#| echo: false
+h  <- 10^seq(-1, -15, by = -0.25)
+g1 <- function(x) exp(sin(x)); dg1 <- cos(1) * exp(sin(1))
+forward <- abs((g1(1 + h) - g1(1)) / h - dg1)
+central <- abs((g1(1 + h) - g1(1 - h)) / (2 * h) - dg1)
+```
+
+:::: {.columns}
+::: {.column width="58%"}
+```{r}
+#| label: h-plot
+#| echo: false
+#| fig-width: 9.5
+#| fig-asp: 0.67
+par(mar = c(4.5, 5.5, 0.5, 1))
+plot(h, pmax(central, 1e-13), log = "xy", type = "o", pch = 19, lwd = 4, col = "#003366", ylim = c(1e-13, 1), xlab = "h", ylab = "absolute error", cex.lab = 1.6, cex.axis = 1.4, bty = "l")
+lines(h, pmax(forward, 1e-13), type = "o", pch = 19, lwd = 4, col = "#e36414")
+abline(v = .Machine$double.eps^c(1/3, 1/2), lty = 2, lwd = 2, col = c("#003366", "#e36414"))
+legend("bottomleft", c("forward difference", "central difference"), col = c("#e36414", "#003366"), lwd = 4, pch = 19, cex = 1.5, bty = "n")
+```
+:::
+::: {.column width="42%"}
+Error of the derivative of $e^{\sin x}$ at $x=1$. Read from **right to left**.
+
+- Right side: **truncation**. Slope 1 for forward, slope 2 for central.
+- Left side: **rounding**. We subtract nearly equal numbers and divide by a tiny one (Lecture 16).
+- Good choices (dashed): $h\approx\varepsilon^{1/3}\approx 6\cdot10^{-6}$ for central, $h\approx\varepsilon^{1/2}\approx 10^{-8}$ for forward.
+:::
+::::
+
+::: danger
+"Smaller $h$ is more accurate" is true in calculus and false in floating point.
+:::
+
+::: notes
+- Minimize h^2/6 + eps/h: the derivative is h/3 - eps/h^2 = 0, so h = (3 eps)^(1/3), about 9e-6 when f and its third derivative are of size 1. The order of magnitude is what matters.
+- If x is large, scale h with x: h = 1e-6 * max(1, |x|). Adding 1e-6 to 1e12 changes nothing.
+:::
+
+# Logistic Regression by Hand
+
+## The Objective and Its Gradient
+
+Mean negative log-likelihood, with $\eta_i=\bx_i^\T\bbeta$ and $p_i = 1/(1+e^{-\eta_i})$:
+
+$$f(\bbeta) = \frac1n\sum_{i=1}^n\left[\log(1+e^{\eta_i}) - y_i\,\eta_i\right], \qquad \nabla f(\bbeta) = \frac1n\,\bX^\T(\mathbf{p}-\by).$$
+
+```{r}
+nll <- function(beta, X, y) {
+  eta <- drop(X %*% beta)
+  mean(pmax(eta, 0) + log1p(exp(-abs(eta))) - y * eta)      # no overflow for large eta
+}
+nll_grad <- function(beta, X, y) {
+  p <- plogis(drop(X %*% beta))
+  drop(crossprod(X, p - y)) / length(y)
+}
+```
+
+- The Hessian is $\frac1n\bX^\T W\bX$ with $W=\mathrm{diag}\left(p_i(1-p_i)\right)$. Because $p_i(1-p_i)\le\frac14$,
+
+$$L \le \tfrac14\,\lambda_{\max}\left(\bX^\T\bX/n\right) \qquad\text{gives a safe step } s = 1/L \text{ before we start}.$$
+
+::: notes
+- log(1 + e^eta) overflows for eta = 800. The identity log(1 + e^eta) = max(eta, 0) + log(1 + e^-|eta|) does not. This is Lecture 16 at work.
+- f is convex, so a flat point is a global minimum. For neural networks (Lecture 24 on) that will no longer be true.
+:::
+
+## Check the Gradient Before You Use It
+
+```{r}
+grad_error <- function(f, grad, x, h = 1e-5, ...) {          # largest relative error
+  a <- grad(x, ...);  b <- num_grad(function(z) f(z, ...), x, h)
+  max(abs(a - b) / pmax(abs(a), abs(b), 1e-8))
+}
+bug_scale <- function(beta, X, y) length(y) * nll_grad(beta, X, y)      # forgot 1/n
+bug_copy  <- function(beta, X, y) nll_grad(beta, X, y)[c(1, 2, 2)]      # wrong index
+Z <- cbind(1, scale(age), scale(marker))                      # standardized predictors
+set.seed(6021);  beta <- rnorm(3)                             # a random point, not 0
+sapply(list(correct = nll_grad, forgot_1_over_n = bug_scale, wrong_index = bug_copy),
+       function(g) grad_error(nll, g, beta, X = Z, y = y))
+```
+
+- Relative error around $10^{-9}$: fine. Around $1$: a bug. In between ($10^{-4}$): be suspicious.
+- The bug "forgot $1/n$" still points **downhill**. With a tiny step the objective decreases and nobody notices.
+
+::: alert
+A decreasing objective is **not** evidence that the gradient is right. This check is.
+:::
+
+::: notes
+- Use a random point. At a special point such as beta = 0 some bugs are invisible.
+- Check at two or three points, and use double precision. For functions with kinks (absolute value, relu) the check can fail at the kink although the code is right. This returns in Lecture 27.
+:::
+
+## Raw Data Against Standardized Data
+
+```{r}
+X <- cbind(1, age, marker)
+fit_logistic <- function(M, max_iter = 20000) {
+  L   <- max(eigen(crossprod(M) / nrow(M))$values) / 4
+  fit <- grad_descent(function(b) nll(b, M, y), function(b) nll_grad(b, M, y),
+                      x0 = numeric(3), step = 1 / L, tol = 1e-6, max_iter = max_iter)
+  c(kappa = kappa(crossprod(M), exact = TRUE), evals = fit$evals, nll = fit$value,
+    grad_norm = sqrt(sum(nll_grad(fit$solution, M, y)^2)))
+}
+out <- rbind(raw = fit_logistic(X), standardized = fit_logistic(Z))
+print(data.frame(out), digits = 4)
+```
+
+```{r}
+#| echo: false
+reference <- glm(y ~ age + marker, family = binomial, control = list(epsilon = 1e-12))
+best_nll  <- as.numeric(-logLik(reference)) / n
+```
+
+- Same data, same model, same algorithm. `glm()` reaches $f=$ `r sprintf("%.4f", best_nll)`. The raw version is **not finished** after `r format(out["raw", "evals"], big.mark = ",")` iterations; the standardized one needs `r out["standardized", "evals"]`.
+- Age is about 60, the marker about 2, the intercept column is 1: nearly parallel columns, huge $\kappa$. **Centering and scaling** leave the model unchanged and make the computation possible.
+
+::: notes
+- The coefficients on the original scale: beta_j = gamma_j / sd_j, and beta_0 = gamma_0 - sum of gamma_j mean_j / sd_j.
+- kappa here is the condition number of M^T M, a proxy for the Hessian, which also contains the weights W.
+- Same lesson as in Lecture 17: centering a polynomial regression.
+:::
+
+## Newton in One Slide
+
+Use the curvature too: $\;\bbeta \leftarrow \bbeta - H(\bbeta)^{-1}\,\nabla f(\bbeta)$ with $H=\frac1n\bX^\T W\bX$.
+
+```{r}
+beta <- numeric(3)
+for (k in 1:25) {
+  p    <- plogis(drop(X %*% beta))                       # raw, badly scaled X
+  g    <- nll_grad(beta, X, y)
+  if (sqrt(sum(g^2)) < 1e-10) break
+  beta <- beta - solve(crossprod(X, p * (1 - p) * X) / n, g)
+}
+rbind(newton = c(beta, updates = k - 1), glm = c(coef(reference), NA))
+```
+
+| | Gradient descent | Newton (this is what `glm()` does) |
+|:----|:------|:------|
+| **Work per iteration** | $O(np)$ | $O(np^2+p^3)$ |
+| **Iterations** | grow with $\kappa$ | a handful; scaling does not matter |
+| **Use it when** | $p$ is large (neural networks) | $p$ is moderate (most of statistics) |
+
+::: notes
+- On a quadratic, Newton arrives in one step: it is gradient descent with the perfect step in every eigenvector direction.
+- glm() calls it iteratively reweighted least squares. For the logistic model it is the same iteration.
+- Newton can diverge from a bad start; real software adds safeguards. That belongs to an optimization course.
+:::
+
+## Preview: Mini-Batches
+
+A full gradient reads all $n$ rows. A random **mini-batch** $B$ of $m$ rows gives $\;\frac1m\sum_{i\in B}(p_i-y_i)\,\bx_i$, a noisy but **unbiased** estimate at $m/n$ of the cost.
+
+```{r}
+#| label: sgd
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.31
+#| out-width: 80%
+set.seed(6021); N <- 20000
+XB <- cbind(1, rnorm(N), rnorm(N)); yB <- rbinom(N, 1, plogis(drop(XB %*% c(0.5, 1, -2))))
+target <- nll(coef(glm(yB ~ XB - 1, family = binomial)), XB, yB)
+LB <- max(eigen(crossprod(XB) / N)$values) / 4
+sgd <- function(s, m, passes) {
+  b <- numeric(3); out <- NULL; done <- 0
+  while (done < passes * N) {
+    i <- if (m == N) seq_len(N) else sample.int(N, m)
+    b <- b - s * nll_grad(b, XB[i, , drop = FALSE], yB[i]); done <- done + m
+    if (m == N || (done / m) %% 10 == 0) out <- rbind(out, c(done / N, nll(b, XB, yB) - target))
+  }
+  rbind(c(0, log(2) - target), out)
+}
+full <- sgd(1 / LB, N, 15); b1 <- sgd(1, 50, 15); b2 <- sgd(0.1, 50, 15)
+par(mar = c(4.5, 6, 0.5, 1))
+plot(full, type = "o", pch = 19, lwd = 5, col = "#003366", log = "y", ylim = c(1e-7, 1), xlab = "passes through the data (epochs)", ylab = "distance to the minimum", cex.lab = 1.5, cex.axis = 1.4, bty = "l")
+lines(b1, col = "#e36414", lwd = 2); lines(b2, col = "#F26BAA", lwd = 2); lines(full, type = "o", pch = 19, lwd = 5, col = "#003366")
+legend("topright", c("all 20,000 rows, s = 1/L", "50 rows, s = 1", "50 rows, s = 0.1"), col = c("#003366", "#e36414", "#F26BAA"), lwd = 5, cex = 1.4, bty = "n")
+```
+
+- Most of the progress comes in the **first pass**: 400 small updates against 1 full one.
+- With a fixed step the error stops at a **noise floor**. A smaller step: lower floor, slower start.
+
+::: notes
+- 400 updates per pass for m = 50 against 1 update for the full gradient, at the same cost in rows read.
+- For training a neural network the floor is usually good enough. Lecture 27 builds this loop.
+- Remedies for the floor: decrease the step over time, or increase the batch. Compare with the cooling schedule of Lecture 14: large noise first, small noise later.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 12 minutes.
+
+::: question
+Minimize $f(x_1,x_2)=(x_1-1)^2+8\,(x_2+2)^2$ with gradient descent from $(3,-1)$.
+
+1. Compute the gradient, $L$, $\mu$ and $\kappa$. For which steps does the method converge from every start?
+2. Take $s=1/16$: give the two error factors and the first two iterates.
+3. Describe in words what happens for $s=1/8$ and for $s=1/4$.
+4. A program reports: "objective changed by less than $10^{-10}$, converged." Name two situations in which this is wrong, and what you would print to find out.
+5. Explain to a colleague how to test a hand-written gradient, and why $h=10^{-15}$ is a bad idea.
+:::
+
+::: notes
+- 1: gradient (2(x1 - 1), 16(x2 + 2)); L = 16, mu = 2, kappa = 8; 0 < s < 1/8.
+- 2: factors 7/8 and 0; iterates (2.75, -2) and (2.53125, -2).
+- 3: s = 1/8: x2 bounces between -1 and -3 forever, x1 converges (factor 3/4). s = 1/4: factor for x2 is -3, explodes; x1 has factor 1/2.
+- 4: tiny step; long flat valley; plateau or saddle. Print the gradient norm, the step size, the iteration count, and restart from another point.
+- 5: central differences at a random point, relative error; for h = 1e-15 the two function values are equal up to rounding, so the quotient is noise.
+:::
+
+## Into the Package: `SciComp` 0.0.21
+
+::: checkpoint
+Two functions move from today's slides into `R/lec21-gradient.R`:
+
+- `num_grad(f, x, h)`
+- `grad_descent(f, grad, x0, step, momentum, tol, max_iter)`; it also returns `converged` (`TRUE` or `FALSE`) and a `trace` with `iter`, `value`, `grad_norm`
+:::
+
+```{r}
+#| eval: false
+test_that("the step size limit 2 / L is sharp", {              # L = 10
+  quad  <- function(x) (10 * x[1]^2 + x[2]^2) / 2
+  dquad <- function(x) c(10 * x[1], x[2])
+  ok  <- grad_descent(quad, dquad, c(4, 20), step = 0.199, max_iter = 5000)
+  bad <- grad_descent(quad, dquad, c(4, 20), step = 0.201, max_iter = 5000)
+  expect_true(ok$converged)
+  expect_gt(bad$value, quad(c(4, 20)))
+})
+```
+
+- The theory supplies the **test cases**: we know exactly on which side of 0.2 the method must fail.
+
+## The Same Idea in Python
+
+::: midi
+```python
+def grad_descent(f, grad, x0, step=0.1, momentum=0.0, tol=1e-8, max_iter=1000):
+    x = np.array(x0, dtype=float)              # a copy: never change x0
+    v = np.zeros_like(x)
+    trace = []
+    for k in range(max_iter + 1):
+        g = grad(x)
+        trace.append((k, f(x), np.linalg.norm(g)))
+        if trace[-1][2] <= tol or k == max_iter:
+            break
+        v = momentum * v - step * g
+        x = x + v
+    return x, np.array(trace)
+```
+:::
+
+- `dtype=float` matters: with an integer array such as `[4, 20]`, `x += v` fails and `x[0] = 1.5` silently stores 1.
+- The full script, `python/21-gradient.py`, also checks the gradient of the logistic model and compares with `scipy.optimize`.
+
+## Summary
+
+- Gradient descent is a **fixed-point iteration**: $\bx\leftarrow\bx-s\nabla f(\bx)$.
+- On a quadratic each eigenvector direction has the factor $1-s\lambda_i$; it converges $\iff 0<s<2/L$.
+- Iterations grow with $\kappa$. **Standardize** first; momentum helps; Newton uses curvature.
+- Report **why** you stopped. Check the gradient with **central differences**, $h\approx10^{-5}$ or $10^{-6}$.
+
+::: prep
+**Reusable scientific tools (Lecture 22, with a quiz).** Read the pages linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. You type the name of a fitted `lm` object and press Enter. Which function is called, and how does R know that the object is a linear model and not a number?
+2. What are the jobs of `devtools::document()`, `devtools::test()` and `devtools::check()`? One sentence each.
+:::

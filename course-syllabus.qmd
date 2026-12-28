@@ -1,0 +1,175 @@
+---
+title: "Syllabus - Scientific Computing - Spring 2027"
+format: 
+  html: default
+  pdf: default
+---
+
+## Course Information
+
+**Course Title:** MSSC 6000: Scientific Computing\
+**Meeting Time:** TuTh 2:00pm - 3:15pm\
+**Location:** Cudahy Hall 208\
+**Website:** <https://mmadoliat.github.io/scicomp-s27/>
+
+## Instructor Details
+
+-   **Name:** Mehdi Maadooliat, Ph.D.
+-   **Office:** CU 351
+-   **Office Hours:** Tu 12:20 - 1:50pm and Th 9:30 - 11:00am in CU 351 or by e-mail
+
+## Course Description
+
+Foundational methods and techniques of scientific computing in the mathematical and statistical sciences. Covers fundamental computational algorithms aimed toward applications in science and engineering. Students implement algorithms, and visualize and validate their outcomes. Further, students are introduced to and implement best programming practices.
+
+In this course we use **R** as the main language. Every lecture also comes with a short **Python** script that implements the same algorithms; Python is optional and is not tested.
+
+## Learning Outcomes
+
+By the end of the course, students will be able to:
+
+-   Formulate a computational problem: its representation, search space, constraints, and objective.
+
+-   Design, implement, and analyze brute force, greedy, divide-and-conquer, dynamic programming, backtracking, branch-and-bound, local search, and simulated annealing algorithms.
+
+-   Diagnose rounding error, ill-conditioning, and unstable algorithms, and validate numerical results.
+
+-   Find performance bottlenecks and remove them with better algorithms, vectorization, compiled code, or sparse computation.
+
+-   Organize work as reproducible projects with version control, tests, and documentation, and contribute to an R package.
+
+-   Explain and implement the computations inside a neural network: forward propagation, loss, backpropagation, gradient checking, mini-batch training, and validation.
+
+-   Explain an algorithm clearly on paper, without a computer, at the level of the comprehensive exam.
+
+## Prerequisites
+
+-   A calculus course or consent of instructor
+-   An introductory statistics course or consent of instructor
+-   Programming competency in a high-level language
+
+## Textbooks
+
+There is no required textbook to buy. The slides are the main reference, and the weekly reading on the [prep page](prep.html) comes from free online books:
+
+-   **Algorithms:** *Algorithms* by Jeff Erickson, 2019. [Free online](https://jeffe.cs.illinois.edu/teaching/algorithms/).
+-   **R:** *Advanced R*, 2nd edition by Hadley Wickham. Chapman and Hall/CRC, 2019. [Free online](https://adv-r.hadley.nz/).
+-   **Scientific software:** *R Packages*, 2nd edition by Hadley Wickham and Jennifer Bryan. O'Reilly, 2023. [Free online](https://r-pkgs.org/).
+-   **Neural networks:** *Dive into Deep Learning* by Aston Zhang, Zachary Lipton, Mu Li, and Alexander Smola. Cambridge University Press, 2023. [Free online](https://d2l.ai/).
+
+## How the Course Runs
+
+-   **Before class:** complete the short preparation on the [prep page](prep.html).
+-   **Tuesdays:** class starts with a 10-minute quiz on the previous week and on the preparation for the day.
+-   **In class:** lectures include a group activity (groups of three), a step-by-step animation of the main idea, and live R code. Bring a laptop, paper, and a pen.
+-   **After class:** the functions of the day join [**SciComp**](scicomp-package.html), an R package that we build together during the semester.
+
+## Grading Breakdown
+
+-   **Quizzes:** 30% (13 quizzes; the lowest two are dropped)
+-   **Exams:** 30% (in-class midterm 15% on March 9 and in-class final 15% on May 10, both closed book)
+-   **Group Project:** 30%
+-   **Homework:** 10% (six assignments)
+
+### Grading Scale
+
+| Grade | Range       |
+|-------|-------------|
+| A     | 95 - 100%   |
+| A-    | 89 - 94.99% |
+| B+    | 84 - 88.99% |
+| B     | 78 - 83.99% |
+| B-    | 73 - 77.99% |
+| C+    | 67 - 72.99% |
+| C     | 62 - 66.99% |
+| C-    | 56 - 61.99% |
+| D+    | 51 - 55.99% |
+| D     | 45 - 50.99% |
+| F     | \< 44.99%   |
+
+**Notes:**
+
+-   Quizzes are given at the beginning of class on Tuesdays. There are no make-up quizzes; the two dropped quizzes cover illness, travel, and late arrivals.
+
+-   Both exams are written on paper and test ideas, not syntax: describing a search space, designing an algorithm, tracing it by hand, estimating its cost, and explaining how to validate it.
+
+-   No late homework will be accepted, and no make-up work will be allowed unless in the case of an emergency. Submit incomplete work if necessary.
+
+-   The project is described in the [project guidelines](project-description.html).
+
+## Make-up Policy
+
+No make-up exams, quizzes, or homework unless there is an emergency.
+
+## Attendance
+
+Attendance is required and subject to the [College of Arts and Sciences policy](https://bulletin.marquette.edu/policies/attendance/graduate/).
+
+## Academic Honesty
+
+Students are expected to follow the University's policy on academic honesty as outlined in the Bulletin.
+
+**TL;DR: Don't cheat!**
+
+Please abide by the following as you work on assignments in this course:
+
+-   **Collaboration:** Only work that is clearly assigned as team work should be completed collaboratively.
+
+    -   The homework assignments must also be completed individually and you are welcomed to discuss the assignment with classmates at a high level (e.g., discuss what's the best way for approaching a problem, what functions are useful for accomplishing a particular task, etc.). However you may not directly share answers to questions (including any code) with anyone other than myself.
+
+    -   For the projects, collaboration within teams is not only allowed, but expected. Communication between teams at a high level is also allowed however you may not share code or components of the project across teams.
+
+    -   On individual assignments you may not directly share code with another student in this class, and on team assignments you may not directly share code with another team in this class.
+
+-   **Online resources:** I am well aware that a huge volume of code is available on the web to solve any number of problems. Unless I explicitly tell you not to use something, the course's policy is that you may make use of any online resources (e.g., StackOverflow) but you must explicitly cite where you obtained any code you directly use (or use as inspiration). Any recycled code that is discovered and is not explicitly cited will be treated as plagiarism.
+
+-   **Use of generative artificial intelligence (AI)**: You should treat generative AI, such as ChatGPT, the same as other online resources. There are two guiding principles that govern how you can use AI in this course:^[1](https://sta101-f23.github.io/course-syllabus.html#fn1)^ (1) *Cognitive dimension:* Working with AI should not reduce your ability to think clearly. We will practice using AI to facilitate---rather than hinder---learning. (2) *Ethical dimension***:** Students using AI should be transparent about their use and make sure it aligns with academic integrity.
+
+    -   **✅ AI tools for code:** You may make use of the technology for coding examples on assignments; if you do so, you must explicitly cite where you obtained the code. Any recycled code that is discovered and is not explicitly cited will be treated as plagiarism. You may use [these guidelines](https://guides.lib.monash.edu/c.php?g=219786&p=6972087) for citing AI-generated content.
+
+    -   **❌ AI tools for narrative:** Unless instructed otherwise, you may not use generative AI to write narrative on assignments. In general, you may use generative AI as a resource as you complete assignments but not to answer the exercises for you.
+
+    You are ultimately responsible for the work you turn in; it should reflect *your* understanding of the course content.
+
+If you are unsure if the use of a particular resource complies with the academic honesty policy, please ask the instructor.
+
+## Course Topics
+
+-   Scientific Programming and Reproducibility (Lectures 1-5)
+    -   R foundations, reproducible projects, reliable code, version control
+    -   Complexity and empirical scaling
+-   Fundamental Algorithmic Methods (Lectures 6-14)
+    -   Brute force, greedy algorithms, divide-and-conquer
+    -   Dynamic programming, backtracking, branch-and-bound
+    -   Local search and simulated annealing
+-   Reliable and Efficient Scientific Computation (Lectures 16-21)
+    -   Floating-point computation, conditioning, stability, and validation
+    -   Vectorization, profiling, compiled code with Rcpp, sparse computation
+    -   Gradient-based iteration
+-   Scientific Software and Diagnostics (Lectures 22-23)
+    -   Reusable scientific tools
+    -   Diagnostic visualization
+-   Neural-Network Computation (Lectures 24-28)
+    -   Forward propagation, loss functions, computational graphs, backpropagation
+    -   Gradient checking, mini-batches, validation, and class imbalance
+
+## Important dates
+
+-   **Monday, January 18:** Martin Luther King Jr. Day (no classes)
+-   **Tuesday, January 19:** Classes begin
+-   **Wednesday, January 27:** Add/drop ends
+-   **Friday, February 12:** Project groups due
+-   **Tuesday, March 9:** Midterm exam (in class)
+-   **Friday, March 12:** Project proposal due
+-   **Thursday - Monday, March 18 - 29:** Spring/Easter Break
+-   **Friday, April 16:** Last day to withdraw with W; project checkpoint due
+-   **Thursday, May 6:** Project presentations (in class)
+-   **Friday, May 7:** Project report due
+-   **Saturday, May 8:** Classes end
+-   **Monday, May 10, 10:30am - 12:30pm:** Final exam (in class, closed book)
+
+For more important dates, see the full [MU Academic Calendar](https://www.marquette.edu/central/registrar/2027-spring-academic-calendar.php).
+
+## Important Note
+
+The syllabus may be modified throughout the course. Any substantial modifications will result in a reissued syllabus.

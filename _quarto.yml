@@ -1,0 +1,154 @@
+project:
+  type: website
+
+website:
+  page-navigation: true
+  title: "MSSC 6000"
+  description: "Homepage for 'Scientific Computing' at Marquette University, Spring 2027."
+  site-url: "https://mmadoliat.github.io/scicomp-s27/"
+
+  repo-url: https://github.com/mmadoliat/scicomp-s27/
+  repo-actions: [edit, issue]
+
+  open-graph: true
+  twitter-card:
+    creator: "@mmadoliat"
+    image: "images/twitter-card.png"
+
+  sidebar:
+    background: "#FFCC00" # MU Yellow
+    logo: "images/logo.png"
+    pinned: true
+    align: center
+    tools:
+      - icon: github
+        href: https://github.com/mmadoliat/scicomp-s27/
+        text: "GitHub organization"
+      - icon: code-square
+        href: https://mmadoliat.github.io/scicomp-s27/
+        text: "Course site"
+      - icon: person-fill
+        href: https://d2l.mu.edu/
+        text: "D2L"
+
+    style: docked
+    search: true
+    collapse-level: 1
+    contents:
+      - section: "Course information"
+        contents:
+          - href: course-overview.qmd
+            text: Overview
+          - href: course-syllabus.qmd
+            text: Syllabus
+          - href: index.qmd
+            text: Schedule
+          - href: course-links.qmd
+            text: Useful links
+      - section: "Slides"
+        contents:
+          - href: slides/01-intro.qmd
+            text: "1. Scientific Computing with R"
+          - href: slides/02-projects.qmd
+            text: "2. Reproducible Projects"
+          - href: slides/03-reliable-code.qmd
+            text: "3. Reliable Code"
+          - href: slides/04-git.qmd
+            text: "4. Version Control with Git"
+          - href: slides/05-complexity.qmd
+            text: "5. Complexity & Scaling"
+          - href: slides/06-brute-force.qmd
+            text: "6. Brute Force"
+          - href: slides/07-greedy.qmd
+            text: "7. Greedy Algorithms"
+          - href: slides/08-divide-conquer.qmd
+            text: "8. Divide & Conquer"
+          - href: slides/09-dynamic-programming.qmd
+            text: "9. Dynamic Programming I"
+          - href: slides/10-knapsack.qmd
+            text: "10. Dynamic Programming II"
+          - href: slides/11-backtracking.qmd
+            text: "11. Backtracking"
+          - href: slides/12-branch-bound.qmd
+            text: "12. Branch & Bound"
+          - href: slides/13-local-search.qmd
+            text: "13. Local Search"
+          - href: slides/14-annealing.qmd
+            text: "14. Simulated Annealing"
+          - href: slides/16-floating-point.qmd
+            text: "16. Floating-Point"
+          - href: slides/17-conditioning.qmd
+            text: "17. Conditioning & Stability"
+          - href: slides/18-profiling.qmd
+            text: "18. Vectorize & Profile"
+          - href: slides/19-rcpp.qmd
+            text: "19. Compiled Code: Rcpp"
+          - href: slides/20-sparse.qmd
+            text: "20. Sparse Computation"
+          - href: slides/21-gradient.qmd
+            text: "21. Gradient-Based Iteration"
+          - href: slides/22-scientific-tools.qmd
+            text: "22. Reusable Tools"
+          - href: slides/23-diagnostics.qmd
+            text: "23. Diagnostic Visualization"
+          - href: slides/24-nn-forward.qmd
+            text: "24. NN: Forward Propagation"
+          - href: slides/25-loss-graphs.qmd
+            text: "25. NN: Loss & Graphs"
+          - href: slides/26-backprop.qmd
+            text: "26. NN: Backpropagation"
+          - href: slides/27-gradient-check.qmd
+            text: "27. NN: Checks & Mini-Batches"
+          - href: slides/28-validation.qmd
+            text: "28. NN: Validation"
+          - href: slides/99-review.qmd
+            text: "Supp. Comprehensive Review"
+      - section: "Coursework"
+        contents:
+          - href: prep.qmd
+            text: Weekly prep
+          - href: project-description.qmd
+            text: Project
+          - href: hw/hw-1.qmd
+            text: HW 1
+          - href: hw/hw-2.qmd
+            text: HW 2
+          - href: hw/hw-3.qmd
+            text: HW 3
+          - href: hw/hw-4.qmd
+            text: HW 4
+          - href: hw/hw-5.qmd
+            text: HW 5
+          - href: hw/hw-6.qmd
+            text: HW 6
+      - section: "Computing"
+        contents:
+          - href: scicomp-package.qmd
+            text: SciComp package
+          - href: python-supplement.qmd
+            text: Python supplement
+          - href: computing/computing-cheatsheets.qmd
+            text: Cheatsheets
+
+  page-footer:
+    right: "This page is built with [Quarto](https://quarto.org/)."
+    left: "&copy; Copyright 2027, Mehdi Maadooliat"
+    background: "#FFCC00" # Arylide Yellow
+
+format:
+  html:
+    theme:
+      light: [cosmo, style/mu.scss]
+      dark: [cosmo, style/mu.scss, style/dark.scss]
+    linkcolor: "#003366" # Glossy Grape
+    toc: true
+    code-copy: true
+    code-overflow: wrap
+    mainfont: "Atkinson Hyperlegible"
+    highlight-style: a11y-dark
+    code-link: true
+
+execute:
+  freeze: auto
+
+editor: visual

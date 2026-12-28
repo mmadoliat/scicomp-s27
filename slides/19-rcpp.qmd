@@ -1,0 +1,939 @@
+---
+title: "Compiled Code With Rcpp 🚀"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/19-rcpp/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+```{r}
+#| label: compile-all
+#| include: false
+# All C++ chunks of this deck are compiled here, once, from the code shown on the slides.
+library(Rcpp)
+library(bench)
+shown <- c("battery-cpp", "reference-cpp", "clone-cpp", "dist-cpp", "edit-cpp",
+           "inversions-cpp", "mean-cpp")
+code  <- unlist(lapply(shown, function(label) knitr::knit_code$get(label)))
+sourceCpp(code = paste(c("#include <Rcpp.h>", "using namespace Rcpp;", code), collapse = "\n"))
+```
+
+# Lecture 19: Compiled Code With Rcpp
+
+<h2> When is C++ justified? Loops that depend on their own past </h2>
+<h2> From R to C++: types, indices, and shared memory </h2>
+<h2> Two versions of one function: test them against each other </h2>
+<h2> A better algorithm beats a faster language </h2>
+
+::: notes
+- Pacing (75 min, Thursday, no quiz): battery problem ~6 | first function and differences ~14 | shared memory + animation ~10 | distances ~7 | edit distance and testing ~10 | group activity + check ~14 | algorithm against language ~6 | package and wrap-up ~8.
+- If time is short, skip "Three Ways to Compile" (students can read it) and "Distances in C++".
+- Compiling needs Rtools on Windows or the Xcode command line tools on a Mac. Students without a compiler can use Posit Cloud today.
+- The C++ chunks on the slides are the code that is really compiled. To save time, all of them are compiled together in the first chunk of the deck.
+:::
+
+## How Large a Battery?
+
+A house has solar panels. For every minute of the year we know the net energy $e_t$ (production minus use, in kWh). A battery with capacity $C$ stores what is left over:
+
+$$b_t=\min\big(C,\;\max(0,\;b_{t-1}+e_t)\big),\qquad \text{missing energy}=\sum_t \max\big(0,\;-(b_{t-1}+e_t)\big)$$
+
+```{r}
+battery_r <- function(net, capacity) {
+  b <- 0; missing <- 0
+  for (e in net) {
+    b <- b + e
+    if (b > capacity) b <- capacity                      # full: the rest is lost
+    if (b < 0) { missing <- missing - b; b <- 0 }        # empty: buy from the grid
+  }
+  missing
+}
+```
+
+::: question
+A year has 525,600 minutes, and we want to compare many sizes, houses and years. Can you **vectorize** this loop with `cumsum()`?
+:::
+
+::: notes
+- With one limit only (b >= 0) there is a trick: b_t = S_t - min(0, min over s <= t of S_s), with S = cumsum(net), so cumsum and cummin solve it. With two limits the state depends on which limit was hit last, and no such simple formula exists.
+- This is the typical C++ candidate: cheap steps, many of them, and each step needs the result of the previous one.
+- Other examples: queues with a finite waiting room, thermostats, GARCH models, Metropolis sampling, dynamic programming.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. decide whether a problem needs **C++**, a **vectorized** expression, or a **better algorithm**;
+2. translate a small R loop into C++ with **Rcpp**, with correct types and indices;
+3. explain why a C++ function can **change your data**, and prevent it;
+4. **test** the C++ version against a simple R version;
+5. add compiled code to a **package**.
+
+::: alert
+C++ is the **last** step of the list from Tuesday: correct, measured, right algorithm, vectorized, and still too slow.
+:::
+
+# From R to C++
+
+## The First C++ Function
+
+```{Rcpp}
+//| label: battery-cpp
+//| eval: false
+// [[Rcpp::export]]
+double battery_cpp(NumericVector net, double capacity) {
+  double b = 0, missing = 0;
+  for (int t = 0; t < net.size(); ++t) {
+    b += net[t];                                  // b += e means b = b + e
+    if (b > capacity) b = capacity;
+    if (b < 0) { missing -= b; b = 0; }
+  }
+  return missing;
+}
+```
+
+- The structure is the same as in R. New are the **declarations**, the braces, the semicolons and the loop header.
+- `double` before the name is the type of the **result**; `NumericVector net` is a numeric vector from R.
+- `++t` adds one to `t`. The loop runs while `t < net.size()`, so the last index is $n-1$.
+
+::: question
+Compare it line by line with `battery_r()`. Which line would be wrong if you wrote `t <= net.size()`?
+:::
+
+::: notes
+- The line b += net[t]: at t = n it reads one number behind the end of the vector. No error message, just a wrong last step (or a warning in recent versions of Rcpp).
+- R loops over the elements (for e in net), C++ here over the positions. C++ can also loop over elements: for (double e : net).
+:::
+
+## Three Ways to Compile
+
+| Where the code lives | How to compile | Good for |
+|:---------------------|:-----------------------------|:-------------------------|
+| a string in R | `cppFunction("...")` | short experiments |
+| a file `battery.cpp` | `sourceCpp("battery.cpp")` | scripts and projects |
+| `src/` of a package | built when the package is installed | everything you want to keep |
+
+Every `.cpp` file starts with the same two lines:
+
+```cpp
+#include <Rcpp.h>
+using namespace Rcpp;
+```
+
+- The comment `// [[Rcpp::export]]` makes the **next** function visible in R.
+- Behind the scenes Rcpp writes a small translation function, calls the compiler, and loads the result.
+
+::: tip
+Test your installation at home with `Rcpp::evalCpp("1 + 1")`. Compiling takes a few seconds, once; later calls run at full speed.
+:::
+
+::: notes
+- cppFunction adds the two header lines and the export comment for you.
+- In RStudio and Positron, a new C++ file with a template is one click away, and the Source button calls sourceCpp.
+- In a Quarto document a chunk that starts with {Rcpp} is compiled with sourceCpp.
+:::
+
+## Same Answer, Different Time
+
+```{r}
+#| echo: false
+set.seed(6019)
+hour <- (1:(365 * 1440)) / 60
+sun  <- pmax(sin(2 * pi * (hour / 24 - 0.25)), 0) * rep(rbeta(365, 2, 2), each = 1440)
+net  <- (6 * sun - 0.9) / 60                 # kWh per minute: panels minus use
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+all.equal(battery_r(net, 10),
+          battery_cpp(net, 10))
+bm <- mark(battery_r(net, 10),
+           battery_cpp(net, 10))
+bm[, c("expression", "median")]
+```
+
+- C++ is about `r signif(as.numeric(bm$median[1]) / as.numeric(bm$median[2]), 2)` times faster.
+- 20 sizes, 50 houses, 20 years: about `r signif(20000 * as.numeric(bm$median[1]) / 60, 1)` minutes in R and `r signif(20000 * as.numeric(bm$median[2]) / 60, 1)` in C++.
+:::
+::: {.column width="50%"}
+```{r}
+#| label: battery-plot
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.72
+size <- seq(0, 40, by = 2)
+need <- sapply(size, battery_cpp, net = net)
+par(mar = c(5, 5.5, 2.5, 1))
+plot(size, need, type = "b", pch = 19, lwd = 5, cex = 1.6, col = "#003366", ylim = c(0, max(need)), xlab = "battery size (kWh)",
+     ylab = "bought from the grid (kWh per year)", main = "The question we wanted to answer", cex.lab = 1.6, cex.axis = 1.5, cex.main = 1.6)
+grid()
+```
+:::
+::::
+
+::: question
+Below which total time would you **not** bother to write the C++ version?
+:::
+
+::: notes
+- The curve is the real result: the first 10 kWh save a lot, the last 10 little. Fast code let us draw the whole curve instead of one point.
+- For a single run the R loop is perfectly fine. The factor matters when the function is called thousands of times.
+:::
+
+## What Is Different in C++?
+
+| | R | C++ |
+|:------------------|:---------------------------|:--------------------------------------------|
+| **types** | decided while running | declared: `double b`, `int n`, `NumericVector x` |
+| **first, last element** | `x[1]`, `x[n]` | `x[0]`, `x[n - 1]` |
+| **loop** | `for (i in 1:n)` | `for (int i = 0; i < n; ++i)` |
+| **division of integers** | `3L / 2L` is 1.5 | `3 / 2` is **1**; write `3 / 2.0` |
+| **power** | `x^2` | `x * x` (`^` means something else) |
+| **outside the vector** | `x[n + 1]` is `NA` | **undefined**: any number, or a crash |
+| **arguments** | copied when modified | **shared** with the caller |
+
+::: danger
+The compiler finds wrong types and missing semicolons. It does **not** warn about integer division, a bad index, shared data, or `^` between integers. These bugs often give plausible numbers.
+:::
+
+::: notes
+- ^ is the bitwise exclusive or: 5 ^ 2 is 7. With doubles it does not compile, with ints it silently does.
+- These are the last four rows of the table. Ask for the symptom of each one.
+:::
+
+## Types at the Border
+
+:::: {.columns}
+::: {.column width="46%"}
+| R | C++ |
+|:-----------------|:-------------------|
+| `numeric` | `NumericVector` |
+| `integer` | `IntegerVector` |
+| `logical` | `LogicalVector` |
+| `character` | `CharacterVector` |
+| `matrix` | `NumericMatrix` |
+| `list` | `List` |
+| one number | `double`, `int`, `bool` |
+:::
+::: {.column width="54%"}
+```{r}
+cppFunction("double middle(int a, int b) {
+  return (a + b) / 2;
+}")
+middle(1, 2)            # integer division
+middle(2.9, 4)          # 2.9 becomes 2
+middle(NA, 1)           # NA becomes a number
+```
+:::
+::::
+
+- Three wrong results, no error, no warning. Declare `double a, double b`, and all three disappear.
+- `int` has no `NA`: R marks a missing integer with the smallest `int`, and C++ computes with it.
+
+::: tip
+Check the input **in R** (`check_numeric()` from Lecture 3), then pass clean data to a small C++ function.
+:::
+
+::: notes
+- With double, middle(NA, 1) returns NA: a missing double is a special NaN and survives arithmetic. But comparisons with it are always false in C++, so an if () silently takes the else branch.
+- A thin R wrapper with checks around a small C++ core is the pattern of the package.
+:::
+
+## Your Function Can Change My Data
+
+```{Rcpp}
+//| label: reference-cpp
+//| eval: false
+// [[Rcpp::export]]
+NumericVector double_fast(NumericVector v) {
+  for (int i = 0; i < v.size(); ++i) v[i] = 2 * v[i];
+  return v;
+}
+```
+
+```{r}
+x <- c(1, 2, 3); y <- x
+z <- double_fast(x)
+rbind(x, y, z)                                   # x AND y have changed
+```
+
+- `NumericVector v` does not hold the data. It is a **pointer** to R's data, so writing to `v` writes to `x`, and to every other name of the same object.
+
+::: question
+With `k <- 1:3`, `double_fast(k)` does **not** change `k`. Why not?
+:::
+
+::: notes
+- 1:3 is an integer vector. Rcpp must convert it to double, and the conversion creates a new vector. So the bug appears or not depending on the type of the input: the worst kind of bug.
+- Compare with Tuesday: R would have copied at the first write, because two names share the object.
+:::
+
+## Copy or Share? Step by Step
+
+```{r}
+#| label: memory-anim
+#| opts.label: anim
+#| interval: 2.6
+#| fig-asp: 0.43
+#| fig-alt: Memory diagram comparing an R function that copies its argument on modification with a C++ function that writes into the caller's memory
+draw_block <- function(y, val, changed) {
+  rect(6 + 0:2, y - 0.4, 7 + 0:2, y + 0.4, col = ifelse(changed, "#FFCC00", "#A7D5E8"), border = "#003366", lwd = 3)
+  text(6.5 + 0:2, y, val, cex = 2, font = 2)
+}
+draw_panel <- function(head, v_to = NA, A = 1:3, B = NULL, Blab = "copy", vname = "v") {
+  plot(NULL, xlim = c(0, 9.6), ylim = c(0, 5.6), axes = FALSE, xlab = "", ylab = ""); title(head, cex.main = 1.7, line = 0.2)
+  name_box <- function(y, lab, to, col = "white") {
+    rect(1.2, y - 0.33, 2.6, y + 0.33, border = "#003366", col = col, lwd = 3); text(1.9, y, lab, cex = 1.9, font = 2)
+    if (!is.na(to)) arrows(2.7, y, 5.9, to, lwd = 4, length = 0.14, col = "#e36414") }
+  text(0.1, 5.15, "caller", pos = 4, cex = 1.5, col = "grey40"); text(0.1, 2.25, "function", pos = 4, cex = 1.5, col = "grey40")
+  abline(h = 2.65, lty = 3, col = "grey60")
+  name_box(4.5, "x", 4); name_box(3.4, "y", 4); if (!is.na(v_to)) name_box(1.3, vname, v_to, "#fff9e5")
+  draw_block(4, A, A != 1:3)
+  if (!is.null(B)) { draw_block(1.3, B, B != 1:3); text(7.5, 0.6, Blab, cex = 1.5, col = "grey30") }
+}
+frame <- function(main, left, right) {
+  par(mfrow = c(1, 2), mar = c(0.5, 0.5, 2.5, 0.5), oma = c(0, 0, 2.5, 0))
+  do.call(draw_panel, left); do.call(draw_panel, right); mtext(main, outer = TRUE, cex = 1.75, font = 2, line = 0.6)
+}
+R <- "R function"; C <- "C++ function"
+frame("Before the call: x and y are two names for one block of memory", list(R), list(C))
+frame("The call: the argument v points to the same block. Nothing is copied yet", list(R, 4), list(C, 4))
+frame("Before the first write: R sees that the block is shared and copies it. C++ does not look", list(R, 1.3, B = 1:3), list(C, 4))
+for (i in 1:3) { new <- 1:3; new[1:i] <- 2 * new[1:i]
+  frame(sprintf("Write element %d (in C++: v[%d]). R changes the copy, C++ changes the caller's data", i, i - 1),
+        list(R, 1.3, B = new), list(C, 4, A = new)) }
+frame("After the call: in R, x and y are untouched. In C++, both have changed", list(R, NA, B = new, Blab = "returned as z"), list(C, NA, A = new))
+frame("The repair: w = clone(v) makes the copy explicitly, and we write only to w", list(R, 1.3, B = new), list("C++ with clone()", 1.3, B = new, vname = "w"))
+```
+
+::: notes
+- Stop at frame 2 and ask: what will R do now? What will C++ do?
+- The yellow cells are the changed numbers. On the right they appear in the caller's half of the picture.
+- Sharing is also the reason why C++ is fast: passing a vector of 1 GB costs nothing. Use it for reading, and clone or allocate before writing.
+:::
+
+## The Repair: Write Only to Your Own Memory
+
+```{Rcpp}
+//| label: clone-cpp
+//| eval: false
+// [[Rcpp::export]]
+NumericVector double_safe(NumericVector v) {
+  NumericVector w = clone(v);                     // a real copy
+  for (int i = 0; i < w.size(); ++i) w[i] = 2 * w[i];
+  return w;
+}
+```
+
+```{r}
+x <- c(1, 2, 3); y <- x
+z <- double_safe(x)
+rbind(x, y, z)
+```
+
+- `NumericVector w = v;` is **not** a copy, only a second pointer. `clone(v)` is a copy.
+- Often simpler: a new vector, `NumericVector out(n);`, which starts with zeros.
+
+::: alert
+In every test of a C++ function, check that the **input is unchanged** after the call.
+:::
+
+::: notes
+- Writing const NumericVector v does not protect the data either; clone or a new vector does.
+- Changing data in place is legal and sometimes wanted (huge vectors), but then the name and the help page must say so.
+:::
+
+## Distances in C++
+
+:::: {.columns}
+::: {.column width="56%"}
+::: midi
+```{Rcpp}
+//| label: dist-cpp
+//| eval: false
+// [[Rcpp::export]]
+NumericMatrix dist_cpp(NumericMatrix X) {
+  int n = X.nrow(), p = X.ncol();
+  NumericMatrix D(n, n);
+  for (int j = 0; j < n; ++j)
+    for (int i = j + 1; i < n; ++i) {
+      double s = 0, d;
+      for (int k = 0; k < p; ++k) {
+        d = X(i, k) - X(j, k); s += d * d;
+      }
+      D(i, j) = D(j, i) = std::sqrt(s);
+    }
+  return D;
+}
+```
+:::
+
+- Matrix elements are `X(i, k)` with **round** brackets, and both indices start at 0.
+:::
+::: {.column width="44%"}
+```{r}
+#| echo: false
+dist_vectorized <- function(X) { X <- sweep(X, 2, colMeans(X)); s <- rowSums(X^2)
+  D2 <- outer(s, s, "+") - 2 * tcrossprod(X); D2[D2 < 0] <- 0; diag(D2) <- 0; sqrt(D2) }
+ps <- c(5, 20, 100, 400)
+ms <- sapply(ps, function(p) { Z <- matrix(rnorm(800 * p), 800)
+  stopifnot(isTRUE(all.equal(dist_cpp(Z), dist_vectorized(Z))))
+  # the minimum of 15 runs: the least disturbed by other programs
+  best <- function(f) 1000 * min(replicate(15, system.time(f(Z))[["elapsed"]]))
+  c(best(dist_cpp), best(dist_vectorized)) })
+```
+
+```{r}
+#| echo: false
+data.frame(p = ps, cpp_ms = round(ms[1, ]), algebra_ms = round(ms[2, ]))
+```
+
+$n=800$ points, $p$ columns, best of 15 runs:
+
+- Small $p$: C++ has the advantage. It computes half of $D$ and needs no temporary matrices.
+- Large $p$: nearly all the work is `tcrossprod(X)`. A **tuned library** (OpenBLAS) does it faster than our three loops.
+
+::: alert
+Compare with the best R version, not with a slow loop.
+:::
+:::
+::::
+
+::: notes
+- The slides were rendered with OpenBLAS (see sessionInfo()). R for Windows comes with a simple reference library, and then C++ can stay ahead for large p as well. Let students run it on their laptops: the table is a statement about one machine.
+- The rounding is different, so we compare with all.equal and not with identical.
+- Matrices are stored column by column. Loops that run down a column in the innermost position are faster for large matrices; transposing X first is a good exercise.
+- Also a fair comment: the C++ version has no cancellation problem, because it subtracts before it squares.
+:::
+
+# Dynamic Programming in C++
+
+## A Table That Is Hard to Vectorize
+
+Edit distance (Lecture 9): the number of insertions, deletions and changes that turn `a` into `b`.
+
+$$D_{ij}=\min\big(D_{i-1,j}+1,\;\;D_{i,j-1}+1,\;\;D_{i-1,j-1}+[a_i\ne b_j]\big)$$
+
+```{r}
+edit_r <- function(a, b) {
+  a <- utf8ToInt(a); b <- utf8ToInt(b); m <- length(a); n <- length(b)
+  D <- matrix(0, m + 1, n + 1); D[, 1] <- 0:m; D[1, ] <- 0:n
+  for (i in seq_len(m)) for (j in seq_len(n))
+    D[i + 1, j + 1] <- min(D[i, j + 1] + 1, D[i + 1, j] + 1, D[i, j] + (a[i] != b[j]))
+  D[m + 1, n + 1]
+}
+dna <- function(n) paste(sample(c("A", "C", "G", "T"), n, replace = TRUE), collapse = "")
+set.seed(6019); s1 <- dna(600); s2 <- dna(600)
+system.time(edit_r(s1, s2))[["elapsed"]]
+```
+
+- $D_{ij}$ needs its left neighbor from the **same row**: a row is not one vectorized step.
+- All the time is in the double loop. The algorithm is right, the loop is needed: a case for C++.
+
+::: notes
+- A clever student may notice that the cells of one anti-diagonal are independent of each other. True, that is how parallel versions work, but the bookkeeping is unpleasant.
+- 600 by 600 is 360,000 cells. A spell checker that compares one word with 100,000 dictionary words has more than a million cells.
+:::
+
+## The Same Table With One Row of Memory
+
+::: midi
+```{Rcpp}
+//| label: edit-cpp
+//| eval: false
+// [[Rcpp::export]]
+int edit_core(IntegerVector a, IntegerVector b) {
+  int m = a.size(), n = b.size();
+  std::vector<int> row(n + 1);                  // the current row of the table
+  for (int j = 0; j <= n; ++j) row[j] = j;
+  for (int i = 1; i <= m; ++i) {
+    int diag = row[0]; row[0] = i;              // diag is D(i-1, j-1)
+    for (int j = 1; j <= n; ++j) {
+      int up = row[j];                          // D(i-1, j), before we overwrite it
+      row[j] = std::min(std::min(up, row[j - 1]) + 1, diag + (a[i - 1] != b[j - 1]));
+      diag = up;
+  } }
+  return row[n];
+}
+```
+:::
+
+- The C++ function receives **integer codes**, not strings: no trouble with accents or other alphabets.
+- `row[j - 1]` is already the new row, `row[j]` is still the old one. Only `diag` must be remembered.
+
+::: notes
+- Trace the first row for a = "ab", b = "b" on the board: row starts as 0 1; i = 1: up = 1, diag = 0, a differs from b, so row = 1 1; i = 2: up = 1, diag = 1, equal, so row = 2 1. Distance 1.
+- Memory drops from (m + 1)(n + 1) numbers to n + 1. We lose the possibility to trace back which edits were made.
+:::
+
+## Test First
+
+A thin R wrapper, and **two independent** references: our slow version and base R's `adist()`.
+
+```{r}
+edit_distance_cpp <- function(a, b) edit_core(utf8ToInt(a), utf8ToInt(b))
+set.seed(6019)
+same <- replicate(300, {
+  a <- dna(sample(0:12, 1)); b <- dna(sample(0:12, 1))        # length 0 is included
+  d <- edit_distance_cpp(a, b)
+  d == edit_r(a, b) && d == adist(a, b)[1, 1]
+})
+c(agree = sum(same), out_of = length(same))
+```
+
+- Agreement with our own R version shows that the **translation** is right. Agreement with `adist()` shows that the **algorithm** is right.
+
+::: question
+Which bug would survive a test that uses only strings of the same length?
+:::
+
+::: notes
+- For example, a mix-up of m and n: a row vector of length m + 1 instead of n + 1 works for equal lengths and reads outside the memory otherwise.
+- The empty string is the edge case that most hand-written versions get wrong: 1:length(a) counts 1, 0 for an empty vector. seq_len() and the C++ loop condition handle it.
+- Integer results can be compared exactly. For doubles use all.equal, because the order of operations differs.
+:::
+
+## Then Time
+
+Two random DNA strings of length 600:
+
+```{r}
+bm <- mark(edit_r(s1, s2), edit_distance_cpp(s1, s2), adist(s1, s2)[1, 1])
+bm[, c("expression", "median", "mem_alloc")]
+```
+
+- Our C++ version is about `r signif(as.numeric(bm$median[1]) / as.numeric(bm$median[2]), 1)` times faster than the R loop, with the same algorithm.
+- Memory: the R version keeps the whole table, ours one row.
+
+::: alert
+`adist()` was there all along, written in C. Look for an existing function **before** you write C++. We wrote ours to learn how it is done.
+:::
+
+::: notes
+- adist also handles weights, partial matches and whole vectors of strings. Our function does one thing only.
+- Ask when you would still write your own: a different cost for A to G changes, or an early stop when the distance exceeds a limit.
+:::
+
+## Group Activity: Find the Bugs
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of two or three: **compiler** (reads line by line), **tester** (invents inputs), **scribe**. The code compiles. It should return the mean of the last $k$ values, and `NA` in the first $k-1$ positions.
+
+::: midi
+```cpp
+NumericVector trail_mean(NumericVector x, int k) {
+  int n = x.size();
+  int sum;
+  NumericVector out = x;
+  for (int i = 1; i <= n; ++i) {
+    sum += x[i];
+    if (i >= k) sum -= x[i - k];
+    if (i < k - 1) out[i] = NA_REAL;
+    else out[i] = sum / k;
+  }
+  return out;
+}
+```
+:::
+
+1. **(2 min)** By hand: what is the correct result for $x=(2, 4, 9, 3)$ and $k=2$?
+2. **(5 min)** Find **at least four** bugs. For each: what goes wrong, and a small input that reveals it.
+3. **(3 min)** Write the corrected lines.
+:::
+
+::: notes
+- 1. NA, 3, 6.5, 6.
+- 2. (a) int sum cuts off decimals: x = (0.5, 0.5) gives 0. (b) sum is not initialized: it starts with whatever is in memory. (c) sum / k is an integer division: 13 / 2 gives 6. (d) out = x is not a copy: the caller's x is overwritten, and later x[i - k] reads results instead of data. (e) The loop runs over 1..n instead of 0..n-1: it never adds x[0] (but subtracts it later) and reads and writes x[n], outside the vector.
+- Declaring double sum = 0 repairs (a), (b) and (c) at once.
+- Extra question for fast groups: the running sum adds and subtracts forever. What does Lecture 16 say about that? Rounding errors accumulate; recompute the sum from time to time or use compensated summation.
+:::
+
+## Checking the Activity With Code
+
+:::: {.columns}
+::: {.column width="52%"}
+::: midi
+```{Rcpp}
+//| label: mean-cpp
+//| eval: false
+// [[Rcpp::export]]
+NumericVector trail_mean(NumericVector x, int k) {
+  int n = x.size();
+  double sum = 0;
+  NumericVector out(n, NA_REAL);
+  for (int i = 0; i < n; ++i) {
+    sum += x[i];
+    if (i >= k) sum -= x[i - k];
+    if (i >= k - 1) out[i] = sum / k;
+  }
+  return out;
+}
+```
+:::
+:::
+::: {.column width="48%"}
+```{r}
+x <- c(2, 4, 9, 3)
+trail_mean(x, 2)
+x                     # unchanged?
+```
+
+- `out(n, NA_REAL)`: a **new** vector, filled with `NA`.
+- `double sum = 0`: decimals, a start value, and a real division.
+:::
+::::
+
+An independent reference in base R, on 200 random inputs:
+
+```{r}
+set.seed(6019)
+all(replicate(200, {
+  x <- rnorm(sample(5:30, 1)); before <- x + 0; k <- sample(1:5, 1)
+  ref <- as.numeric(stats::filter(x, rep(1 / k, k), sides = 1))
+  isTRUE(all.equal(trail_mean(x, k), ref)) && identical(x, before)
+}))
+```
+
+::: notes
+- before <- x + 0 creates a real copy. before <- x would point to the same memory, and the test would not notice an overwritten x. This is a subtle trap: ask why "+ 0" is there.
+- Three checks in one: known answer by hand, independent method, and the invariant "the input does not change".
+:::
+
+# Algorithm First
+
+## A Compiled Bad Algorithm
+
+Counting inversions (Lecture 8): how many pairs $i<j$ have $x_i>x_j$? The definition, in C++:
+
+```{Rcpp}
+//| label: inversions-cpp
+//| eval: false
+// [[Rcpp::export]]
+double inversions_cpp(NumericVector x) {
+  double count = 0; int n = x.size();
+  for (int i = 0; i < n; ++i)
+    for (int j = i + 1; j < n; ++j) count += x[i] > x[j];
+  return count;
+}
+```
+
+```{r}
+set.seed(6019); n <- c(8000, 16000, 32000)
+best_time <- function(x) min(replicate(3, system.time(inversions_cpp(x))[[3]]))
+seconds <- sapply(n, function(m) best_time(rnorm(m)))
+data.frame(n, pairs = n * (n - 1) / 2, seconds)
+```
+
+- Fast, but twice the length means **four times** the pairs, in every language. And $n = 10^6$?
+
+::: notes
+- One million: (10^6 / 32000)^2 is about 1000 times the last line of the table. Then ask: what did we do in Lecture 8 instead?
+- The measured ratios are only roughly 4, because short timings are noisy and the processor cache matters.
+- count is a double because the number of pairs exceeds the largest int already for n of about 66,000.
+:::
+
+## The Better Algorithm in Plain R
+
+Divide and conquer: count inside each half, then count the pairs **across** the sorted halves.
+
+```{r}
+inversions_r <- function(x) {
+  n <- length(x)
+  if (n <= 64)                                                # small: all pairs
+    return(list(k = sum(outer(x, x, ">")[upper.tri(diag(n))]), x = sort(x)))
+  L <- inversions_r(x[1:(n %/% 2)]); R <- inversions_r(x[(n %/% 2 + 1):n])
+  cross <- sum(length(L$x) - findInterval(R$x, L$x))
+  list(k = L$k + R$k + cross, x = sort(c(L$x, R$x)))
+}
+x <- rnorm(3000)
+c(cpp = inversions_cpp(x), r = inversions_r(x)$k)
+```
+
+- Same count, $O(n\log n)$ operations, and not one line of C++.
+
+::: question
+C++ needs far less time **per operation**. For which $n$ will the R version win? Guess before the next slide.
+:::
+
+::: notes
+- findInterval counts, for each element of the right half, how many elements of the sorted left half are less than or equal to it. The others are inversions.
+- Lecture 8 stopped at length 1. Stopping at 64 with a vectorized count avoids thousands of tiny recursive calls: the algorithm is the same, the constant is much smaller.
+:::
+
+## The Crossover
+
+```{r}
+#| label: crossover-plot
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.4
+#| out-width: 76%
+n <- 2^(9:16); set.seed(6019)
+best <- function(f, x) { reps <- if (length(x) < 5000) 9 else 2; as.numeric(mark(f(x), iterations = reps, filter_gc = FALSE, memory = FALSE)$min) }
+tt <- sapply(n, function(m) { x <- rnorm(m); c(cpp = best(inversions_cpp, x), r = best(inversions_r, x)) })
+par(mar = c(4.8, 7, 0.8, 1))
+matplot(n, t(tt), log = "xy", type = "b", pch = 19, lty = 1, lwd = 6, cex = 1.8, col = c("#e36414", "#003366"), xaxt = "n", yaxt = "n",
+        xlab = "length of x", ylab = "", cex.lab = 1.7)
+axis(1, at = n, labels = format(n, big.mark = ",", trim = TRUE), cex.axis = 1.4)
+axis(2, at = 10^(-4:1), labels = c("0.1 ms", "1 ms", "10 ms", "0.1 s", "1 s", "10 s"), las = 1, cex.axis = 1.4)
+cross <- n[which(tt["r", ] < tt["cpp", ])[1]]; abline(v = cross, lty = 2, lwd = 3, col = "grey50")
+legend("topleft", c("C++, all pairs: O(n^2)", "R, divide and conquer: O(n log n)"), col = c("#e36414", "#003366"), lwd = 6, pch = 19, cex = 1.6, bty = "n")
+```
+
+- From about $n=`r format(cross, big.mark = "{,}")`$ on, the better algorithm in the slower language wins. At the last point it is about `r signif(tt["cpp", 8] / tt["r", 8], 1)` times faster, and the gap keeps growing.
+
+::: alert
+A faster language changes the **constant**. A better algorithm changes the **curve**. Do the second first.
+:::
+
+::: notes
+- Quick exercise: the C++ time at n = 65,536 is t. What is it at one million? About (10^6 / 65536)^2 = 233 times t: several minutes when t is 1 or 2 seconds. The R version needs about 20 times more than at 65,536.
+- Of course the best solution for very large n is the good algorithm in C++.
+:::
+
+## Compile, Vectorize, or Rethink?
+
+| Situation | What to do |
+|:-----------------------------------------------------|:-----------------------------------------------------|
+| A function in R or a trusted package does it | use it (`cumsum`, `dist`, `adist`, `findInterval`) |
+| The same operation for all elements, independently | **vectorize** |
+| All pairs, sorted searches, repeated subproblems | look for a better **algorithm** first |
+| Each step needs the previous result, many cheap steps | **C++** |
+| Few steps, each step is expensive (a model fit) | keep the R loop: the overhead is invisible |
+
+- Cross the border **once** with a whole vector, not a million times with one number: every call from R to C++ has a fixed cost.
+- C++ has a price: a compiler for every user, longer installation, harder debugging. Keep the C++ part **small**.
+
+::: notes
+- Ask for the row of: a bootstrap with lm() (last row), a moving median (package or algorithm), a random walk with reflecting barrier (C++), pairwise correlations (cor, a matrix product).
+:::
+
+## Compiled Code in a Package
+
+```{r}
+#| eval: false
+usethis::use_rcpp()               # creates src/ and edits DESCRIPTION, once
+Rcpp::compileAttributes()         # after every change of an exported C++ signature
+devtools::load_all()              # compiles and loads (also runs compileAttributes)
+```
+
+| File | What it contains |
+|:---------------------------|:----------------------------------------------------------------------|
+| `src/lec19-rcpp.cpp` | your C++ functions, each with `// [[Rcpp::export]]` |
+| two files `RcppExports` | generated glue code in `src/` and `R/`: never edit by hand |
+| `DESCRIPTION` | `Imports: Rcpp` and `LinkingTo: Rcpp` |
+| `R/lec19-rcpp.R` | `#' @useDynLib SciComp, .registration = TRUE` and `#' @importFrom Rcpp evalCpp` |
+
+- `// [[Rcpp::export]]` makes the function visible **inside** the package. Users see only the R functions with `#' @export`.
+
+::: danger
+Commit the `RcppExports` files, never the compiled `*.o`, `*.so`, `*.dll` files (put them in `.gitignore`).
+:::
+
+::: notes
+- LinkingTo gives the compiler the header files, Imports loads Rcpp when the package is loaded.
+- If a function "is not found" after an edit: compileAttributes was forgotten, or the package was not rebuilt.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+1. For each task decide: existing function, vectorize, better algorithm, or C++? Give one reason. (a) the mean of every row of a matrix; (b) a water tank that overflows and runs dry, simulated minute by minute; (c) finding the closest pair among a million points.
+2. What does the function return for $x=(1,2,3)$, and what is $x$ after the call?
+
+```cpp
+NumericVector f(NumericVector x) {
+  NumericVector y = x;
+  for (int i = 1; i < y.size(); ++i) y[i] = y[i] + y[i - 1];
+  return y;
+}
+```
+
+3. For $n=10^4$ your $O(n\log n)$ function in R needs 3 s, and a colleague's $O(n^2)$ function in C++ needs 2 s. Estimate both times for $n=10^6$.
+4. How would you test a C++ function when you have only a slow R version?
+:::
+
+::: notes
+- 1. (a) rowMeans. (b) C++: the state is limited on both sides, each step needs the previous one. (c) Better algorithm: divide and conquer from Lecture 8, O(n log n).
+- 2. It returns 1, 3, 6 (a cumulative sum), and x is also 1, 3, 6, because y = x shares the memory.
+- 3. C++: 2 s times 100^2 = 20,000 s, about 5.6 hours. R: 3 s times 100 times log(10^6) / log(10^4) = 3 x 100 x 1.5 = 450 s, 7.5 minutes.
+- 4. Many small random inputs plus edge cases (empty, length one, ties, NA), exact comparison for integers and a tolerance for doubles, and a check that the input is unchanged.
+:::
+
+## Into the Package: `SciComp` 0.0.19
+
+::: checkpoint
+The first compiled code: `src/lec19-rcpp.cpp`, with R wrappers that check the input.
+
+- `pairwise_dist(X, method = "cpp")`: a third method for Tuesday's function
+- `edit_distance_cpp(a, b)`: same result as `edit_distance()` from Lecture 9, much faster
+:::
+
+```{r}
+#| eval: false
+test_that("edit_distance_cpp agrees with utils::adist", {
+  set.seed(19)
+  word <- function() paste(sample(letters[1:4], sample(0:10, 1), TRUE), collapse = "")
+  for (i in 1:200) {
+    a <- word(); b <- word()
+    expect_equal(edit_distance_cpp(a, b), adist(a, b)[1, 1])
+  }
+})
+```
+
+- Update with `remotes::install_github("mmadoliat/SciComp")`. From today this needs a C++ compiler.
+
+## The Same Idea in Python
+
+::: midi
+```python
+def edit_distance(a, b):
+    """Edit distance with one row of memory."""
+    row = list(range(len(b) + 1))
+    for i, ca in enumerate(a, start=1):
+        diag, row[0] = row[0], i
+        for j, cb in enumerate(b, start=1):
+            up = row[j]
+            row[j] = min(up + 1, row[j - 1] + 1, diag + (ca != cb))
+            diag = up
+    return row[-1]
+
+print(edit_distance("kitten", "sitting"))     # 3
+```
+:::
+
+- Python's loops are interpreted, like R's, and NumPy arrays are **shared** when you pass them to a function, like Rcpp vectors: `y = x` copies nothing, `y = x.copy()` does.
+- Compiled options: `numba` (a decorator on nearly the same code), Cython, or C++ with pybind11.
+- The full script, with the battery and the shared-memory trap, is `python/19-rcpp.py`.
+
+## Summary
+
+- C++ is for loops with **cheap steps that depend on each other**, after profiling, and after a better algorithm.
+- Declare **types**, count from **0**, watch integer division and the end of the vector.
+- Rcpp vectors **share memory** with R: `clone()` or allocate before you write.
+- Keep the slow R version as the **test oracle**. In a package: `src/`, `LinkingTo`, `@useDynLib`.
+
+::: prep
+**Sparse computation and PageRank (Lecture 20, with a quiz).** Use the reading on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. A $10{,}000\times 10{,}000$ matrix has 5 nonzero numbers in each row. How much memory does it need as an ordinary matrix? What would you store instead?
+2. A random surfer follows links on the web forever. What can go wrong at a page **without** links?
+:::

@@ -1,0 +1,47 @@
+---
+title: "Scientific Computing - HW 0"
+subtitle: "Set up your computer (not graded)"
+editor: visual
+---
+
+Complete this list **before Tuesday, January 26**. From Lecture 3 on we write and test code in class, and from Lecture 4 on we use Git. If a step fails, bring your laptop to office hours.
+
+## 1. Install the software
+
+-   **R** (version 4.4 or later): <https://cloud.r-project.org/>
+-   **RStudio** (<https://posit.co/download/rstudio-desktop/>) or **Positron** (<https://positron.posit.co/>)
+-   **Git:** follow the chapters on installation and first-time setup in [Happy Git with R](https://happygitwithr.com/)
+-   **A C++ compiler** (needed in Lecture 19): Rtools on Windows, the Xcode command line tools on macOS, `r-base-dev` on Linux
+-   **Quarto** (<https://quarto.org/>), already included in recent versions of RStudio and Positron
+
+## 2. Install the R packages
+
+```{r}
+#| eval: false
+install.packages(c("ggplot2", "testthat", "bench", "usethis", "devtools",
+                   "roxygen2", "Rcpp", "Matrix", "shiny", "remotes"))
+```
+
+## 3. Create a GitHub account
+
+-   Sign up at <https://github.com> and choose a user name that you would put on your CV.
+-   Send your user name to Dr. Maadooliat.
+
+## 4. Check that everything works
+
+Run the following in a **new** R session. Every line should print `TRUE`.
+
+```{r}
+#| eval: false
+getRversion() >= "4.4.0"
+nzchar(Sys.which("git"))
+pkgbuild::has_build_tools()                  # C++ compiler
+all(sapply(c("testthat", "bench", "Rcpp", "Matrix"), requireNamespace, quietly = TRUE))
+```
+
+## 5. New to R?
+
+If your programming experience is in another language, work through one of these before Lecture 3:
+
+-   [Learn R in R](https://swirlstats.com/) with the package `swirl` (course "R Programming", lessons 1 to 9)
+-   The chapters on vectors, subsetting, control flow, and functions in [Advanced R](https://adv-r.hadley.nz/)

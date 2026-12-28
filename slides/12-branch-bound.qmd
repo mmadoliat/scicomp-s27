@@ -1,0 +1,842 @@
+---
+title: "Branch and Bound ✂️"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/12-branch-bound/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 12: Branch and Bound
+
+<h2> Cut a branch because it can no longer win </h2>
+<h2> Optimistic bounds from an easier problem </h2>
+<h2> A wrong bound loses the optimum without a warning </h2>
+<h2> Loose and tight bounds, depth first and best first </h2>
+
+::: notes
+- Pacing (one 75-min lecture, no quiz): opening and the two reasons to cut ~8 | relaxation and bound ~10 | tree animation and code ~14 | validation, the lying bound, loose and tight ~11 | group activity and its check ~15 | order, early stopping, DP or B&B ~11 | package, Python, wrap-up ~6.
+- If time is short, skip "Best First in R" and show only the results slide. Next candidate: "Choosing an Exact Method" (assign it as reading).
+- "Explain It Without a Computer" is homework. Discuss the key in the next class.
+- Node convention as in Lecture 11: a node is a feasible partial solution that we visit, including the empty one. Infeasible children are never visited, so they are not counted.
+:::
+
+## Is This Branch Still Worth It?
+
+:::: {.columns}
+::: {.column width="45%"}
+The balloon of Lecture 10 again: 7 kg.
+
+- We already hold a bag worth **25**.
+- Now we look at one partial solution: GPS **in**, camera **out**. Value 5, room 6 kg.
+- The spectrometer (11) and the air sampler (8) are undecided.
+
+::: question
+Nothing is illegal so far. Should we look at the bags below this node? Answer without trying them.
+:::
+:::
+::: {.column width="55%"}
+```{r}
+#| label: branch-question
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.66
+item <- c("GPS", "camera", "spectrometer", "air sampler")
+w <- c(1, 3, 4, 5); v <- c(5, 14, 11, 8); W <- 7
+par(mar = c(0, 0, 0, 0)); plot(NULL, xlim = c(0, 10), ylim = c(0.2, 7), axes = FALSE, xlab = "", ylab = "")
+nd <- function(x, y, a, b, bg, tc = "black") { rect(x - 1.35, y - 0.55, x + 1.35, y + 0.55, col = bg, border = "#003366", lwd = 3)
+  text(x, y + 0.2, a, cex = 1.55, font = 2, col = tc); text(x, y - 0.25, b, cex = 1.25, col = tc) }
+segments(c(5, 3, 3), c(6.3, 4.6, 4.6), c(3, 1.4, 4.8), c(4.6, 2.9, 2.9), lwd = 4, col = c("#003366", "grey70", "#003366"))
+segments(5, 6.3, 7.6, 4.6, lwd = 4, col = "grey70")
+segments(c(4.8, 4.8), 2.9, c(3.9, 5.7), 1.4, lwd = 4, col = "grey70", lty = 3)
+nd(5, 6.3, "value 0", "room 7", "white"); nd(3, 4.6, "value 5", "room 6", "#A7D5E8"); nd(7.6, 4.6, "value 0", "room 7", "white")
+nd(1.4, 2.9, "value 19", "room 3", "white"); nd(4.8, 2.9, "value 5", "room 6", "#FFCC00")
+text(c(3.6, 6.7), 5.6, c("GPS", "no GPS"), cex = 1.4, pos = c(2, 4), col = "grey30"); text(c(1.8, 4.3), 3.85, c("camera", "no camera"), cex = 1.4, pos = c(2, 4), col = "grey30")
+text(4.8, 0.95, "?", cex = 4, font = 2, col = "#e36414"); text(8.1, 1.3, "best bag so far: 25", cex = 1.6, font = 2, col = "#003366")
+```
+:::
+::::
+
+::: notes
+- The quick answer: even if both remaining instruments could fly, the value would be 5 + 11 + 8 = 24, less than 25. So the whole subtree is hopeless. No need to check that they do not fit together.
+- This is the whole lecture in one sentence: compare the best that is still possible with the best that we already have.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. name the four ingredients: branching rule, **incumbent**, **bound**, pruning rule;
+2. build a bound by **relaxing** a constraint, and argue that it is **valid**;
+3. trace a branch-and-bound tree **by hand**;
+4. explain what goes wrong when a bound is not valid;
+5. choose between brute force, dynamic programming and branch and bound.
+
+::: alert
+Backtracking asks: "Is it still **legal**?" Branch and bound also asks: "Can it still **win**?"
+:::
+
+## Two Reasons to Cut
+
+| | Infeasible | Hopeless |
+|:-----------|:----------------|:-------------------------|
+| **Question** | Does it break a constraint? | Can any completion beat the best known solution? |
+| **What we need** | the constraints | an **incumbent** and a **bound** |
+| **Example** | camera + spectrometer + GPS = 8 kg | at most 24 is possible, we have 25 |
+| **Known since** | Lecture 11 | today |
+| **Works for** | any search problem | **optimization** problems |
+
+- **Incumbent:** the best **complete, legal** solution found so far. It gets better during the search.
+- **Upper bound** (when we maximize): a number that **no completion** of this node can exceed.
+
+::: question
+We minimize instead. What does the bound have to be, and when do we cut?
+:::
+
+::: notes
+- For minimization we need a lower bound: no completion can cost less. Cut if the lower bound is at least the incumbent. The group activity uses this version.
+:::
+
+## The Algorithm
+
+::: algo
+Keep the **incumbent** (at the start: any legal solution, or nothing). Visit a node:
+
+1. If the node is a legal solution and better than the incumbent, **update** the incumbent.
+2. Compute the **bound** of the node. If bound $\le$ incumbent: **cut**, go back.
+3. Otherwise **branch**: create the children, skip the infeasible ones, and visit the others.
+
+When no node is left, the incumbent is **optimal**.
+:::
+
+- **Why optimal?** Every solution was either looked at, or it lies below a cut node. Below a cut node nothing is better than the incumbent.
+- This argument uses only one property: the bound is **valid**. It says nothing about speed.
+
+::: notes
+- For the knapsack problem every feasible node is already a legal solution: leave all undecided items at home. In other problems only the leaves are complete.
+- The bound may be as bad as it likes, as long as it is valid. A bad bound costs time, not correctness.
+:::
+
+## A Bound From an Easier Problem
+
+:::: {.columns}
+::: {.column width="45%"}
+**Relax** the problem: allow **slices** of an item. A slice keeps its share of the value.
+
+- Fill the bag in the order of value per kg, and cut the first item that does not fit.
+
+$$5+14+\tfrac{3}{4}\cdot 11=27.25$$
+
+- No legal bag can be worth more than 27.25.
+
+::: question
+We dropped a rule. Why can the optimum only go **up**?
+:::
+:::
+::: {.column width="55%"}
+```{r}
+#| label: relax
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.72
+x <- c(0, cumsum(w)); h <- v / w
+par(mar = c(4.5, 4.8, 2.6, 0.5))
+plot(NULL, xlim = c(0, sum(w)), ylim = c(0, 5.7), xlab = "weight (kg)", ylab = "value per kg", bty = "n", xaxs = "i", yaxs = "i",
+     main = "Area left of the line = bound", cex.lab = 1.5, cex.axis = 1.3, cex.main = 1.7)
+rect(x[-5], 0, x[-1], h, col = "#E0E0E0", border = "white", lwd = 3)
+rect(x[-5], 0, pmin(x[-1], W), ifelse(x[-5] < W, h, 0), col = c("#003366", "#A7D5E8", "#FFCC00", NA), border = "white", lwd = 3)
+text((x[-1] + x[-5]) / 2, h, item, pos = 3, cex = 1.4, xpd = NA, offset = 0.3)
+text(c(0.5, 2.5, 5.5, 10.5), h / 2, c("5", "14", "8.25", "8"), cex = 2, font = 2, col = c("white", "black", "black", "grey55")); text(7.5, h[3] / 2, "2.75", cex = 1.5, col = "grey55")
+abline(v = W, col = "#e36414", lwd = 5, lty = 2)
+```
+:::
+::::
+
+::: notes
+- The larger the set over which we maximize, the larger the maximum. Every legal bag is also legal in the relaxed problem.
+- Filling by ratio is optimal for the relaxed problem. Exchange argument from Lecture 7: replace a gram of a worse item by a gram of a better one and the value does not go down. Greedy is wrong for the 0/1 problem and right for its relaxation.
+- This is preparation question 1.
+:::
+
+## The Fractional Bound in R
+
+```{r}
+frac_bound <- function(i, room, w, v) {        # items i..n are undecided, sorted by v/w
+  total <- 0
+  while (i <= length(w) && w[i] <= room) {     # whole items as long as they fit
+    total <- total + v[i]; room <- room - w[i]; i <- i + 1
+  }
+  if (i <= length(w)) total <- total + v[i] * room / w[i]      # a slice of the next one
+  total
+}
+```
+
+```{r}
+c(root          = 0 + frac_bound(1, room = 7, w, v),
+  gps_no_camera = 5 + frac_bound(3, room = 6, w, v),
+  no_gps        = 0 + frac_bound(2, room = 7, w, v))
+```
+
+- Bound of a node = **value so far** + fractional value of the **undecided** items in the room that is left.
+- The balloon items are already sorted by ratio. In general: sort first.
+
+::: question
+The node "GPS, no camera" has the bound 19.2, and all values are whole numbers. What can we conclude?
+:::
+
+::: notes
+- Hand computation for "GPS, no camera": 5 + 11 + (2/5) 8 = 19.2. With whole-number values no completion can exceed 19. If the incumbent is 19 we may cut at once. Our code does not use this trick; it is a homework problem.
+- Quick check with the class: "no GPS" gives 14 + 11 = 25 with no slice at all. When the relaxed solution needs no slice, it is a legal bag, so the bound is reached.
+:::
+
+## The Tree, Node by Node
+
+```{r}
+#| label: bb-anim
+#| opts.label: anim
+#| interval: 2.4
+#| fig-asp: 0.46
+#| fig-alt: Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame
+log <- list(); best <- 0; bag <- "empty bag"
+put <- function(...) { log[[length(log) + 1]] <<- list(...); length(log) }
+go <- function(S, room, val, par) {
+  i <- length(S); ub <- val + frac_bound(i + 1, room, w, v); new <- val > best
+  if (new) { best <<- val; bag <<- paste(item[which(S == 1)], collapse = " + ") }
+  cut <- i < 4 && ub <= best
+  id <- put(S = S, val = val, ub = ub, par = par, kind = if (i == 4) "leaf" else if (cut) "cut" else "open", new = new, best = best, bag = bag, ok = TRUE)
+  if (i == 4 || cut) return(invisible())
+  if (w[i + 1] <= room) go(c(S, 1), room - w[i + 1], val + v[i + 1], id) else put(S = c(S, 1), par = id, ok = FALSE)
+  go(c(S, 0), room, val, id)
+}
+go(numeric(0), W, 0, 0)
+pr <- sapply(log, `[[`, "par"); ok <- sapply(log, `[[`, "ok"); dp <- sapply(log, function(z) length(z$S))
+xx <- numeric(length(log)); lf <- 0
+for (i in seq_along(log)) if (!i %in% pr) { lf <- lf + 1; xx[i] <- lf }
+for (i in rev(seq_along(log))) if (i %in% pr) xx[i] <- mean(xx[pr == i])
+num <- cumsum(ok)
+draw_bb <- function(upto, title, z) {
+  par(mar = c(0.2, 8.6, 2.9, 0.2))
+  plot(NULL, xlim = c(0.35, lf + 0.6), ylim = c(-4.75, 0.5), axes = FALSE, xlab = "", ylab = "", main = "")
+  mtext(title, 3, line = 0.8, cex = 1.7, font = 2, at = (lf - 1) / 2)
+  mtext(paste0(item, "?"), 2, at = -(1:4) + 0.5, las = 1, line = 0, cex = 1.35, col = "grey40")
+  s <- seq_len(upto); e <- s[pr[s] > 0]
+  segments(xx[e], -dp[e], xx[pr[e]], -dp[pr[e]], lwd = 3, col = "grey65")
+  bad <- s[!ok[s]]
+  if (length(bad)) { points(xx[bad], -dp[bad], pch = 4, cex = 2.4, lwd = 5, col = "#e36414"); text(xx[bad], -dp[bad] - 0.36, "too heavy", cex = 1.1, col = "#e36414") }
+  for (k in s[ok[s]]) {
+    q <- log[[k]]; bg <- if (k == z) "#FFCC00" else if (q$new && q$val == log[[z]]$best) "#003366" else if (q$kind == "cut") "#F3B08C" else "#A7D5E8"
+    rect(xx[k] - 0.43, -dp[k] - 0.33, xx[k] + 0.43, -dp[k] + 0.33, col = bg, border = "grey30", lwd = if (k == z) 4 else 1.5)
+    tc <- if (bg == "#003366") "white" else "black"
+    text(xx[k], -dp[k] + 0.13, q$val, cex = 1.55, font = 2, col = tc); text(xx[k], -dp[k] - 0.16, sprintf("max %.4g", q$ub), cex = 1.1, col = tc)
+  }
+  text(lf - 0.7, 0.2, sprintf("incumbent: %g", log[[z]]$best), cex = 1.7, font = 2, col = "#003366"); text(lf - 0.7, -0.18, log[[z]]$bag, cex = 1.3, col = "#003366")
+}
+for (k in which(ok)) {
+  q <- log[[k]]; after <- k; while (after < length(log) && !ok[after + 1]) after <- after + 1
+  what <- if (q$kind == "leaf") sprintf("all items decided, value %g", q$val) else if (q$new && q$kind == "cut") sprintf("value %g, new incumbent. Bound %.4g: nothing better below, cut", q$val, q$ub) else
+    if (q$kind == "cut") sprintf("bound %.4g is not above %g. Cut!", q$ub, q$best) else if (q$new) sprintf("value %g is a new incumbent. Bound %.4g: branch", q$val, q$ub) else
+      sprintf("bound %.4g is above the incumbent %g: branch", q$ub, q$best)
+  draw_bb(after, sprintf("Node %d: %s", num[k], what), k)
+}
+draw_bb(length(log), sprintf("Every branch is finished or cut: %g is optimal, proved with %d nodes", best, sum(ok)), which(sapply(log, function(z) z$ok && z$val == 25))[1])
+```
+
+::: notes
+- In each box: the value so far, and below it the bound ("max"). Left child: take the item. Right child: leave it. Navy: the incumbent. Orange: cut by the bound.
+- Before each click ask: branch or cut? Let them compute the bounds of nodes 6 and 10 on paper.
+- Node 6 (GPS, no camera): bound 19.2 against 19. We branch and find nothing. With whole-number values we could have cut.
+- Node 9: the first cut by the bound. Nodes 10 to 12: the optimum lies in the "no GPS" half, which greedy never sees.
+- Node 12 finds 25 and the bounds of nodes 13 and 14 are now below the incumbent. The better the incumbent, the more we cut.
+- The full tree of all partial decisions has 2^5 - 1 = 31 nodes.
+:::
+
+## Eleven Lines of R
+
+```{r}
+knapsack_bb <- function(w, v, W, bound = frac_bound, best = 0) {   # items sorted by v/w
+  n <- length(w); bag <- integer(0); nodes <- 0
+  visit <- function(i, S, room, val) {           # items 1..i decided, S = chosen
+    nodes <<- nodes + 1
+    if (val > best) { best <<- val; bag <<- S }                       # new incumbent
+    if (i == n || val + bound(i + 1, room, w, v) <= best) return()    # hopeless: cut
+    if (w[i + 1] <= room) visit(i + 1, c(S, i + 1), room - w[i + 1], val + v[i + 1])
+    visit(i + 1, S, room, val)                                        # leave item i + 1
+  }
+  visit(0, integer(0), W, 0); list(solution = bag, value = best, nodes = nodes)
+}
+```
+
+```{r}
+str(knapsack_bb(w, v, W))
+```
+
+- Two different tests: `bound() <= best` cuts what is **hopeless**, `w[i+1] <= room` what is **infeasible**.
+
+::: notes
+- best is an argument, so that we can start with a known solution (for example the greedy bag). If the start value is already optimal, bag stays empty. The package version handles this.
+- Compare the structure with n_queens() and subset_sum() in Lecture 11. Only the bound is new.
+:::
+
+# Can We Trust the Bound?
+
+## Right on Random Instances
+
+```{r}
+#| echo: false
+knapsack_brute <- function(w, v, W) {
+  z <- as.matrix(expand.grid(rep(list(0:1), length(w)))); max((z %*% v)[z %*% w <= W])
+}
+```
+
+```{r}
+random_instance <- function(n) {
+  w <- sample(20, n, TRUE); v <- sample(20, n, TRUE); o <- order(-v / w)
+  list(w = w[o], v = v[o], W = sum(w) %/% 2)
+}
+bb    <- function(p, ...) knapsack_bb(p$w, p$v, p$W, ...)
+brute <- function(p) knapsack_brute(p$w, p$v, p$W)                # Lectures 6 and 10
+```
+
+```{r}
+set.seed(6000)
+cases <- replicate(500, random_instance(8), simplify = FALSE)
+c(correct      = mean(sapply(cases, function(p) bb(p)$value == brute(p))),
+  median_nodes = median(sapply(cases, function(p) bb(p)$nodes)),
+  most_nodes   = max(sapply(cases, function(p) bb(p)$nodes)), full_tree = 2^9 - 1)
+```
+
+- Same optimum as brute force on all 500 instances, with a small part of the tree.
+- The size of the tree now depends on the **data**, not only on $n$: compare the median with the maximum.
+
+## A Bound That Lies
+
+A tempting shortcut: complete the bag **greedily with whole items** and call that value the bound.
+
+```{r}
+greedy_fill <- function(i, room, w, v) {
+  total <- 0
+  for (j in seq_along(w)) if (j >= i && w[j] <= room) {
+    total <- total + v[j]; room <- room - w[j]
+  }
+  total
+}
+p2 <- list(w = c(1, 4, 4, 6), v = c(10, 10, 9, 13), W = 8)
+c(greedy = bb(p2, greedy_fill)$value, fractional = bb(p2)$value)
+```
+
+```{r}
+mean(sapply(cases, function(p) bb(p, greedy_fill)$value < brute(p)))  # share wrong
+```
+
+::: danger
+Rarely wrong, and never with an error message. A greedy bag is **one** completion. The bound must be at least as good as **every** completion.
+:::
+
+
+::: notes
+- Walk through the small instance on the board: incumbent 20 = items 1 and 2. Node "1 in, 2 out" has value 10 and room 7. Greedy takes item 3 (4 kg, 9), then item 4 does not fit: 19 < 20, cut. But 10 + 13 = 23.
+- For maximization a feasible completion is a lower bound on the optimum of the node. It is a good way to improve the incumbent, and a wrong way to cut.
+- Ask how a referee would find this bug: 500 random instances, about 2% wrong. Ten instances would probably miss it.
+:::
+
+## Test the Bound, Not Only the Answer
+
+We rely on one property: at **every** node, bound $\ge$ best completion. For small $n$, check it directly.
+
+```{r}
+never_too_low <- function(bound, p) {
+  n <- length(p$w); i <- sample(2:n, 1); room <- sample(0:p$W, 1)    # a random node
+  rest <- i:n
+  bound(i, room, p$w, p$v) >= knapsack_brute(p$w[rest], p$v[rest], room) - 1e-9
+}
+sum_bound <- function(i, room, w, v) sum(v[seq_along(v) >= i])       # ignore weights
+set.seed(6012)
+sapply(list(fractional = frac_bound, sum = sum_bound, greedy = greedy_fill),
+       function(b) mean(sapply(cases, function(p) never_too_low(b, p))))
+```
+
+- Valid bounds score exactly 1. The greedy "bound" is exposed much **faster** than by comparing final answers.
+- `sum_bound` drops the capacity completely: "everything that is left might still fit". Valid, but is it useful?
+
+::: notes
+- This is unit testing at the right level: test the assumption of the proof. Most violations of the bound do not change the final answer, so tests of the final answer are a weak detector.
+- The small tolerance 1e-9 protects against rounding in the fraction.
+:::
+
+## Loose or Tight?
+
+```{r}
+#| label: loose-tight
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.38
+#| out-width: 80%
+hard_instance <- function(n) {                   # value close to weight: ratios are similar
+  w <- sample(10:60, n, TRUE); v <- w + sample(0:20, n, TRUE); o <- order(-v / w)
+  list(w = w[o], v = v[o], W = sum(w) %/% 2)
+}
+set.seed(6000); ns <- seq(6, 16, 2)
+med <- sapply(ns, function(n) {
+  m <- replicate(15, { p <- hard_instance(n); c(bb(p, sum_bound)$nodes, bb(p)$nodes) })
+  c(full = 2^(n + 1) - 1, sum = median(m[1, ]), frac = median(m[2, ]))
+})
+par(mar = c(4.5, 6, 0.5, 13))
+matplot(ns, t(med), log = "y", type = "b", pch = 16, lty = 1, lwd = 5, cex = 1.8, col = c("#e36414", "#A7D5E8", "#003366"), las = 1,
+        xlab = "number of items n", ylab = "", cex.lab = 1.6, cex.axis = 1.4, yaxt = "n")
+axis(2, at = 10^(1:5), labels = format(10^(1:5), big.mark = ",", scientific = FALSE, trim = TRUE), las = 1, cex.axis = 1.4); mtext("nodes visited", 2, line = 5, cex = 1.6)
+text(16.5, med[, 6], c("full tree", "sum bound", "fractional bound"), pos = 4, xpd = NA, cex = 1.5, font = 2, col = c("#e36414", "#5BA3BF", "#003366"))
+```
+
+- Both are valid, so both give the **same answer**. At $n=16$ the tight bound visits about 100 nodes, the loose one more than 10,000.
+- The tight bound costs more **per node**: $O(n)$ against $O(1)$. It usually wins, because it saves whole **subtrees**.
+
+::: notes
+- Medians of 15 random instances for each n. The value is the weight plus a number from 0 to 20, so the ratios are similar and the problem is not easy.
+- The trade-off: the perfect bound is the optimum of the subproblem. It would cut everything at once, and computing it is as hard as the problem itself.
+- Our sum_bound sums again at every node. A stored cumulative sum from the right makes it O(1), as rest[] in Lecture 11.
+:::
+
+## Group Activity: Four Technicians, Four Repairs
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of three (in a pair, share the third role), paper only: **bounder**, **searcher**, **referee**.
+
+Each technician does one repair, each repair is done once. **Minimize** the total hours.
+
+1. **Searcher (1 min):** get an incumbent: technicians 1, 2, 3, 4 in turn take their fastest free repair.
+2. **Bounder (4 min):** some technicians already have a repair. Invent a **lower** bound for the total. (Which rule can you drop?) Compute it for the empty node.
+3. **All (3 min):** compute the bound for each of the four choices of technician 1. Which are cut?
+4. **All (4 min):** finish the search. **Referee:** state in one sentence why the result is optimal.
+:::
+
+::: small
+| hours | repair 1 | repair 2 | repair 3 | repair 4 |
+|:--|:-:|:-:|:-:|:-:|
+| technician 1 | 6 | 2 | 5 | 4 |
+| technician 2 | 5 | 8 | 7 | 8 |
+| technician 3 | 3 | 7 | 2 | 1 |
+| technician 4 | 6 | 5 | 7 | 2 |
+:::
+
+::: notes
+- Incumbent: 2 + 5 + 1 + 7 = 15 (repairs 2, 1, 4, 3).
+- Bound: hours so far + for each remaining technician the smallest entry in the row among the free repairs. We drop the rule that two technicians cannot take the same repair. Root: 2 + 5 + 1 + 2 = 10.
+- Technician 1 takes repair 1: 6 + 7 + 1 + 2 = 16, cut. Repair 2: 2 + 5 + 1 + 2 = 10. Repair 3: 5 + 5 + 1 + 2 = 13. Repair 4: 4 + 5 + 2 + 5 = 16, cut.
+- Follow repair 2: technician 2 takes repair 1 (5), then technician 3 repair 3 (2), technician 4 repair 4 (2): total 11. New incumbent. Repair 3 for technician 1 has the bound 13, which is not below 11: cut. Optimal: 11.
+- Common mistake: they use the row minima of the full table, including repairs that are already taken. The result is still a valid bound, only looser. Praise it and ask which one is better.
+:::
+
+## Checking the Activity: The Bound
+
+Drop the rule "each repair only once". Then every remaining technician takes the **smallest free entry** of the row.
+
+```{r}
+hours <- rbind(c(6, 2, 5, 4), c(5, 8, 7, 8), c(3, 7, 2, 1), c(6, 5, 7, 2))
+lower <- function(a) {                       # a = repairs of technicians 1..length(a)
+  i <- length(a); done <- sum(hours[cbind(seq_len(i), a)])
+  if (i == 4) return(done)
+  done + sum(apply(hours[(i + 1):4, setdiff(1:4, a), drop = FALSE], 1, min))
+}
+sapply(list(empty = integer(0), rep_1 = 1, rep_2 = 2, rep_3 = 3, rep_4 = 4), lower)
+```
+
+- With the incumbent 15, repairs 1 and 4 for technician 1 are **cut** at once.
+
+::: question
+Is the smallest entry over **all** repairs, also those already taken, a valid bound? Is it a better one?
+:::
+
+::: notes
+- It is valid: a minimum over more entries can only be smaller, so it is still a lower bound. It is looser, so it cuts less. Its advantage: the row minima are computed once.
+- Two technicians may take the same repair in the relaxed problem. At the root, technicians 3 and 4 both take repair 4.
+:::
+
+## Checking the Activity: The Search
+
+```{r}
+assign_bb <- function(best = Inf) {
+  nodes <- 0; plan <- NULL
+  visit <- function(a) {
+    nodes <<- nodes + 1; lb <- lower(a)
+    if (lb >= best) return()                 # minimize: cut if the bound is not below
+    if (length(a) == 4) { best <<- lb; plan <<- a }
+    else for (j in setdiff(1:4, a)) visit(c(a, j))
+  }
+  visit(integer(0)); list(plan = toString(plan), hours = best, nodes = nodes)
+}
+rbind(start_at_15 = assign_bb(15), start_empty = assign_bb())
+```
+
+- Technicians 1, 2, 3, 4 do repairs 2, 1, 3, 4: **11 hours**.
+- A good incumbent from the start saves work: here the greedy plan with 15 hours.
+- The full tree of partial plans has $1+4+12+24+24=65$ nodes.
+
+::: notes
+- A complete plan has the bound "its own cost", so the same test handles leaves and inner nodes.
+- Optimal, because every other plan lies below a node whose lower bound is at least 11.
+- The assignment problem has a polynomial algorithm (Hungarian method). Branch and bound is the tool when extra rules destroy this structure.
+:::
+
+# Order, Memory, and Stopping Early
+
+## Which Node Next?
+
+:::: {.columns}
+::: {.column width="50%"}
+**Depth first** (our code)
+
+- Follow one branch to the end, then go back.
+- Memory: one path, $O(n)$.
+- Finds complete solutions early, not always good ones.
+- Easy to write as a recursion.
+:::
+::: {.column width="50%"}
+**Best first**
+
+- Always open the node with the **best bound**.
+- Memory: all open nodes, possibly very many.
+- Never opens a node whose bound is worse than the optimum.
+- Needs a priority queue of open nodes.
+:::
+::::
+
+::: alert
+Neither order changes the answer. Correctness comes from the **bound**. Speed comes from the bound, the incumbent, **and** the order.
+:::
+
+- A good **incumbent** helps both: start with a greedy solution, or complete **every** node greedily and check for a new record.
+
+::: question
+Earlier today the greedy completion was a wrong bound. Why is it welcome here?
+:::
+
+::: notes
+- The greedy completion is a legal bag, so its value is on the safe side for an incumbent (not larger than the optimum) and on the wrong side for a bound. Know on which side of the optimum your number is.
+- Best first never opens a node whose bound is below the optimum, because the optimal solution always has an open ancestor with a bound at least as large.
+:::
+
+## Best First in R
+
+::: midi
+```{r}
+best_first <- function(w, v, W) {                             # items sorted by v/w
+  node <- function(i, room, val)
+    c(i = i, room = room, val = val, ub = val + frac_bound(i + 1, room, w, v))
+  open <- rbind(node(0, W, 0)); best <- 0; path <- NULL
+  while (nrow(open) > 0 && max(open[, "ub"]) > best) {
+    k <- which.max(open[, "ub"]); p <- as.list(open[k, ]); open <- open[-k, , drop = FALSE]
+    i <- p$i + 1; best <- max(best, p$val + greedy_fill(i, p$room, w, v))    # a legal bag
+    path <- rbind(path, c(best = best, ub = p$ub, open = nrow(open) + 1))
+    for (z in 1:0) if (i <= length(w) && z * w[i] <= p$room)                 # take, leave
+      open <- rbind(open, node(i, p$room - z * w[i], p$val + z * v[i]))
+  }
+  list(value = best, nodes = nrow(path), path = as.data.frame(path))
+}
+```
+:::
+
+- `open` is the list of nodes that wait. The loop takes the one with the largest bound.
+- It stops when the best open bound is no better than the incumbent: then **no** open node can win.
+
+::: notes
+- z = 1 means "take item i", z = 0 means "leave it".
+- A matrix with which.max() is a slow priority queue: each step costs time proportional to the number of open nodes. A heap needs only O(log m). The Python slide uses one.
+- path records what we need for the picture two slides ahead.
+:::
+
+## Same Answer, Different Work
+
+```{r}
+set.seed(6000)
+runs <- replicate(20, {
+  p <- hard_instance(30)                     # 30 items, value = weight + 0 to 20
+  start <- greedy_fill(1, p$W, p$w, p$v)
+  dfs <- bb(p); bf <- best_first(p$w, p$v, p$W); stopifnot(dfs$value == bf$value)
+  c(depth_first = dfs$nodes, with_greedy_start = bb(p, best = start)$nodes,
+    best_first = bf$nodes, max_open = max(bf$path$open))
+})
+apply(runs, 1, median)
+```
+
+- The full tree has $2^{31}-1\approx 2\times 10^9$ nodes. The median is below 200 for all three searches.
+- The greedy **start** buys nothing in this case. Can you see why? (Which bag does depth first find first?)
+- Best first opens fewer nodes, but it must **store** the open ones. Depth first stores one path.
+
+::: notes
+- Median over 20 random instances with 30 items.
+- The items are sorted and we take first, so the first path of depth first is exactly the greedy bag. In the technician problem the first path was not greedy, and there the start helped.
+- max_open is the largest number of nodes that best first stores at the same time.
+:::
+
+## Stop Early, With a Guarantee
+
+```{r}
+#| label: gap
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.36
+#| out-width: 79%
+set.seed(6021); wg <- sample(10:100, 40, TRUE); vg <- wg + 10; og <- order(-vg / wg)
+bf <- best_first(wg[og], vg[og], sum(wg) %/% 2); pa <- bf$path; k <- seq_len(nrow(pa)); gap <- (pa$ub - pa$best) / pa$best
+par(mar = c(4.5, 6, 0.5, 0.5))
+plot(NULL, log = "x", xlim = c(1, 12000), xaxt = "n", ylim = range(pa$best, pa$ub) + c(-7, 3), xlab = "nodes visited (log scale)", ylab = "", cex.lab = 1.5, cex.axis = 1.3, las = 1)
+mtext("value", 2, line = 4.2, cex = 1.5); axis(1, at = 10^(0:4), labels = c("1", "10", "100", "1,000", "10,000"), cex.axis = 1.3)
+polygon(c(k, rev(k)), c(pa$ub, rev(pa$best)), col = "#FFCC0066", border = NA)
+lines(k, pa$ub, type = "s", lwd = 5, col = "#e36414"); lines(k, pa$best, type = "s", lwd = 5, col = "#003366")
+text(1.2, 1291, "best open bound: nothing can be better", pos = 4, cex = 1.5, font = 2, col = "#e36414")
+text(1.2, 1249.5, "incumbent: this bag we already have", pos = 4, cex = 1.5, font = 2, col = "#003366")
+```
+
+At any moment: $\;\text{incumbent}\le\text{optimum}\le\text{best open bound}$. The **gap** between them is known.
+
+- 40 items: gap `r sprintf("%.1f%%", 100 * gap[1])` after **one** node, below 1% after `r format(which(gap < 0.01)[1], big.mark = ",")` nodes, zero after `r format(nrow(pa), big.mark = ",")`.
+- Solvers for integer programs report exactly this gap, and you can tell them when it is good enough.
+- Local search (Lectures 13, 14) finds good solutions fast, but **without** such a certificate.
+
+::: notes
+- Gap = (bound - incumbent) / incumbent. The instance has 40 items with value = weight + 10, a well-known hard type: all ratios are similar.
+- Read the picture from left to right: the orange line only goes down, the blue line only goes up, and the optimum is always between them.
+- The last percent is the expensive part. This is typical.
+:::
+
+## Dynamic Programming or Branch and Bound?
+
+**Real weights, 40 items:** no table exists. Branch and bound does not care.
+
+```{r}
+set.seed(6000)
+w <- runif(40, 10, 100); v <- w * runif(40, 0.8, 1.2); o <- order(-v / w)
+knapsack_bb(w[o], v[o], sum(w) / 2)$nodes
+```
+
+**$n$ equal items** of weight 2 and value 2, odd capacity $n+1$:
+
+```{r}
+n <- seq(8, 16, 2)
+even <- function(n) knapsack_bb(rep(2, n), rep(2, n), n + 1)$nodes
+rbind(n = n, bb_nodes = sapply(n, even), dp_cells = (n + 1) * (n + 2))
+```
+
+- The bound always hopes for half an item more, so it cuts **very late**. The DP table is tiny.
+- No exact method wins everywhere. The knapsack problem is NP-hard, and each method has its bad inputs.
+
+::: notes
+- For even n with capacity n + 1, the best bag has n / 2 items and value n, but the fractional bound says n + 1. So no node with room for more items can be cut, and the search tries very many equal combinations.
+- Repair: with whole-number values, round the bound down (n + 1 stays n + 1 here, so this does not help); note that all values are even, so a bag is worth at most n; or treat equal items as one group (symmetry, Lecture 11).
+:::
+
+## Choosing an Exact Method
+
+| | Brute force | Dynamic programming | Branch and bound |
+|:----------|:---------|:------------|:---------------|
+| **Work** | always $2^n$ | $O(nW)$, predictable | depends on the data, worst case $2^n$ |
+| **Needs** | a list of all candidates | small state, whole numbers | a valid, tight **bound** |
+| **Memory** | small | the table | depth first: small |
+| **Stopped early** | best so far, no guarantee | nothing useful | a solution and a **gap** |
+
+::: question
+Which one do you choose? (a) $n=12$, any data. (b) $n=200$, whole weights up to 50. (c) $n=60$, real weights. (d) $n=60$, two capacity limits and "at most 5 items".
+:::
+
+- Whatever you choose: test it on small instances against **one of the others**.
+
+::: notes
+- (a) Brute force: 4096 subsets, nothing to get wrong. (b) DP: the capacity is at most 10,000, about two million cells. (c) Branch and bound. (d) Branch and bound: extra constraints only make more children infeasible, while each one multiplies the DP table.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 12 minutes.
+
+::: question
+You want the best regression model with exactly **two** of four predictors: the pair with the smallest residual sum of squares (RSS). Removing a predictor can never **reduce** the RSS. A node is a set of predictors that are still allowed.
+
+1. Describe the **search space** and the **branching rule**, starting from the full set $\{1,2,3,4\}$.
+2. Why is RSS$(S)$ a valid **lower bound** for every pair inside $S$?
+3. The pair $\{1,4\}$ has RSS 25. Known: RSS$\{2,3,4\}=40$, RSS$\{1,2,3\}=30$, RSS$\{1,3,4\}=12$, RSS$\{1,2,4\}=15$. Which pairs can be excluded **without fitting** them?
+4. Is $\{1,4\}$ optimal? What would change if RSS$\{1,2,3\}$ were 22?
+5. How would you **test** an implementation?
+:::
+
+::: notes
+- Search space: the 6 pairs. Branching: remove one predictor from S until two are left.
+- Bound: every pair inside S comes from S by removing predictors, and this never reduces the RSS.
+- From {2, 3, 4} (40): the pairs 23, 24, 34 are at least 40. From {1, 2, 3} (30): 12, 13, 23 are at least 30. That excludes 5 pairs; only {1, 4} is left, so it is optimal.
+- With RSS{1, 2, 3} = 22 the pairs {1, 2} and {1, 3} could still be better than 25 and must be fitted.
+- This is the "leaps and bounds" idea of Furnival and Wilson (1974), used in the R package leaps.
+:::
+
+## Into the Package: `SciComp` 0.0.12
+
+::: checkpoint
+One function and its tests move into `R/lec12-branchbound.R`:
+
+- `knapsack_bb(weight, value, capacity, bound = c("fractional", "sum"))` returns `list(solution, value, nodes, trace)`; it sorts the items itself and accepts **real** weights
+:::
+
+```{r}
+#| eval: false
+test_that("both bounds agree with brute force and with dynamic programming", {
+  set.seed(1)
+  for (i in 1:100) {
+    w <- sample(1:12, 8, TRUE); v <- sample(1:20, 8, TRUE); W <- sample(0:50, 1)
+    frac <- knapsack_bb(w, v, W); loose <- knapsack_bb(w, v, W, bound = "sum")
+    expect_equal(c(frac$value, loose$value), rep(knapsack_dp(w, v, W)$value, 2))
+    expect_lte(sum(w[frac$solution]), W)
+    expect_lte(frac$nodes, loose$nodes)
+  }
+})
+```
+
+- Two independent exact methods in one package check **each other**.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import heapq
+
+def knapsack_best_first(weight, value, capacity):
+    """Best bound first. Items must be sorted by value / weight."""
+    def node(i, room, val):                             # smallest key = largest bound
+        return (-val - frac_bound(i, room, weight, value), i, room, val)
+    heap, best = [node(0, capacity, 0)], 0
+    while heap and -heap[0][0] > best:                  # heap[0]: the best open node
+        _, i, room, val = heapq.heappop(heap)
+        best = max(best, val)
+        for z in (1, 0):                                # take item i, or leave it
+            if i < len(weight) and z * weight[i] <= room:
+                heapq.heappush(heap, node(i + 1, room - z * weight[i], val + z * value[i]))
+    return best
+```
+:::
+
+- `heapq` is a real priority queue: the best of $m$ open nodes in $O(\log m)$ time.
+- Full script with `frac_bound()`, depth first and the technicians: `python/12-branch-bound.py`.
+
+## Summary
+
+- Branch and bound = backtracking + **incumbent** + **optimistic bound**.
+- Get a bound by **dropping a rule**. It must be at least as good as **every** completion.
+- An invalid bound loses the optimum **silently**: test the bound itself.
+- Tighter bounds and better incumbents cut more. The order changes the work, not the answer.
+
+::: prep
+**Local search and hill climbing (Lecture 13; it starts with a quiz).** Read the short section linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. A solution is a **tour** through 6 cities, written as an order such as (3, 1, 6, 2, 5, 4). Describe one small random change (a "tweak") that always gives another legal tour.
+2. A search accepts a tweak only if the tour gets shorter. When does it stop, and is the result optimal?
+:::

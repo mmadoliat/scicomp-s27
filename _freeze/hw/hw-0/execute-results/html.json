@@ -1,0 +1,15 @@
+{
+  "hash": "949b4ef38bf65f4930443845914b6565",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"Scientific Computing - HW 0\"\nsubtitle: \"Set up your computer (not graded)\"\neditor: visual\n---\n\nComplete this list **before Tuesday, January 26**. From Lecture 3 on we write and test code in class, and from Lecture 4 on we use Git. If a step fails, bring your laptop to office hours.\n\n## 1. Install the software\n\n-   **R** (version 4.4 or later): <https://cloud.r-project.org/>\n-   **RStudio** (<https://posit.co/download/rstudio-desktop/>) or **Positron** (<https://positron.posit.co/>)\n-   **Git:** follow the chapters on installation and first-time setup in [Happy Git with R](https://happygitwithr.com/)\n-   **A C++ compiler** (needed in Lecture 19): Rtools on Windows, the Xcode command line tools on macOS, `r-base-dev` on Linux\n-   **Quarto** (<https://quarto.org/>), already included in recent versions of RStudio and Positron\n\n## 2. Install the R packages\n\n\n::: {.cell original.code='[\"install.packages(c(\\\"ggplot2\\\", \\\"testthat\\\", \\\"bench\\\", \\\"usethis\\\", \\\"devtools\\\",\",\"                   \\\"roxygen2\\\", \\\"Rcpp\\\", \\\"Matrix\\\", \\\"shiny\\\", \\\"remotes\\\"))\"]'}\n\n```{.r .cell-code}\ninstall.packages(c(\"ggplot2\", \"testthat\", \"bench\", \"usethis\", \"devtools\",\n                   \"roxygen2\", \"Rcpp\", \"Matrix\", \"shiny\", \"remotes\"))\n```\n:::\n\n\n## 3. Create a GitHub account\n\n-   Sign up at <https://github.com> and choose a user name that you would put on your CV.\n-   Send your user name to Dr. Maadooliat.\n\n## 4. Check that everything works\n\nRun the following in a **new** R session. Every line should print `TRUE`.\n\n\n::: {.cell original.code='[\"getRversion() >= \\\"4.4.0\\\"\",\"nzchar(Sys.which(\\\"git\\\"))\",\"pkgbuild::has_build_tools()                  # C++ compiler\",\"all(sapply(c(\\\"testthat\\\", \\\"bench\\\", \\\"Rcpp\\\", \\\"Matrix\\\"), requireNamespace, quietly = TRUE))\"]'}\n\n```{.r .cell-code}\ngetRversion() >= \"4.4.0\"\nnzchar(Sys.which(\"git\"))\npkgbuild::has_build_tools()                  # C++ compiler\nall(sapply(c(\"testthat\", \"bench\", \"Rcpp\", \"Matrix\"), requireNamespace, quietly = TRUE))\n```\n:::\n\n\n## 5. New to R?\n\nIf your programming experience is in another language, work through one of these before Lecture 3:\n\n-   [Learn R in R](https://swirlstats.com/) with the package `swirl` (course \"R Programming\", lessons 1 to 9)\n-   The chapters on vectors, subsetting, control flow, and functions in [Advanced R](https://adv-r.hadley.nz/)\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {},
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}

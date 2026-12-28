@@ -1,0 +1,23 @@
+institute: "Marquette University <br> MSSC 6000 - Spring 2027"
+author: "Dr. Mehdi Maadooliat"
+footer: "[🔗 mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+logo: "logo.png"
+include-after-body: stepper.html
+format:
+  revealjs:
+    theme: slides.scss
+    transition: fade
+    slide-number: true
+    chalkboard: true
+    auto-stretch: false
+    highlight-style: a11y-dark
+editor: visual
+execute:
+  freeze: auto
+  echo: true
+  warning: false
+engine: knitr
+knitr:
+  opts_chunk: 
+    R.options:
+      width: 80

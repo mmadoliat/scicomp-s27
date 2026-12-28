@@ -1,0 +1,923 @@
+---
+title: "Local Search ⛰️"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/13-local-search/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 13: Local Search and Hill Climbing
+
+<h2> Start with a complete solution and keep improving it </h2>
+<h2> Representation, score, tweak: the three design decisions </h2>
+<h2> Local optima, plateaus and random restarts </h2>
+<h2> Can the tweak reach every solution? How to argue it on paper </h2>
+<h2> Judging a heuristic when nobody knows the optimum </h2>
+
+::: notes
+- Pacing (75 min; Tuesday, so the first 10 minutes are the quiz): quiz ~10 | drone problem, three ingredients, hill climbing code ~13 | two-opt and the animation ~10 | which neighbor, local optima, restarts ~14 | connectivity ~8 | group activity and check ~13 | judging a heuristic, wrap-up ~7.
+- If time is short, skip "First, Steepest or Random?" (assign it) and show only the picture on the lower bound slide.
+- The word "tweak" comes from Sean Luke's book, the reading for today. "Neighbor", "move" and "perturbation" mean the same thing.
+:::
+
+## One Drone, Forty Sensors
+
+```{r}
+#| echo: false
+set.seed(6000)
+n  <- 40
+xy <- cbind(x = runif(n, 0, 10), y = runif(n, 0, 6))
+D  <- unname(as.matrix(dist(xy)))
+tour_length <- function(tour, D) sum(D[cbind(tour, c(tour[-1], tour[1]))])
+draw_tour <- function(tour, title = "", new = NULL, old = NULL, cex = 2) {
+  par(mar = c(0.5, 0.5, 2.5, 0.5))
+  plot(xy, asp = 1, axes = FALSE, xlab = "", ylab = "", main = title, cex.main = 1.5, type = "n")
+  t2 <- c(tour[-1], tour[1])
+  if (length(tour) > 1) segments(xy[tour, 1], xy[tour, 2], xy[t2, 1], xy[t2, 2], col = "#003366", lwd = 2.5)
+  if (!is.null(old)) segments(xy[old[, 1], 1], xy[old[, 1], 2], xy[old[, 2], 1], xy[old[, 2], 2], col = "#F26BAA", lwd = 2.5, lty = 3)
+  if (!is.null(new)) segments(xy[new[, 1], 1], xy[new[, 1], 2], xy[new[, 2], 1], xy[new[, 2], 2], col = "#e36414", lwd = 5)
+  points(xy, pch = 21, bg = "#FFCC00", col = "#003366", cex = cex, lwd = 1.5)
+}
+```
+
+:::: {.columns}
+::: {.column width="40%"}
+- 40 sensors stand in a forest.
+- A drone visits **each one once** and returns to its start.
+- Its battery pays for every kilometer: we want a **short tour**.
+
+```{r}
+factorial(39) / 2   # tours
+```
+
+::: question
+The tour on the right was drawn at random. Without a computer, what would you change **first** to make it shorter?
+:::
+:::
+::: {.column width="60%"}
+```{r}
+#| label: opening
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.66
+set.seed(6013); start <- sample(n)
+draw_tour(start, sprintf("A random tour: %.0f km", tour_length(start, D)))
+```
+:::
+::::
+
+::: notes
+- The count: fix the starting sensor, order the other 39, and divide by 2 because a tour and its reverse have the same length.
+- Students say "remove the crossings". That is exactly the two-opt move, and it is a change to a complete solution, not a construction from zero. Use their words to introduce local search.
+- Dynamic programming solves this exactly in O(n^2 2^n) time. For n = 40 the factor 2^40 is about 10^12, so memory is already out of reach.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. specify a local search: **representation**, **score**, **tweak**, acceptance rule, stopping rule;
+2. implement **hill climbing** and explain first-improvement, steepest and stochastic versions;
+3. explain **local optima** and **plateaus**, and use **random restarts**;
+4. decide on paper whether a tweak can **reach the whole search space**;
+5. collect **evidence** for the quality of a solution when the optimum is unknown.
+
+::: alert
+Most exam questions on heuristics are won or lost on two items: a precise **tweak** and an honest **validation**.
+:::
+
+## From Building to Improving
+
+::: midi
+| | Lectures 6 to 12 | Local search |
+|:--|:--|:--|
+| **Works with** | partial solutions that grow | one **complete** solution at a time |
+| **Moves by** | adding the next piece | making a **small change** |
+| **Remembers** | a tree, a table or a bound | the current solution and its score |
+| **Stops with** | a proof of optimality (greedy: sometimes) | a good solution and **no certificate** |
+| **Use it when** | the instance is small or has structure | the instance is large and "very good" is enough |
+:::
+
+- Greedy is still useful here: it can supply the **starting solution**.
+
+::: question
+Branch and bound for the drone could run for years. What can it tell you after one hour that local search cannot?
+:::
+
+::: notes
+- Answer: a bound. After an hour branch and bound has an incumbent and a lower bound on the optimum, so it knows how far it can still be from the optimum. Local search has only the incumbent. We borrow the idea of a bound at the end of this lecture.
+:::
+
+## Three Design Decisions
+
+| Decision | Question it answers | The drone |
+|:--|:--|:--|
+| **Representation** | What does one complete solution look like? | an ordering of the 40 sensors |
+| **Score** | How good is it? One number. | total length of the closed tour |
+| **Tweak** | What is a small random change? | reverse a piece of the tour |
+
+- All solutions that **one** tweak can produce from $s$ form the **neighborhood** $N(s)$.
+- A good tweak is **small** (the score changes a little), **cheap**, and keeps the solution **feasible**.
+- A score can hide an **inner optimization**: if a solution is a set of 5 out of 30 predictors, its score needs the best coefficients, so **every** evaluation costs one least-squares fit.
+
+::: tip
+Test your representation by writing down two complete solutions and scoring them by hand. If you cannot do it, the design is not finished.
+:::
+
+::: notes
+- Inner optimization: the coefficients are not part of the representation, because the best ones follow from the set. This keeps the search space small (choose(30, 5) = 142,506 sets), and the price is a more expensive score. A fit with n rows and k predictors costs about n k^2 operations, so the total cost is (number of evaluations) times (cost of the inner problem).
+- The inner problem should be solved exactly (a formula, a short list of cases, a greedy rule that is optimal). If it is solved badly, the outer search compares wrong scores.
+- A second example appears on the "Explain It Without a Computer" slide: each reader goes to the nearest box, which is a small minimization inside the score.
+:::
+
+## Hill Climbing
+
+::: algo
+Start with any complete solution $s$ and its score $f(s)$. Repeat until the budget is used:
+
+1. **Tweak:** draw a random neighbor $s'\in N(s)$.
+2. **Score:** compute $f(s')$.
+3. **Keep the better one:** if $f(s')$ is not worse than $f(s)$, set $s\leftarrow s'$.
+:::
+
+- The name comes from maximization. For a cost we walk **downhill**, with the same algorithm.
+- The score of the current solution never gets worse, so the **current** solution is also the **best** so far.
+- The computational budget is the number of **score evaluations**, not the number of accepted moves.
+
+## Hill Climbing in Eleven Lines
+
+```{r}
+hill_climb <- function(init, score, tweak, max_iter = 1000, maximize = FALSE, ...) {
+  s <- if (maximize) -1 else 1;  current <- init;  value <- score(init, ...)
+  trace <- c(value, numeric(max_iter))
+  for (i in seq_len(max_iter)) {
+    candidate <- tweak(current)                         # propose a neighbor
+    new_value <- score(candidate, ...)                  # score it
+    if (s * new_value <= s * value) { current <- candidate; value <- new_value }
+    trace[i + 1] <- value
+  }
+  list(solution = current, value = value, evals = max_iter + 1, trace = trace)
+}
+```
+
+- The function knows **nothing** about drones: `score` and `tweak` are arguments.
+- `...` is passed to `score`, so the data (here the distance matrix) need no global variable.
+
+::: question
+What changes if we write `<` instead of `<=` in the acceptance line?
+:::
+
+::: notes
+- With < the search refuses equal scores and cannot cross a plateau. With <= it drifts sideways, which is usually better for a random proposal with a fixed budget. We come back to this on the plateau slide.
+- Ask why the loop counts proposals and not improvements: because each proposal costs one evaluation, accepted or not.
+:::
+
+## The Drone, Ready to Climb
+
+```{r}
+tour_length  <- function(tour, D) sum(D[cbind(tour, c(tour[-1], tour[1]))])
+two_opt_move <- function(tour) {
+  ij <- sample.int(length(tour), 2)           # two random positions
+  s  <- ij[1]:ij[2]
+  tour[s] <- tour[rev(s)]                     # reverse everything between them
+  tour
+}
+set.seed(6013)
+start <- sample(40)
+fit   <- hill_climb(start, tour_length, two_opt_move, max_iter = 5000, D = D)
+c(start = fit$trace[1], final = fit$value, evals = fit$evals)
+```
+
+- One tweak replaces **two edges**: a tour has $n(n-3)/2$ different neighbors, here `r 40 * 37 / 2`.
+- The new length needs only four distances: $O(1)$ per score instead of $O(n)$, if speed matters.
+
+::: notes
+- A few draws change nothing: reversing the whole tour, or all but one city, gives the same closed tour. Harmless, but it wastes an evaluation.
+- Ask how to compute the new length from the old one: subtract the two removed edges, add the two new ones.
+:::
+
+## Why Reversing a Piece Is the Right Tweak
+
+```{r}
+#| label: crossing
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.27
+#| out-width: 76%
+par(mfrow = c(1, 2), mar = c(0, 1, 2.5, 1))
+P <- rbind(A = c(0, 0), B = c(4, 2), C = c(4, 0), E = c(0, 2))
+four <- function(title, e1, e2, col, lty) {
+  plot(NULL, xlim = c(-1.4, 5.4), ylim = c(-0.35, 2.4), axes = FALSE, xlab = "", ylab = "", main = title, cex.main = 1.6)
+  curve_x <- seq(0, 1, length.out = 50)
+  lines(4 + 1.1 * sin(pi * curve_x), 2 * curve_x, col = "#A7D5E8", lwd = 5)
+  lines(-1.1 * sin(pi * curve_x), 2 * curve_x, col = "#A7D5E8", lwd = 5)
+  for (e in list(e1, e2)) segments(P[e[1], 1], P[e[1], 2], P[e[2], 1], P[e[2], 2], col = col, lwd = 6, lty = lty)
+  points(P, pch = 21, cex = 5, bg = "#FFCC00", col = "#003366", lwd = 2)
+  text(P, c("a", "b", "c", "d"), cex = 1.7, font = 2)
+}
+four("Before: edges a-b and c-d cross at p", c("A", "B"), c("C", "E"), "#F26BAA", 1)
+points(2, 1, pch = 19, cex = 1.6); text(2, 1.32, "p", cex = 1.7, font = 2)
+four("After: edges a-c and b-d", c("A", "C"), c("B", "E"), "#e36414", 1)
+```
+
+The piece from $b$ to $c$ is now traveled backwards. By the triangle inequality at $p$,
+
+$$\underbrace{|ac|}_{\le |ap|+|pc|}+\underbrace{|bd|}_{\le |bp|+|pd|}\;\le\; |ap|+|pb|+|cp|+|pd| \;=\; |ab|+|cd| .$$
+
+- In the plane an **optimal tour never crosses itself**: a crossing always offers an improvement.
+
+::: notes
+- Order of travel before: a -> b ... c -> d, with the piece b ... c between the two edges. After: a -> c ... b -> d. The blue arc on the right joins c and b, the one on the left joins d and a.
+- The proposal does not need to look for crossings. The score finds the useful reversals.
+- The inequality is strict unless the four points are on one line.
+- No crossings does not imply optimal. Ask for an example: any non-convex polygon through the points is a tour without crossings.
+:::
+
+## Two-Opt, Step by Step
+
+```{r}
+#| label: twoopt-anim
+#| opts.label: anim
+#| interval: 1.4
+#| fig-asp: 0.44
+#| fig-alt: Steepest two-opt hill climbing removes the crossings of a random tour through forty sensors while the tour length falls
+flip  <- function(tour, i, j) { tour[i:j] <- tour[j:i]; tour }
+pairs <- t(combn(n, 2))
+steepest_two_opt <- function(tour, D) {
+  value <- tour_length(tour, D); evals <- 1
+  log <- list(list(tour = tour, value = value, evals = 1))
+  repeat {
+    all_values <- apply(pairs, 1, function(p) tour_length(flip(tour, p[1], p[2]), D))
+    evals <- evals + nrow(pairs)
+    if (min(all_values) >= value - 1e-9) break
+    p <- pairs[which.min(all_values), ]
+    before <- tour[(p[1] - 2) %% n + 1]; after <- tour[p[2] %% n + 1]
+    old <- rbind(c(before, tour[p[1]]), c(tour[p[2]], after))
+    new <- rbind(c(before, tour[p[2]]), c(tour[p[1]], after))
+    tour <- flip(tour, p[1], p[2]); value <- min(all_values)
+    log[[length(log) + 1]] <- list(tour = tour, value = value, evals = evals, old = old, new = new)
+  }
+  list(log = log, evals = evals)
+}
+sa_log <- steepest_two_opt(start, D); lg <- sa_log$log
+lens <- sapply(lg, `[[`, "value"); last <- length(lg)
+frames <- unique(c(1:9, seq(11, last - 6, by = 3), (last - 4):last))
+for (k in frames) {
+  layout(matrix(1:2, 1), widths = c(1.45, 1))
+  title <- if (k == 1) sprintf("Random start: %.1f km. Look for the crossings.", lens[1]) else
+    if (k == last) sprintf("Step %d: %.1f km. No reversal improves it: stop.", k - 1, lens[k]) else
+    sprintf("Step %d: replace two edges, %.1f to %.1f km", k - 1, lens[k - 1], lens[k])
+  draw_tour(lg[[k]]$tour, title, lg[[k]]$new, lg[[k]]$old)
+  par(mar = c(5, 5, 2.5, 1))
+  plot(seq_len(k) - 1, lens[seq_len(k)], type = "o", pch = 19, col = "#003366", lwd = 3, xlim = c(0, last - 1),
+       ylim = c(0, max(lens)), xlab = "accepted moves", ylab = "tour length (km)", cex.lab = 1.5, cex.axis = 1.4, bty = "l")
+  points(k - 1, lens[k], pch = 19, cex = 2.2, col = "#e36414")
+}
+```
+
+::: notes
+- Orange: the two new edges. Dotted pink: the two edges they replaced. Everything else is untouched, only the direction of travel changes on one piece.
+- Stop at step 1 and ask: how many distances changed? Four. Then ask what the curve will look like. The gains shrink: big repairs first, small ones later.
+- The last frame is a LOCAL optimum with respect to two-opt. Nothing on the screen tells us whether it is the best tour.
+- This animation uses steepest descent (check all reversals, take the best one), so each step is a visible repair.
+:::
+
+# Stuck on a Hill
+
+## First, Steepest or Random?
+
+::: midi
+| Variant | One step | Stops when | Remarks |
+|:----|:------|:-----|:----|
+| **First improvement** | take the first better neighbor | a full scan finds nothing | cheap early on |
+| **Steepest** | take the best of all $N(s)$ | no neighbor is better | expensive steps |
+| **Stochastic** | score **one** random neighbor | the budget is used | simplest code |
+:::
+
+```{r}
+#| label: variants
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.31
+#| out-width: 75%
+first_two_opt <- function(tour, D) {
+  value <- tour_length(tour, D); evals <- 1; log <- data.frame(evals, value)
+  repeat {
+    better <- FALSE
+    for (k in sample(nrow(pairs))) {
+      cand <- flip(tour, pairs[k, 1], pairs[k, 2]); nv <- tour_length(cand, D); evals <- evals + 1
+      if (nv < value - 1e-9) { tour <- cand; value <- nv; log <- rbind(log, c(evals, nv)); better <- TRUE; break }
+    }
+    if (!better) return(rbind(log, c(evals, value)))
+  }
+}
+set.seed(6013); fi <- first_two_opt(start, D)
+st_e <- c(sapply(lg, `[[`, "evals"), sa_log$evals); st_v <- c(lens, lens[last])
+par(mar = c(4.5, 5, 0.5, 1))
+plot(st_e, st_v, log = "x", type = "s", lwd = 4, col = "#003366", xlab = "score evaluations (log scale)", xlim = c(1, 3e4),
+     ylab = "tour length", cex.lab = 1.5, cex.axis = 1.4, bty = "l", ylim = c(30, max(st_v)))
+lines(fi$evals, fi$value, type = "s", lwd = 4, col = "#e36414")
+lines(seq_along(fit$trace), fit$trace, type = "s", lwd = 4, col = "#F26BAA")
+legend("topright", c("steepest", "first improvement", "stochastic"), lwd = 4, col = c("#003366", "#e36414", "#F26BAA"), cex = 1.4, bty = "n")
+```
+
+- Steepest used `r format(sa_log$evals, big.mark = ",")` evaluations for `r last - 1` moves; first improvement stopped after `r format(max(fi$evals), big.mark = ",")`.
+- Final: `r sprintf("%.1f", min(fi$value))`, `r sprintf("%.1f", lens[last])`, `r sprintf("%.1f", fit$value)` km (order of the table). Another start can change the ranking.
+
+::: notes
+- Compare the curves at the same number of evaluations, never at the same number of steps. This "same budget" rule returns in Lecture 14.
+- Steepest is deterministic given the start. First improvement and stochastic depend on the random order as well.
+- Steepest and first improvement happen to end in the same tour here, the stochastic climber in another local optimum. With one run per method we cannot say which one is better. On average over ten starts steepest is slightly better here and costs about eight times more evaluations than first improvement.
+:::
+
+## Local Optima and Plateaus
+
+:::: {.columns}
+::: {.column width="46%"}
+Yield of a crystal at 121 dial settings. The tweak moves the dial by **one** step.
+
+- $s$ is a **local optimum** if no neighbor in $N(s)$ is better.
+- $s$ lies on a **plateau** if its neighbors have the **same** score.
+- The **global optimum** is the best of all.
+
+::: alert
+"Local" is defined by the **tweak**. A larger neighborhood has fewer local optima, but each step costs more.
+:::
+:::
+::: {.column width="54%"}
+```{r}
+#| label: landscape
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.72
+crystal <- function(i) {
+  x <- i / 10
+  y <- 60 + 8 * sin(1.1 * x) + 6 * sin(2.9 * x + 1) + 2.2 * x - 0.16 * x^2
+  ifelse(i >= 32 & i <= 40, 55, y)
+}
+dial <- 0:120
+draw_hill <- function(at = NULL, path = NULL, best = NULL, title = "", labels = FALSE) {
+  par(mar = c(4.5, 5, 2.5, 1))
+  plot(dial, crystal(dial), type = "n", xlab = "dial setting", ylab = "yield (%)", main = title, ylim = c(50, 85),
+       cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6, bty = "l")
+  polygon(c(0, dial, 120), c(40, crystal(dial), 40), col = "#A7D5E855", border = NA)
+  lines(dial, crystal(dial), lwd = 3, col = "#003366")
+  if (!is.null(best)) { abline(h = crystal(best), col = "#e36414", lty = 2, lwd = 2); points(best, crystal(best), pch = 8, cex = 2.4, lwd = 3, col = "#e36414") }
+  if (length(path) > 1) lines(path, crystal(path), lwd = 9, col = "#FFCC00AA")
+  if (!is.null(at)) points(at, crystal(at), pch = 21, cex = 3, bg = "#FFCC00", col = "#003366", lwd = 2)
+}
+draw_hill()
+is_top <- which(diff(sign(diff(crystal(dial)))) == -2) + 1
+is_top <- dial[is_top]
+points(is_top, crystal(is_top), pch = 21, bg = "#A7D5E8", cex = 2.4, lwd = 2)
+g <- dial[which.max(crystal(dial))]; points(g, crystal(g), pch = 21, bg = "#FFCC00", cex = 3, lwd = 2)
+text(g, crystal(g) + 2.4, "global optimum", cex = 1.4, font = 2)
+text(21, crystal(22) + 2.4, "local optimum", cex = 1.4); text(38, 52.8, "plateau", cex = 1.4)
+```
+:::
+::::
+
+::: notes
+- Ask what hill climbing does in the middle of the plateau. If it accepts only strict improvements it stops there, although it is not even at a top. If it accepts ties it makes a random walk and leaves after a while.
+- Infinite sideways walks are the risk: always keep an iteration limit, or limit the number of ties in a row.
+- Six tops in the picture: ask the students to mark the starting points that lead to the global one.
+:::
+
+## One Climber, Four Starts
+
+```{r}
+#| label: restart-anim
+#| opts.label: anim
+#| interval: 1.1
+#| fig-asp: 0.42
+#| fig-alt: A hill climber on a one-dimensional landscape gets stuck on low hills until a restart lands on the slope of the highest hill
+climb_path <- function(i) {
+  path <- i
+  repeat {
+    nb <- intersect(c(i - 1, i + 1), dial)
+    j  <- nb[which.max(crystal(nb))]
+    if (crystal(j) <= crystal(i)) return(path)
+    i <- j; path <- c(path, i)
+  }
+}
+best <- NULL
+for (k in 1:4) {
+  p <- climb_path(c(12, 97, 47, 58)[k])
+  draw_hill(p[1], best = best, title = sprintf("Start %d: dial at %d, yield %.1f", k, p[1], crystal(p[1])))
+  for (m in unique(round(length(p) * c(0.35, 0.7)))) draw_hill(p[m], p[1:m], best, sprintf("Start %d: every accepted step goes up", k))
+  end <- tail(p, 1); better <- is.null(best) || crystal(end) > crystal(best)
+  draw_hill(end, p, best, sprintf("Start %d: stuck at %d, yield %.1f. Both neighbors are lower.", k, end, crystal(end)))
+  if (better) best <- end
+  draw_hill(end, p, best, sprintf(if (better) "Start %d gives a new best: %.1f" else "Start %d is not better. The best stays %.1f", k, crystal(best)))
+}
+```
+
+::: notes
+- The climber sees only its two neighbors, never this picture. Cover the curve with your hand to make the point.
+- Before each start ask: where will it end? The set of starts that lead to a top is its "basin of attraction". The success probability of a random start is the size of the basin of the global optimum.
+- Starts were chosen for teaching. The next slide uses random ones.
+:::
+
+## Random Restarts
+
+```{r}
+random_restart <- function(n_starts, new_start, score, tweak, maximize = FALSE, ...) {
+  runs   <- lapply(seq_len(n_starts), function(k)
+    hill_climb(new_start(), score, tweak, maximize = maximize, ...))
+  values <- sapply(runs, `[[`, "value")
+  best   <- if (maximize) which.max(values) else which.min(values)
+  list(solution = runs[[best]]$solution, value = values[best],
+       evals = sum(sapply(runs, `[[`, "evals")), trace = values)
+}
+set.seed(6000); multi <- random_restart(60, function() sample(40), tour_length,
+                                        two_opt_move, max_iter = 4000, D = D)
+```
+
+```{r}
+#| label: restart-hist
+#| echo: false
+#| fig-width: 12
+#| fig-asp: 0.215
+#| out-width: 70%
+par(mar = c(4.5, 5, 0.5, 1))
+hist(multi$trace, breaks = 25, col = "#A7D5E8", border = "white", main = "", xlab = "final tour length of 60 starts (km)", cex.lab = 1.7, cex.axis = 1.6)
+abline(v = multi$value, col = "#e36414", lwd = 4)
+```
+
+- Best `r sprintf("%.1f", multi$value)` km, median `r sprintf("%.1f", median(multi$trace))`, worst `r sprintf("%.1f", max(multi$trace))`. **Report the distribution**, not only the lucky run.
+
+## How Many Starts?
+
+Let $p$ be the probability that **one** start ends in a tour we would accept, for example within 2% of the best tour we know. Starts are independent, so
+
+$$\P(\text{at least one success in } k \text{ starts}) = 1-(1-p)^k .$$
+
+```{r}
+p <- mean(multi$trace <= 1.02 * multi$value)
+c(p = p, ten_starts = 1 - (1 - p)^10, starts_for_95 = ceiling(log(0.05) / log(1 - p)))
+```
+
+- Solve $1-(1-p)^k\ge 0.95$ for $k$: $\;k\ge \log(0.05)/\log(1-p)$.
+- When $n$ grows, $p$ usually shrinks **quickly**, and restarts waste almost all of the budget. Lecture 14 builds a search that can **leave** a local optimum.
+
+::: question
+You have 200,000 evaluations. Would you use 200 starts of 1,000 or 20 starts of 10,000? What would you plot to decide?
+:::
+
+::: notes
+- The estimate of p is itself noisy, and "within 2 percent of the best we know" depends on the best we know. Say so.
+- Question: plot the trace of a few long runs. If the curves are flat after 3,000 evaluations, longer runs are wasted, so take more starts. If they still improve at 1,000, short runs are cut too early.
+:::
+
+# Can the Tweak Reach Everything?
+
+## The Tweak Draws a Map
+
+Four patients, two treatment arms: `0110` puts patients 2 and 3 in arm 1. Join two of the $2^4=16$ solutions if **one tweak** turns one into the other.
+
+```{r}
+#| label: maps
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.33
+#| out-width: 77%
+states <- as.matrix(expand.grid(rep(list(0:1), 4)))[, 4:1]
+size <- rowSums(states)
+pos <- cbind(size, ave(seq_along(size), size, FUN = function(i) seq_along(i) - (length(i) + 1) / 2))
+one_swap <- function(a, b) sum(a != b) == 2 && sum(a) == sum(b)
+one_move <- function(a, b) sum(a != b) == 1
+draw_map <- function(is_edge, title) {
+  par(mar = c(4.2, 0.5, 2, 0.5))
+  plot(pos, type = "n", axes = FALSE, xlab = "patients in arm 1", ylab = "", main = title, xlim = c(-0.35, 4.35), ylim = c(-2.9, 2.9), cex.main = 1.6, cex.lab = 1.4)
+  axis(1, 0:4, cex.axis = 1.4, lwd = 0)
+  for (a in 1:15) for (b in (a + 1):16) if (is_edge(states[a, ], states[b, ])) {
+    if (pos[a, 1] == pos[b, 1]) {
+      h <- abs(pos[a, 2] - pos[b, 2]); u <- seq(0, pi, length.out = 30)
+      sd <- if (h > 1) sample(c(-1, 1), 1) else 0
+      lines(pos[a, 1] + sd * (0.22 + 0.045 * h * sin(u)), pos[a, 2] + (pos[b, 2] - pos[a, 2]) * u / pi, col = "grey55", lwd = 2)
+    } else segments(pos[a, 1], pos[a, 2], pos[b, 1], pos[b, 2], col = "grey55", lwd = 2)
+  }
+  rect(pos[, 1] - 0.24, pos[, 2] - 0.32, pos[, 1] + 0.24, pos[, 2] + 0.32, col = c("#A7D5E8", "#FFCC00", "#F26BAA", "#FFCC00", "#A7D5E8")[size + 1], border = "#003366")
+  text(pos, apply(states, 1, paste, collapse = ""), cex = 1.3, font = 2)
+}
+set.seed(4)
+par(mfrow = c(1, 2))
+draw_map(one_swap, "Tweak 1: swap two patients")
+draw_map(one_move, "Tweak 2: move one patient")
+```
+
+- **Swaps:** 5 separate parts; a search never leaves its own. **Moves:** one part, **connected**.
+
+::: danger
+More iterations cannot repair a tweak that is not connected.
+:::
+
+::: notes
+- Ask first: "I start with 1100. Can I ever reach 1110 with swaps?" Let them say why in their own words: the arm sizes never change. That sentence is the proof.
+- If the study design requires two patients per arm, swaps are exactly right: then the search space is only the middle column, and swaps connect it. Connectivity is a statement about a tweak AND a search space.
+:::
+
+## Let the Computer Count the Parts
+
+```{r}
+count_parts <- function(states, one_tweak) {
+  part <- seq_len(nrow(states))                      # every solution starts alone
+  for (a in seq_along(part)) for (b in seq_along(part))
+    if (one_tweak(states[a, ], states[b, ]))
+      part[part == part[b]] <- part[a]               # merge the two parts
+  length(unique(part))
+}
+states <- as.matrix(expand.grid(rep(list(0:1), 4)))
+c(swap = count_parts(states, function(a, b) sum(a != b) == 2 && sum(a) == sum(b)),
+  move = count_parts(states, function(a, b) sum(a != b) == 1))
+```
+
+- One part means connected. More than one part means that some solutions are unreachable.
+- Only for tiny instances. Enough to **find** a defect; a general claim needs an argument.
+
+::: alert
+**Connected is necessary, not sufficient.** A path to the optimum may exist and still lead through worse solutions, which hill climbing refuses.
+:::
+
+## Arguing on Paper
+
+:::: {.columns}
+::: {.column width="50%"}
+**To show "not connected"**
+
+1. Name an **invariant**: a quantity that **no** tweak changes.
+2. Check it: "a swap takes one patient out of each arm and puts one back."
+3. Give two valid solutions with **different** values of the invariant.
+
+One sentence each. That is a complete proof.
+:::
+::: {.column width="50%"}
+**To show "connected"**
+
+1. Take **any** two solutions $s$ and $t$.
+2. Describe a sequence of tweaks from $s$ to $t$: "fix patient 1, then patient 2, ..."
+3. Check that every step is **allowed** and that the sequence ends.
+
+Being able to undo a tweak helps: then it is enough to reach **one** special solution from everywhere.
+:::
+::::
+
+**Two-opt is connected:** reversing a piece of length 2 swaps two neighbors in the list, and swapping neighbors can sort any list (bubble sort).
+
+::: question
+A tweak for the drone picks **three consecutive** sensors and reverses them. Name an invariant.
+:::
+
+::: notes
+- Reversing three consecutive positions i, i+1, i+2 exchanges the sensors at i and i+2. If the positions are counted 1 to 40 around the tour, a sensor in an odd position stays in an odd position. So the SET of sensors in odd positions is an invariant and the tweak is not connected. (With an odd number of sensors the wrap-around breaks the invariant.)
+- Common mistake: "it is not connected because it only makes small changes." Small is fine. Bubble sort uses only adjacent swaps.
+:::
+
+## Group Activity: The Food Truck
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: a **designer**, a **critic** and a **reporter** (in a pair, the critic also reports).
+
+A food truck chooses, for each of 7 days, one of 6 stops along Main Street, numbered 1 to 6. Each day and stop has a known expected revenue, moving the truck costs \$8 per stop, and it **never stands at the same stop on two consecutive days**.
+
+1. **Together (2 min):** write down a representation, one valid plan and the score in words.
+2. **Critic (4 min):** for each tweak decide: always feasible? small? connected? For **one** that is not connected, write the three-line proof.
+
+   **A:** swap the stops of two days. **B:** move one day's truck exactly two stops left or right. **C:** draw a completely new random plan.
+
+3. **Designer (3 min):** propose a better tweak and say in one sentence why every plan can be reached.
+4. **Reporter (1 min):** be ready to present the proof.
+:::
+
+::: notes
+- Representation: a vector of 7 stops, for example (2, 5, 3, 4, 1, 2, 6). Score: total revenue minus 8 times the total distance |p_t - p_(t+1)|, to maximize; plans with equal consecutive stops get score minus infinity or are never proposed.
+- A: invariant = how many days are spent at each stop. (1,2,1,2,1,2,1) can never become (1,2,3,1,2,3,1). It can also break the rule about consecutive days, so candidates must be checked.
+- B: invariant = odd or even stop number on each day. The plan (1,2,1,2,1,2,1) can never have the truck at stop 2 on day 1.
+- C: connected but not a small change: the new score has nothing to do with the old one, so this is random sampling.
+- Good design: change one random day to another stop and reject the candidate if it equals a neighbor day. Connected: with 6 stops there is always a way to fix day after day from left to right (first move the next day away if it blocks). Pairs nicely with a swap as a second tweak.
+:::
+
+## Checking the Activity: Connectivity
+
+A small version with 4 days and 4 stops has few enough plans to list them all.
+
+```{r}
+plans <- as.matrix(expand.grid(rep(list(1:4), 4)))
+plans <- plans[rowSums(plans[, -1] == plans[, -4]) == 0, ]     # no repeated neighbor
+tweaks <- list(
+  A_swap_days = function(a, b) {
+    d <- which(a != b); length(d) == 2 && all(a[d] == rev(b[d])) },
+  B_two_stops = function(a, b) sum(a != b) == 1 && sum(abs(a - b)) == 2,
+  D_one_day   = function(a, b) sum(a != b) == 1)
+c(plans = nrow(plans), sapply(tweaks, count_parts, states = plans))
+```
+
+```{r}
+#| echo: false
+n_bags   <- length(unique(apply(plans, 1, function(p) paste(sort(p), collapse = ""))))
+n_parity <- length(unique(apply(plans %% 2, 1, paste, collapse = "")))
+```
+
+- The invariants promise at least `r n_bags` parts for A (how often each stop is used) and `r n_parity` parts for B (odd or even on each day). The rule about consecutive days splits them **further**.
+- D, "change one day to any other allowed stop", is connected.
+
+::: question
+Does the connectivity of D for 4 days and 4 stops **prove** it for 7 days and 6 stops?
+:::
+
+::: notes
+- No, it is evidence. The argument: repair the plan from day 1 to day 7. To set day t to its target, day t+1 may block; day t+1 then stands at the target of day t. Move it to a stop that differs from that target, from the current stop of day t and from the stop of day t+2. These are at most three forbidden stops, so with at least 4 stops a free one exists. Then set day t. Days before t are already equal to the target plan, which is valid.
+:::
+
+## Checking the Activity: Quality
+
+```{r}
+#| echo: false
+set.seed(6000)
+revenue <- matrix(sample(20:90, 42, TRUE), 7, 6)
+all7 <- as.matrix(expand.grid(rep(list(1:6), 7)))
+total <- rowSums(sapply(1:7, function(d) revenue[d, all7[, d]])) - 8 * rowSums(abs(all7[, -1] - all7[, -7]))
+total[rowSums(all7[, -1] == all7[, -7]) > 0] <- -Inf
+exact <- max(total)
+```
+
+```{r}
+profit <- function(p, revenue) if (any(diff(p) == 0)) -Inf else
+  sum(revenue[cbind(1:7, p)]) - 8 * sum(abs(diff(p)))
+tweak <- list(
+  A = function(p) { d <- sample(7, 2); p[d] <- p[rev(d)]; p },
+  B = function(p) { d <- sample(7, 1); q <- p[d] + sample(c(-2, 2), 1)
+                    if (q %in% 1:6) p[d] <- q; p },
+  C = function(p) sample(6, 7, replace = TRUE),
+  D = function(p) { p[sample(7, 1)] <- sample(6, 1); p })
+```
+
+```{r}
+#| echo: false
+new_plan <- function() repeat { p <- sample(6, 7, TRUE); if (all(diff(p) != 0)) return(p) }
+set.seed(6001)
+res <- sapply(tweak, function(tw) replicate(60, hill_climb(new_plan(), profit, tw, 1000, TRUE, revenue = revenue)$value))
+round(rbind(mean = colMeans(res), best = apply(res, 2, max), share_optimal = colMeans(res == exact)), 2)
+```
+
+- 60 starts with 1,000 evaluations each. The exact optimum, from all $6^7$ vectors, is **`r exact`**.
+- The only connected **and** small tweak wins, and even D reaches the optimum in only `r round(100 * mean(res[, "D"] == exact))`% of the starts.
+- For this problem dynamic programming (Lecture 9) gives the optimum directly: the state is (day, stop).
+
+# Is the Answer Any Good?
+
+## Evidence Without the Optimum
+
+| Evidence | What you do | What it shows |
+|:--|:--|:--|
+| **Exact small cases** | compare with brute force or branch and bound for small $n$ | the code and the design work where we can check |
+| **Bound** | compute a number that no solution can beat | a guarantee for **this** instance |
+| **Many starts** | plot the final scores of independent runs | how reliable one run is |
+| **Planted solution** | build an instance whose optimum you know | works at **full size** |
+| **Baselines** | compare with greedy, random search, current practice | whether the effort pays |
+
+::: danger
+"The score went down and then stopped changing" is not evidence of quality. It is what **every** hill climber does.
+:::
+
+::: notes
+- Planted example for the drone: put 40 sensors on a circle. The optimal tour is the circle order, so the search must find it.
+- On the exam: name two of these, say exactly what you would compute, and say what result would worry you.
+:::
+
+## Evidence 1: Exact Answers on Small Cases
+
+```{r}
+perms <- function(v) if (length(v) <= 1) matrix(v, 1) else
+  do.call(rbind, lapply(seq_along(v), function(i) cbind(v[i], perms(v[-i]))))
+tours8 <- cbind(1, perms(2:8))                     # all 7! orders from sensor 1
+set.seed(6000)
+gap <- replicate(100, {
+  D8    <- as.matrix(dist(matrix(runif(16), 8)))
+  exact <- min(rowSums(sapply(1:8, function(j)
+             D8[cbind(tours8[, j], tours8[, j %% 8 + 1])])))
+  hill_climb(sample(8), tour_length, two_opt_move, 300, D = D8)$value / exact - 1
+})
+c(share_optimal = mean(gap < 1e-9), worst_gap = max(gap))
+```
+
+- 100 random instances, **one** start each: `r round(100 * mean(gap < 1e-9))`% optimal, and the worst tour is `r round(100 * max(gap), 1)`% too long.
+- Good news for $n=8$. The success rate for $n=40$ will be lower, so we need evidence at full size as well.
+
+## Evidence 2: A Bound at Full Size
+
+Remove one edge from **any** tour: a spanning tree remains. So no tour is shorter than the **minimum spanning tree**.
+
+```{r}
+mst_length <- function(D) {              # Prim: attach the nearest outside sensor
+  inside <- 1; total <- 0
+  while (length(inside) < nrow(D)) {
+    outside <- setdiff(seq_len(nrow(D)), inside)
+    nearest <- apply(D[inside, outside, drop = FALSE], 2, min)
+    total   <- total + min(nearest)
+    inside  <- c(inside, outside[which.min(nearest)])
+  }
+  total
+}
+c(bound = mst_length(D), best = multi$value, ratio = multi$value / mst_length(D))
+```
+
+- Our tour is **at most `r ceiling(100 * (multi$value / mst_length(D) - 1))`% longer** than the optimum, and probably less: the bound is not sharp.
+- Prim's rule is greedy (Lecture 7), and for spanning trees greedy **is** optimal.
+
+## Explain It Without a Computer
+
+Practice for the midterm and the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+A city library has money for 8 book-return boxes. They can stand at any 8 of 50 marked spots in 5 districts, and the addresses of 2,000 readers are known. Keep the average distance from a reader to the **nearest** box small.
+
+1. Describe one element of the **search space** and give the **score** as a formula.
+2. Describe a good **tweak** so precisely that someone else could program it. How many neighbors does a solution have?
+3. A colleague's tweak moves one box to another free spot **in the same district**. Prove that it cannot reach every solution.
+4. Which variant of hill climbing, which start and which stopping rule do you choose, and why?
+5. The mayor asks: "How do you know this is good?" Give **two** concrete answers.
+:::
+
+::: notes
+- 1: a set S of 8 different spots; score = (1/2000) * sum over readers i of min over j in S of d(i, j). The min is the inner optimization: 2000 * 8 = 16,000 distances per score.
+- 2: remove one random box and put it on a random unused spot: 8 * 42 = 336 neighbors. Connected: exchange the wrong spots one at a time.
+- 3: invariant: the number of boxes in each district. Two solutions with different numbers per district exist, so they are not connected.
+- 4: 336 neighbors is small, so steepest is affordable; stochastic is fine with a patience rule; random starts, 50 restarts; stop when no neighbor is better.
+- 5: exact optimum for a small version (3 boxes, 15 spots: 455 sets), distribution over many starts, comparison with greedy and with the present locations.
+:::
+
+## Into the Package: `SciComp` 0.0.13
+
+::: checkpoint
+Four functions move from today's slides into `R/lec13-localsearch.R`:
+
+- `hill_climb()`, `random_restart()`, `tour_length()` and `two_opt_move()`
+- New argument `patience`: stop after that many proposals in a row without an improvement
+:::
+
+```{r}
+#| eval: false
+test_that("two_opt_move keeps the cities and changes at most two edges", {
+  set.seed(1)
+  for (i in 1:200) {
+    old <- sample(9); new <- two_opt_move(old)
+    expect_setequal(new, 1:9)
+    expect_lte(length(setdiff(edges(new), edges(old))), 2)
+  }
+})
+```
+
+- `edges()` is a small helper in the test file: it lists the edges of a tour.
+- **Test the tweak itself.** The outer loop hides its bugs: the score still goes down.
+
+## The Same Idea in Python
+
+::: midi
+```python
+def hill_climb(init, score, tweak, rng, max_iter=1000):
+    current, value = init, score(init)                 # minimization
+    for _ in range(max_iter):
+        candidate = tweak(current, rng)
+        new_value = score(candidate)
+        if new_value <= value:
+            current, value = candidate, new_value
+    return current, value
+
+def two_opt_move(tour, rng):
+    i, j = sorted(rng.choice(len(tour), size=2, replace=False))
+    new = tour.copy()                                  # do not change the caller's tour
+    new[i:j + 1] = tour[i:j + 1][::-1]
+    return new
+```
+:::
+
+- `tour.copy()` matters: NumPy slices are **views**, so without it the "candidate" would overwrite the current tour. R copies for you. The full script is `python/13-local-search.py`.
+
+## Summary
+
+- Local search = **representation + score + tweak**, plus an acceptance rule and a stopping rule.
+- Hill climbing gets stuck in a **local optimum**, and "local" depends on the tweak. **Restarts** help.
+- A tweak with an **invariant** cannot reach the whole space. Proof: invariant, check, two solutions.
+- Judge a heuristic with **small exact cases, bounds, many starts** and planted solutions.
+
+::: prep
+**Simulated annealing (Lecture 14).** Read the simulated annealing section linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. A tweak makes the cost worse by 3. With which probability is it accepted at temperature $T=3$?
+2. What does the algorithm become when $T$ is almost 0? When $T$ is huge?
+:::

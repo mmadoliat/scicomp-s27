@@ -1,0 +1,803 @@
+---
+title: "Conditioning and Stability ⚖️"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/17-conditioning/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 17: Conditioning, Stability, Validation
+
+<h2> Is the problem sensitive, or is the algorithm bad? </h2>
+<h2> Condition numbers, forward error and backward error </h2>
+<h2> Why a tiny residual does not prove a good answer </h2>
+<h2> A checklist for trusting a number that a computer gives you </h2>
+
+::: notes
+- Pacing (Tuesday, 75 min; last class before spring break): quiz ~10 | two labs + animation ~8 | condition numbers ~9 | forward, backward, residual ~10 | better algorithms ~13 | group activity + check ~15 | checklist, package, wrap-up ~10.
+- If time is short, skip "Least Squares: Leave It to QR" (it returns in the regression courses) and "Measure the Sensitivity Yourself".
+:::
+
+## Two Labs, One Experiment
+
+Two labs measure the same mixture. The unknown concentrations $x$ and $y$ satisfy
+
+:::: {.columns}
+::: {.column width="50%"}
+**Lab 1**
+$$\begin{aligned}x+y&=2\\ x+1.0001\,y&=2.0001\end{aligned}$$
+:::
+::: {.column width="50%"}
+**Lab 2**
+$$\begin{aligned}x+y&=2\\ x+1.0001\,y&=2.0002\end{aligned}$$
+:::
+::::
+
+```{r}
+A <- rbind(c(1, 1), c(1, 1.0001))
+rbind(lab1 = solve(A, c(2, 2.0001)), lab2 = solve(A, c(2, 2.0002)))
+```
+
+- The readings differ by 0.005%. The answers have nothing in common.
+
+::: question
+Whose fault is it: the labs, the equations, or `solve()`? What would you do to find out?
+:::
+
+::: notes
+- Check the solutions by hand: subtract the equations, 0.0001 y = 0.0001 or 0.0002.
+- Typical answers: "rounding", "a bug in solve". Both wrong: the two answers are exact. The equations almost say the same thing twice, so they carry very little information about x and y separately.
+- This is the prep question with 1.0001 instead of 1.01.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. separate **conditioning** (a property of the problem) from **stability** (a property of the algorithm);
+2. compute and interpret a **condition number**;
+3. explain **forward error**, **backward error** and **residual**, and why a small residual is not enough;
+4. choose a **stable algorithm** for a quadratic equation, a recurrence and a linear system;
+5. write a short **validation plan** for a numerical result.
+
+::: alert
+Last Thursday we asked how large **one** rounding error is. Today we ask **how much it grows** on the way to the answer, and who is responsible.
+:::
+
+# Is It the Problem or the Algorithm?
+
+## Nearly Parallel Lines
+
+```{r}
+#| label: lines-anim
+#| opts.label: anim
+#| interval: 0.9
+#| fig-asp: 0.46
+#| fig-alt: Two linear systems whose second line is shifted slightly; the intersection of the nearly parallel pair moves much more
+A_good <- rbind(c(1, 1), c(1, -1)); A_bad <- rbind(c(1, 1), c(1, 1.15))
+delta <- round(0.1 * sin(seq(0, 2 * pi, length.out = 17)), 4) + 0
+draw_system <- function(A, k, lab) {
+  b0 <- rowSums(A); S <- sapply(delta[1:k], function(d) solve(A, b0 + c(0, d)))
+  plot(NULL, xlim = c(0, 2), ylim = c(0, 2), xlab = "x", ylab = "y", cex.lab = 1.6, cex.axis = 1.4, asp = 1)
+  abline(b0[2] / A[2, 2], -A[2, 1] / A[2, 2], col = "#e3641455", lwd = 3, lty = 2)
+  abline(b0[1] / A[1, 2], -A[1, 1] / A[1, 2], col = "#003366", lwd = 5)
+  abline((b0[2] + delta[k]) / A[2, 2], -A[2, 1] / A[2, 2], col = "#e36414", lwd = 5)
+  points(S[1, ], S[2, ], pch = 21, bg = "#A7D5E8", col = "#003366", cex = 2.1, lwd = 1.5)
+  points(S[1, k], S[2, k], pch = 21, bg = "#FFCC00", cex = 3.2, lwd = 2)
+  move <- sqrt(sum((S[, k] - 1)^2))
+  title(sprintf("%s: moved by %.2f", lab, move), cex.main = 1.6)
+}
+for (k in seq_along(delta)) {
+  par(mfrow = c(1, 2), mar = c(4.5, 4.5, 3, 1), oma = c(0, 0, 2.2, 0))
+  draw_system(A_good, k, "Crossing at a right angle"); draw_system(A_bad, k, "Nearly parallel")
+  mtext(sprintf("Shift the right-hand side of the orange line by %+.3f. Where does the solution go?", delta[k]),
+        outer = TRUE, cex = 1.9, font = 2)
+}
+```
+
+- Same change in the data, two very different changes in the answer. No computer arithmetic is involved: this is **geometry**.
+
+::: notes
+- Play it once, then stop at a frame with the largest shift and ask for the ratio of the two movements (0.07 against 0.94).
+- Key sentence: when lines are nearly parallel, a tiny shift slides the intersection a long way along both lines.
+- Compare with the opening: there the second coefficient is 1.0001 instead of 1.15.
+:::
+
+## The Condition Number of a Function
+
+Change the input by a small **relative** amount. How much larger is the relative change of the output?
+
+$$\frac{|\Delta y|}{|y|}\approx \kappa\,\frac{|\Delta x|}{|x|},\qquad \kappa_f(x)=\left|\frac{x\,f'(x)}{f(x)}\right|$$
+
+```{r}
+#| label: kappa-table
+#| echo: false
+x <- c(2, 30, 1.001, 0.9999)
+kap <- c(0.5, abs(x[2]), 1 / abs(log(x[3])), x[4] / abs(1 - x[4]))
+tab <- data.frame(Function = c("$\\sqrt{x}$", "$e^x$", "$\\log x$", "$1-x$"),
+                  k = c("$\\tfrac12$", "$\\lvert x\\rvert$", "$1/\\lvert\\log x\\rvert$", "$\\lvert x\\rvert/\\lvert 1-x\\rvert$"),
+                  At = sprintf("$x=%s$", format(x, drop0trailing = TRUE, trim = TRUE)), Value = format(signif(kap, 4), drop0trailing = TRUE, trim = TRUE),
+                  Verdict = c("excellent", "loses 1 to 2 digits", "loses 3 digits", "loses 4 digits"))
+names(tab)[2] <- "$\\kappa_f(x)$"; names(tab)[4] <- "$\\kappa$ there"
+kable(tab, align = "lllll")
+```
+
+::: fact
+If $\kappa\approx 10^k$, you lose about $k$ digits, even if every operation is perfect.
+:::
+
+- The last row is the cancellation of Lecture 16: **subtracting close numbers is ill conditioned**.
+
+::: notes
+- Derive kappa in one line: Delta y is about f'(x) Delta x; divide by f(x) and multiply and divide by x.
+- Ask: is sin(x) near pi well conditioned? No: x cos x / sin x blows up, because the output is near zero. Near 0 it is fine, kappa tends to 1.
+- "Large" depends on the data: kappa = 1000 is harmless with 16 digits and a disaster with measurements that have 3 digits.
+:::
+
+## Measure the Sensitivity Yourself
+
+You can estimate $\kappa$ for **any** program, even a black box: wiggle the input and watch the output.
+
+```{r}
+sensitivity <- function(f, x, rel = 1e-8, reps = 200) {
+  y <- f(x)
+  change <- replicate(reps, abs(f(x * (1 + rel * runif(1, -1, 1))) / y - 1))
+  max(change) / rel                      # worst observed amplification
+}
+set.seed(6017)
+c(sqrt = sensitivity(sqrt, 2), exp = sensitivity(exp, 30),
+  log = sensitivity(log, 1.001), one_minus = sensitivity(function(x) 1 - x, 0.9999))
+```
+
+- The experiment reproduces the table without a single derivative.
+- With real data, wiggle by the **measurement uncertainty** instead of $10^{-8}$, and report the spread of the answers.
+
+::: question
+Your simulation takes 3 hours per run and has 20 inputs. How would you organize this experiment?
+:::
+
+::: notes
+- One input at a time costs 21 runs and gives one kappa per input. Alternatively wiggle all inputs at once, 5 to 10 runs, to see the total effect.
+- rel must not be too small: with rel = 1e-16 we would only measure rounding.
+:::
+
+## The Condition Number of a Linear System
+
+$A\bx=b$ and the right-hand side changes by $\Delta b$, so the solution changes by $\Delta\bx$ with $A\,\Delta\bx=\Delta b$.
+
+$$\|b\|\le\|A\|\,\|\bx\| \quad\text{and}\quad \|\Delta\bx\|\le\|A^{-1}\|\,\|\Delta b\| \;\;\Longrightarrow\;\;
+\frac{\|\Delta\bx\|}{\|\bx\|}\;\le\;\underbrace{\|A\|\,\|A^{-1}\|}_{\kappa(A)}\;\frac{\|\Delta b\|}{\|b\|}$$
+
+```{r}
+sapply(list(right_angle = A_good, nearly_parallel = A_bad, two_labs = A),
+       kappa, exact = TRUE)
+```
+
+- $\kappa(A)\ge 1$ always. $\kappa=1$: a multiple of an orthogonal matrix. The closer $A$ is to a singular matrix, the larger $\kappa$.
+- Two labs: $\|\Delta b\|/\|b\|=0.0035\%$, so the bound allows a change of $40000\times 0.0035\%\approx 140\%$. We saw 100%.
+- `rcond(A)` returns a fast estimate of $1/\kappa(A)$. Small means **bad**.
+
+::: notes
+- kappa(A, exact = TRUE) uses the 2-norm: the ratio of the largest to the smallest singular value. rcond uses the 1-norm by default. The two differ by a modest factor, and only the order of magnitude matters.
+- The same bound, with the same kappa, holds to first order for changes in A.
+- Relative change of b in the two labs: 0.0001 / sqrt(2^2 + 2.0001^2) = 0.0000354.
+:::
+
+## Forward and Backward Error
+
+```{r}
+#| label: fb-plot
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.24
+#| out-width: 86%
+par(mar = c(0, 0, 0, 0))
+plot(NULL, xlim = c(0, 18), ylim = c(0, 4.2), axes = FALSE, xlab = "", ylab = "")
+th <- seq(0, 2 * pi, length.out = 200)
+polygon(2.7 + 2.7 * cos(th), 1.85 + 1.75 * sin(th), col = "#A7D5E855", border = "#003366", lwd = 2)
+polygon(15.3 + 2.7 * cos(th), 1.85 + 1.75 * sin(th), col = "#FFCC0044", border = "#003366", lwd = 2)
+text(c(2.7, 15.3), 3.95, c("problems (data)", "answers"), cex = 1.7, font = 2)
+arrows(3.8, 2.7, 14.1, 2.7, lwd = 4, length = 0.15, col = "#003366"); text(9, 3, "exact solution", cex = 1.5, col = "#003366")
+arrows(3.8, 2.6, 14.1, 1.15, lwd = 4, length = 0.15, col = "#e36414"); text(10.2, 2.1, "your algorithm", cex = 1.5, col = "#e36414", srt = -8)
+arrows(3.8, 1, 14.1, 1, lwd = 3, length = 0.15, col = "#003366", lty = 2); text(9, 0.65, "exact solution of a nearby problem", cex = 1.4, col = "#003366")
+points(c(3.5, 14.4, 14.4, 3.5), c(2.7, 2.7, 1, 1), pch = 19, cex = 2.6, col = c("#003366", "#003366", "#e36414", "#003366"))
+text(c(3.05, 14.85, 14.85, 2.6), c(2.7, 2.7, 1, 1), c("d", "x", expression(hat(x)), expression(d + Delta * d)), cex = 1.8)
+arrows(3.5, 2.45, 3.5, 1.25, code = 3, lwd = 4, length = 0.1, col = "#F26BAA"); text(3.4, 1.85, "backward error", pos = 2, cex = 1.4, col = "#c03a7a", font = 2)
+arrows(14.4, 2.45, 14.4, 1.25, code = 3, lwd = 4, length = 0.1, col = "#F26BAA"); text(14.5, 1.85, "forward error", pos = 4, cex = 1.4, col = "#c03a7a", font = 2)
+```
+
+- **Forward error:** how far is the computed answer $\hat x$ from the true answer $x$?
+- **Backward error:** how much must the **data** change so that $\hat x$ is **exactly** right?
+- **Backward stable** algorithm: it always solves a problem within a few rounding errors of yours.
+
+::: alert
+$$\text{forward error}\;\lesssim\;\text{condition number}\times\text{backward error}$$
+:::
+
+::: notes
+- The alert is the sentence of the day. The first factor belongs to the problem, the second to the algorithm.
+- Example: 3.14 as an answer for pi has forward error 0.0016. Example for the backward error: sqrt(2) computed as 1.4 is the exact square root of 1.96, so the backward error is 0.04 (2 percent).
+- Data usually come with uncertainty. If the backward error is smaller than the data uncertainty, the algorithm has done all that one can ask.
+:::
+
+## A Perfect Residual, a Useless Answer
+
+**Hilbert matrix:** $H_{ij}=1/(i+j-1)$. Choose $\bx=(1,\dots,1)$, compute $b=H\bx$, then solve for $\bx$.
+
+```{r}
+hilbert <- function(n) outer(1:n, 1:n, function(i, j) 1 / (i + j - 1))
+norm2   <- function(v) sqrt(sum(v^2))
+report <- sapply(c(4, 6, 8, 10, 12), function(n) {
+  H <- hilbert(n); x <- rep(1, n); b <- H %*% x
+  x_hat <- solve(H, b, tol = 0)               # tol = 0: do not stop, we want to see it
+  c(n = n, kappa = kappa(H, exact = TRUE), residual = norm2(b - H %*% x_hat) / norm2(b),
+    error = norm2(x_hat - x) / norm2(x))
+})
+t(signif(report, 2))
+```
+
+- The relative residual stays near $10^{-16}$: **as an algorithm**, `solve()` does a perfect job.
+- The error grows with $\kappa$: at $n=12$ the answer is wrong by `r round(100 * report["error", 5])`%.
+
+::: notes
+- Hilbert matrices appear when you fit a polynomial on [0, 1] by least squares with the basis 1, x, x^2, ...
+- Without tol = 0 base R refuses for n = 12: "system is computationally singular". That message is a condition number warning, not an algebraic statement. The matrix is invertible for every n.
+- Ask: which column would you see in practice? Only kappa and the residual. The error column needs the true solution.
+:::
+
+## What a Residual Can Tell You
+
+$\hat{\bx}$ satisfies $A\hat{\bx} = b-r$ **exactly**, with $r=b-A\hat{\bx}$. So the residual **is** a backward error.
+
+| residual | $\kappa(A)$ | conclusion |
+|:------|:----|:--------------------------------------------------------|
+| tiny | small | trust the answer |
+| tiny | huge | the algorithm did its job; the **problem** cannot be solved accurately with these data |
+| not tiny | any | the **algorithm or the code** failed: fix it first |
+
+::: question
+You need the true solution to compute the forward error. What do you need to compute the residual? What does that mean in practice?
+:::
+
+::: alert
+Never report a residual alone. The residual **and** the condition number together tell you how many digits to believe.
+:::
+
+::: notes
+- The residual needs only A, b and the computed solution, so it is always available. The forward error never is, except in constructed tests.
+- Row 2 is the Hilbert example and the two labs. Row 3 is case E of the activity.
+:::
+
+## A Report, Not Just an Answer
+
+```{r}
+solve_report <- function(A, b) {
+  x <- solve(A, b, tol = 0)
+  residual <- sum(abs(b - A %*% x)) / sum(abs(b))
+  list(solution = x, residual = residual, rcond = rcond(A),
+       error_bound = max(residual, .Machine$double.eps) / rcond(A))
+}
+str(solve_report(hilbert(8), rowSums(hilbert(8)))[-1])
+```
+
+- `error_bound` is $\kappa\times$ residual: an estimate of the largest possible **relative error**.
+- The true relative error here is `r sprintf("%.0e", report["error", 3])`. The bound is pessimistic, but it needs no true solution.
+
+::: tip
+A bound of $10^{-k}$ promises about $k$ correct digits. A bound near 1 promises nothing.
+:::
+
+::: notes
+- The bound is kappa times the relative residual. We replace a residual below machine epsilon by epsilon, because the residual itself is computed with rounding.
+- All norms here are 1-norms, so that they match rcond().
+:::
+
+# Same Problem, Better Algorithm
+
+## The Quadratic Formula, Done Right
+
+$ax^2+bx+c=0$ with $a=1,\ b=10^8,\ c=1$. The roots are very close to $-10^8$ and $-10^{-8}$.
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+textbook_roots <- function(a, b, c) {
+  d <- sqrt(b^2 - 4 * a * c)
+  c((-b + d) / (2 * a),
+    (-b - d) / (2 * a))
+}
+textbook_roots(1, 1e8, 1)
+```
+
+- $-b+\sqrt{b^2-4ac}$ subtracts close numbers: the small root is wrong by 25%.
+:::
+::: {.column width="50%"}
+```{r}
+quadratic_roots <- function(a, b, c) {
+  d <- sqrt(b^2 - 4 * a * c)
+  s <- if (b >= 0) 1 else -1
+  q <- -(b + s * d) / 2
+  c(q / a, c / q)
+}
+quadratic_roots(1, 1e8, 1)
+```
+
+- $b$ and $s\,d$ have the same sign: no cancellation. Compute the **large** root first, then use $x_1x_2=c/a$.
+:::
+::::
+
+::: alert
+The problem is well conditioned: both roots barely move when the coefficients change a little. The first **algorithm** is unstable.
+:::
+
+::: notes
+- Ask for a third method: rationalize as in Lecture 16, x = -2c / (b + sqrt(b^2 - 4ac)). This is the same formula as c / q.
+- What remains: cancellation inside b^2 - 4ac when the roots are nearly equal. That part is the problem's fault: a nearly double root is ill conditioned.
+- The package version also handles complex roots and a = 0 with an error message.
+:::
+
+## A Recurrence That Explodes
+
+$$I_n=\int_0^1 x^n e^{x-1}\,dx \qquad\Rightarrow\qquad I_n = 1-n\,I_{n-1},\quad I_0=1-e^{-1},\qquad 0<I_n<\frac1{n+1}$$
+
+:::: {.columns}
+::: {.column width="52%"}
+```{r}
+forward <- numeric(40)
+forward[1] <- 1 - (1 - exp(-1))    # I_1
+for (n in 2:40)
+  forward[n] <- 1 - n * forward[n - 1]
+
+backward <- numeric(40)            # I_40 = 0
+for (n in 40:2)
+  backward[n - 1] <- (1 - backward[n]) / n
+```
+:::
+::: {.column width="48%"}
+```{r}
+#| echo: false
+show <- c(5, 10, 15, 17, 18, 20)
+data.frame(n = show, forward = signif(forward[show], 4), backward = signif(backward[show], 4), bound = signif(1 / (show + 1), 4))
+```
+:::
+::::
+
+- Forward: each step multiplies the old error by $n$. After 20 steps: $20!\approx 2.4\times 10^{18}$.
+- Backward: each step **divides** the error by $n$. Even the bad guess $I_{40}=0$ is forgotten.
+
+::: question
+You do not know the exact integral. Which column of the table would have told you that `forward` is wrong?
+:::
+
+::: notes
+- The recurrence is integration by parts. The bounds follow from 0 < e^(x-1) <= 1 on [0, 1].
+- Answer: the upper bound. At n = 17 the forward value is already outside the interval, at 18 it is negative. This is a check of an invariant, the third item of our checklist.
+- Same formula, same computer, same problem: the direction of the recurrence decides.
+:::
+
+## Solve, Do Not Invert
+
+```{r}
+H <- hilbert(10); x <- rep(1, 10); b <- H %*% x
+x_solve <- solve(H, b, tol = 0)
+x_inv   <- solve(H, tol = 0) %*% b
+sapply(list(solve = x_solve, inverse = x_inv), function(z)
+  c(residual = norm2(b - H %*% z) / norm2(b), error = norm2(z - x) / norm2(x)))
+```
+
+- Both suffer from $\kappa\approx 10^{13}$, but the inverse adds a **large residual**: the algorithm is not backward stable.
+- It is also slower: about $2n^3$ operations for the inverse, $\tfrac23n^3$ for one system.
+
+::: tip
+Read $A^{-1}b$ in a formula as "**solve** $Ax=b$". Write `solve(A, b)`, never `solve(A) %*% b`. For many right-hand sides use `solve(A, B)` with a matrix `B`.
+:::
+
+::: notes
+- When do you need the inverse itself? For the standard errors in regression: the diagonal of the inverse of X'X. Even there, software uses the factor R from the QR decomposition.
+:::
+
+## Least Squares: Leave It to QR
+
+Quadratic trend in time. The normal equations $\bX^\T\bX\,\bbeta=\bX^\T\by$ **square** the condition number.
+
+```{r}
+#| error: true
+year <- 2000:2026
+y <- 5 + 0.3 * (year - 2013) + 0.02 * (year - 2013)^2
+X <- cbind(1, year, year^2)
+c(kappa_X = kappa(X, exact = TRUE), kappa_XtX = kappa(crossprod(X), exact = TRUE))
+solve(crossprod(X), crossprod(X, y))
+```
+
+- **Better algorithm:** QR, as in `lm()`: $\kappa(\bX)$, not $\kappa(\bX)^2$. **Better problem:** center the years.
+
+```{r}
+Z <- cbind(1, year - 2013, (year - 2013)^2)
+c(kappa_Z = kappa(Z, exact = TRUE), beta = solve(crossprod(Z), crossprod(Z, y)))
+```
+
+::: notes
+- Same fitted curve, different parametrization. Conditioning belongs to the problem as you state it, and you are free to state it better.
+- This is why software recommends centering for polynomial and interaction terms.
+- No linear algebra course here: the message is only that forming X'X loses half of the digits.
+:::
+
+## How Small Should the Step Be?
+
+:::: {.columns}
+::: {.column width="44%"}
+$$f'(x)\approx\frac{f(x+h)-f(x)}{h}$$
+
+- **Truncation** error $\tfrac h2|f''(x)|$: wants a small $h$.
+- **Rounding** error $2u\,|f(x)|/h$: wants a large $h$.
+- The sum is smallest at $\;h^*=2\sqrt{u\,|f/f''|}\approx 10^{-8}$.
+- **Central difference** $\big(f(x+h)-f(x-h)\big)/2h$: truncation $O(h^2)$, best $h\approx 10^{-5}$, about 11 correct digits instead of 8.
+:::
+::: {.column width="56%"}
+```{r}
+#| label: step-plot
+#| echo: false
+#| fig-width: 10
+#| fig-asp: 0.8
+h <- 10^seq(-15, 0, by = 0.1); u <- 2^-53
+fw <- abs((sin(1 + h) - sin(1)) / h - cos(1)); ce <- abs((sin(1 + h) - sin(1 - h)) / (2 * h) - cos(1))
+par(mar = c(5, 6.5, 3, 1))
+plot(h, fw, log = "xy", pch = 19, col = "#e36414", ylim = c(1e-12, 1), cex.lab = 1.6, xaxt = "n", yaxt = "n",
+     xlab = "step h", ylab = "", main = "Derivative of sin(x) at x = 1", cex.main = 1.6)
+mtext("absolute error", side = 2, line = 4.6, cex = 1.6)
+axis(1, at = 10^c(-15, -10, -5, 0), labels = expression(10^-15, 10^-10, 10^-5, 1), cex.axis = 1.5)
+axis(2, at = 10^c(-12, -8, -4, 0), labels = expression(10^-12, 10^-8, 10^-4, 1), cex.axis = 1.5, las = 1)
+points(h, ce, pch = 19, col = "#003366")
+lines(h, h / 2 * sin(1) + 2 * u * sin(1) / h, lwd = 3, col = "#e36414"); lines(h, h^2 / 6 * cos(1) + u * sin(1) / h, lwd = 3, col = "#003366")
+legend("bottomleft", c("forward", "central", "error model"), pch = c(19, 19, NA), lty = c(NA, NA, 1), lwd = 3,
+       col = c("#e36414", "#003366", "grey40"), cex = 1.5, bg = "white", box.col = "white")
+```
+:::
+::::
+
+::: notes
+- Derive h* on the board: differentiate h |f''| / 2 + 2 u |f| / h with respect to h and set it to zero.
+- Common wrong idea: "smaller is always better". At h = 1e-15 there is hardly a correct digit.
+- We use this in Lecture 21 (numerical gradients) and Lecture 27 (checking backpropagation), both with central differences.
+:::
+
+# Validation
+
+## Group Activity: Who Is Guilty?
+
+```{r}
+#| label: cases-setup
+#| echo: false
+exp_series <- function(x, K = 150) sum(c(1, cumprod(x / (1:K))))
+simpson_v1 <- function(f, a, b, n) {
+  x <- seq(a, b, length.out = n + 1)
+  w <- c(1, rep(c(4, 2), length.out = n))
+  (b - a) / (3 * n) * sum(w * f(x))
+}
+err_v1 <- sapply(c(8, 16, 32), function(n) abs(simpson_v1(exp, 0, 1, n) - (exp(1) - 1)))
+```
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three. For each case: **bad problem**, **bad algorithm** or **bad code**? A **prosecutor** accuses, a **defender** argues for another culprit, a **clerk** writes the verdict.
+
+::: midi
+| | What was observed |
+|:--|:---------------------------------------------------------------------------------------------|
+| **A** | Weight is regressed on height in cm **and** height in inches. Deleting one person changes the sign of both slopes; the fitted weights change by less than 1 kg. |
+| **B** | $e^{-30}$ from the series $\sum_k (-30)^k/k!$ gives `r formatC(exp_series(-30), digits = 2, format = "e")`. The true value is `r formatC(exp(-30), digits = 2, format = "e")`. More terms do not help. |
+| **C** | Simpson's rule for $\int_0^1 e^x dx$ with $n=8, 16, 32$ has errors `r paste(signif(err_v1, 2), collapse = ", ")`. Theory: the error is divided by 16 each time. |
+| **D** | Two simulated double pendulums start 1 mm apart and are 1 m apart after a minute. Two independent programs agree for **each** start. |
+| **E** | A solver returns $\hat x$ with relative residual 0.03 for a system with $\kappa(A)=12$. |
+:::
+
+**Deliver** for each case: the verdict, the clue that decided it, and **one more test** to confirm it. Group 1 starts with case A, group 2 with B, group 3 with C; then continue in order.
+:::
+
+::: notes
+- A: bad problem (two copies of the same predictor). Confirm with kappa(X), or perturb the data. Remedy: drop one predictor.
+- B: bad algorithm. The condition number of exp at -30 is only 30. The terms reach 1e12 and cancel. Confirm by computing 1 / exp_series(30).
+- C: bad code (the error is only halved, so the order is 1 instead of 4). An alternative culprit is an integrand that is not smooth, but e^x is smooth. Confirm by integrating a constant.
+- D: bad problem: the motion of a double pendulum is sensitive to the start. Two programs that agree clear the algorithm and the code. Confirm with a third start.
+- E: bad code or bad algorithm, certainly not the problem: the backward error is 0.03, and a stable method gives about 1e-16. Confirm on the identity matrix or against solve().
+- Two minutes per case is short, so the groups start at different cases and every case is covered. In a pair, the defender also writes.
+- Accept other verdicts when the argument is good. The clue matters more than the label.
+:::
+
+## Checking Case A: Two Copies of One Variable
+
+```{r}
+set.seed(6047)
+cm   <- rnorm(40, 172, 9); inch <- round(cm / 2.54, 1)        # the same height, twice
+kg   <- 0.9 * cm - 85 + rnorm(40, sd = 6)
+full <- lm(kg ~ cm + inch)
+k    <- which.max(abs(dfbeta(full)[, "cm"]))                  # most influential person
+less <- lm(kg ~ cm + inch, subset = -k)
+rbind(all_40 = coef(full), without_k = coef(less))
+c(kappa = kappa(model.matrix(full), exact = TRUE),
+  change_in_fit = max(abs(predict(less, data.frame(cm, inch)) - fitted(full))))
+```
+
+- The slopes change sign, but no fitted weight moves by more than 1 kg. The data determine only the **combined** effect, $b_{\text{cm}}+b_{\text{inch}}/2.54$ kg per cm: `r sprintf("%.2f", sum(coef(full)[2:3] * c(1, 1 / 2.54)))` and `r sprintf("%.2f", sum(coef(less)[2:3] * c(1, 1 / 2.54)))`.
+- `lm()` is innocent. The **problem** "find both slopes" is ill conditioned. Remedy: drop one predictor.
+
+::: notes
+- Ask: which would you publish, the slopes or the predictions?
+- The predictions, but only for people whose cm and inch values agree. Extrapolating to inconsistent pairs is meaningless.
+- Statisticians call this collinearity. A variance inflation factor measures the same sensitivity, one predictor at a time.
+- Combined effect: 1 cm more is also 1 / 2.54 inch more, so the fitted weight changes by b_cm + b_inch / 2.54.
+:::
+
+## Checking Case B: The Series for exp(-30)
+
+```{r}
+exp_series <- function(x, K = 150) sum(c(1, cumprod(x / (1:K))))
+c(series = exp_series(-30), reciprocal = 1 / exp_series(30), exact = exp(-30))
+```
+
+```{r}
+#| label: series-plot
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.3
+#| out-width: 76%
+k <- 0:90; term <- exp(k * log(30) - lgamma(k + 1))
+par(mar = c(4.6, 6, 0.8, 1))
+plot(k, term, log = "y", type = "h", lwd = 6, col = ifelse(k %% 2 == 0, "#003366", "#e36414"), yaxt = "n", ylim = c(1e-14, 1e13),
+     xlab = "k", ylab = "", xlim = c(0, 132), cex.lab = 1.6, cex.axis = 1.5)
+mtext("size of term k", side = 2, line = 4.3, cex = 1.6)
+axis(2, at = 10^c(-12, -6, 0, 6, 12), labels = expression(10^-12, 10^-6, 1, 10^6, 10^12), las = 1, cex.axis = 1.4)
+abline(h = exp(-30), lwd = 4, lty = 2, col = "#F26BAA"); abline(h = max(term) * 2^-53, lwd = 4, lty = 3, col = "grey40")
+text(114, c(exp(-30) * 60, max(term) * 2^-53 * 60), c("the answer", "rounding error of the largest term"), cex = 1.25, font = 2,
+     col = c("#c03a7a", "grey30"))
+legend("topright", c("positive", "negative"), fill = c("#003366", "#e36414"), cex = 1.5, bty = "n", horiz = TRUE)
+```
+
+- The terms grow to $10^{12}$ and must cancel to $10^{-13}$: that needs 25 digits, and we have 16.
+- $\kappa=|x|=30$, so the **problem** is fine. One reciprocal repairs it: the **algorithm** is guilty.
+
+::: notes
+- Largest term of the series: 30^30 / 30! is about 8e11; times u gives an absolute error near 1e-4, much larger than 1e-13.
+:::
+
+## Checking Case C: The Convergence Order
+
+If $e(h)\approx C h^p$, halving $h$ divides the error by $2^p$, so the **order** is $p\approx\log_2\big(e(h)/e(h/2)\big)$.
+
+```{r}
+w_v1 <- function(n) c(1, rep(c(4, 2), length.out = n))            # 1 4 2 4 2 ... 4 2
+w_v2 <- function(n) c(1, rep(c(4, 2), length.out = n - 1), 1)     # 1 4 2 4 2 ... 4 1
+error <- function(n, w)                               # Simpson for exp(x) on [0, 1]
+  abs(sum(w(n) * exp(seq(0, 1, length.out = n + 1))) / (3 * n) - (exp(1) - 1))
+n <- c(4, 8, 16, 32)
+order_of <- function(w) { e <- sapply(n, error, w = w); log2(e[-4] / e[-1]) }
+cbind(n = n[-1], order_v1 = order_of(w_v1), order_v2 = order_of(w_v2))
+```
+
+- Version 1 has a last weight of 2 instead of 1. It still **converges to the right value**; only the **order** shows the bug.
+
+::: tip
+If a method has a known order (integrals, derivatives, differential equations), test the **order** too.
+:::
+
+::: notes
+- Ask first: where is the bug? Let them compare w_v1 and w_v2.
+- For very large n rounding takes over and the observed order breaks down. Test in the middle range.
+:::
+
+## A Checklist for Trusting a Number
+
+::: midi
+| Check | Question | Example from this course |
+|:------------|:---------------------------|:-----------------------------|
+| **1. Known answers** | Does it solve cases with an exact solution? | build $b=A\bx$ from a chosen $\bx$ |
+| **2. Residual** | Does the answer satisfy the equations? | $b-A\hat{\bx}$, together with $\kappa(A)$ |
+| **3. Invariants** | Are bounds, signs and sums respected? | $0<I_n<\frac1{n+1}$; probabilities sum to 1 |
+| **4. Convergence order** | Does the error shrink as fast as theory says? | Simpson: divide by 16 |
+| **5. Independent method** | Does a different algorithm agree? | brute force (Lecture 6), `lm()`, `integrate()` |
+| **6. Perturbation** | What happens if I wiggle the data or the seed? | `sensitivity()`, several starts (Lecture 13) |
+:::
+
+::: alert
+Checks 1 to 5 test the **algorithm and the code**. Check 6 and the condition number test the **problem**. No single check is enough.
+:::
+
+- For heuristics the optimum is unknown: use check 1 on small instances, check 3 for feasibility, and compare with a **bound** (Lecture 12).
+
+::: notes
+- Exam questions of the type "how would you convince a client" are answered with this table: choose three checks and make each one concrete for the problem at hand.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+Two sensors measure a mixture of two gases with concentrations $c_1$ and $c_2$. The model is $c_1+2c_2=3.00$ and $2c_1+4.01\,c_2=6.01$.
+
+1. Solve the system. Then solve it again with the second reading $6.02$ instead of $6.01$.
+2. The software reports a relative residual of $10^{-16}$. What does this prove, and what does it not prove?
+3. Your colleague proposes to buy software with 32-digit arithmetic. You propose to replace one sensor. Who is right? Use the words **conditioning** and **stability**.
+4. List three concrete checks that you would do before publishing the two concentrations.
+:::
+
+::: notes
+- 1. Subtract twice the first equation: 0.01 c2 = 0.01, so (1, 1). With 6.02: c2 = 2 and c1 = -1, a negative concentration.
+- 2. The algorithm solved a system extremely close to the given one. It says nothing about the distance to the true concentrations, because the condition number is about 2500.
+- 3. Replace the sensor. The problem is ill conditioned: the two sensors respond almost proportionally. More digits only remove rounding errors, not the uncertainty of the readings.
+- 4. Repeat with perturbed readings; check that concentrations are nonnegative and have a plausible total; measure a prepared mixture with known concentrations.
+:::
+
+## Into the Package: `SciComp` 0.0.17
+
+::: checkpoint
+Two functions and their tests move from today's slides into `R/lec17-conditioning.R`:
+
+- `quadratic_roots(a, b, c)`: stable formula, real or complex roots
+- `solve_report(A, b)`: solution, relative residual, reciprocal condition number and error bound
+:::
+
+```{r}
+#| eval: false
+test_that("the error bound is valid when the true solution is known", {
+  for (n in 2:9) {
+    H <- outer(1:n, 1:n, function(i, j) 1 / (i + j - 1))
+    r <- solve_report(H, rowSums(H))                    # true solution: all ones
+    expect_lte(sum(abs(r$solution - 1)) / n, r$error_bound)
+  }
+})
+```
+
+- The test builds the right-hand side from a **known** solution: check 1 of the list.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+
+def solve_report(A, b):
+    """Solve A x = b and say how far the answer can be trusted."""
+    x = np.linalg.solve(A, b)
+    residual = np.abs(b - A @ x).sum() / np.abs(b).sum()
+    kappa = np.linalg.cond(A, 1)
+    bound = kappa * max(residual, np.finfo(float).eps)
+    return x, residual, kappa, bound
+
+n = 8
+H = 1 / (np.arange(n)[:, None] + np.arange(n) + 1)      # Hilbert matrix
+x, residual, kappa, bound = solve_report(H, H.sum(axis=1))
+print(residual, kappa, abs(x - 1).max(), bound)
+```
+:::
+
+- `np.linalg.solve(A, b)` is to be preferred to `np.linalg.inv(A) @ b`, for the same reasons as in R.
+- NumPy does **not** stop for a nearly singular matrix, so checking the condition number is your job.
+- The full script is `python/17-conditioning.py`.
+
+## Summary
+
+- **Conditioning** = sensitivity of the problem. **Stability** = behavior of the algorithm.
+- Forward error $\lesssim$ condition number $\times$ backward error. The **residual** measures only the last factor.
+- Stable choices: compute the large root first, run recurrences in the direction that shrinks errors, solve instead of invert, QR instead of normal equations.
+- Validate with **several different** checks, and perturb the data at least once.
+
+::: prep
+**Vectorization, benchmarking and profiling (Lecture 18, first class after the break, with a quiz).** Use the reading on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. A program spends 60 s in step A and 40 s in step B. You make step A three times faster. What is the new total time, and what is the speedup?
+2. After `y <- x`, how many copies of the data are in memory? And after `y[1] <- 0`?
+:::

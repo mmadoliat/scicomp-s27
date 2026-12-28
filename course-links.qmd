@@ -1,0 +1,49 @@
+---
+title: "Useful links"
+---
+
++----------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
+| Homework                   | 🔗 on [D2L](http://d2l.mu.edu)                                                                                                                  |
++----------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
+| Books                      | 🔗 [Algorithms by Jeff Erickson](https://jeffe.cs.illinois.edu/teaching/algorithms/)                                                            |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [Advanced R by Hadley Wickham](https://adv-r.hadley.nz/)                                                                                     |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [R Packages](https://r-pkgs.org/)                                                                                                            |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [Happy Git and GitHub for the useR](https://happygitwithr.com/)                                                                              |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [Dive into Deep Learning](https://d2l.ai/)                                                                                                   |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [Fundamentals of Data Visualization](https://clauswilke.com/dataviz/)                                                                        |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [R for Data Science](https://r4ds.hadley.nz/)                                                                                                |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [Mastering Shiny](https://mastering-shiny.org/)                                                                                              |
++----------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
+| Articles and notes         | 🔗 [What Every Computer Scientist Should Know About Floating-Point Arithmetic](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html) |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [CS231n: Neural network course notes](https://cs231n.github.io/)                                                                             |
++----------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
+| Tools                      | 🔗 [Quarto](https://quarto.org/)                                                                                                                |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [Git](https://git-scm.com/)                                                                                                                  |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [GitHub](https://github.com/)                                                                                                                |
++----------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
+| Package documentation      | 🔗 testthat: [testthat.r-lib.org](https://testthat.r-lib.org/)                                                                                  |
+|                            |                                                                                                                                                 |
+|                            | 🔗 renv: [rstudio.github.io/renv](https://rstudio.github.io/renv/)                                                                              |
+|                            |                                                                                                                                                 |
+|                            | 🔗 bench: [bench.r-lib.org](https://bench.r-lib.org/)                                                                                           |
+|                            |                                                                                                                                                 |
+|                            | 🔗 Rcpp: [rcpp.org](https://www.rcpp.org/)                                                                                                      |
+|                            |                                                                                                                                                 |
+|                            | 🔗 ggplot2: [ggplot2.tidyverse.org](https://ggplot2.tidyverse.org/)                                                                             |
+|                            |                                                                                                                                                 |
+|                            | 🔗 shiny: [shiny.posit.co](https://shiny.posit.co/)                                                                                             |
++----------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
+| Related short courses      | 🔗 [SCoRT: Short Course on R Tools](https://mmadoliat.github.io/SCoRT/)                                                                         |
+|                            |                                                                                                                                                 |
+|                            | 🔗 [STAR-DS](https://mmadoliat.github.io/STAR-DS/)                                                                                              |
++----------------------------+-------------------------------------------------------------------------------------------------------------------------------------------------+

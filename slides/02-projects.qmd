@@ -1,0 +1,918 @@
+---
+title: "Reproducible Projects 📦"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/02-projects/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 2: Reproducible Projects
+
+<h2> A result must survive a new day and a new person </h2>
+<h2> Hidden state, wrong folders, loose randomness </h2>
+<h2> What must be re-run when something changes? </h2>
+<h2> The SciComp package as our shared project </h2>
+
+::: notes
+- Pacing (75 min, Thursday, no quiz): opening and goals ~7 | hidden state and paths ~10 | randomness (three slides) ~11 | layout, run.R, raw data ~10 | dependency graph, animation, order ~14 | versions ~4 | group activity and check ~14 | package and wrap-up ~5.
+- This plan leaves out "One Stream per Task" (assign it as reading for everybody who runs simulations in parallel). If time is still short, tell "In Which Order?" in one minute with the last frames of the animation; the on-paper question needs the idea.
+- "Explain It Without a Computer" is homework. Discuss it on Tuesday, right after the quiz.
+:::
+
+## An Ordinary Email
+
+> *Dear authors, sensor 14 looks defective. Please repeat Table 1 without it. We need the revision by Friday.*
+
+Six months have passed. This is the folder:
+
+```{r}
+#| echo: false
+old_dir <- file.path(tempdir(), "sensor paper"); dir.create(old_dir, showWarnings = FALSE)
+invisible(file.create(file.path(old_dir, c("analysis.R", "analysis_v2.R", "analysis_final.R", "analysis_final_JM.R",
+  "sensors.csv", "sensors_fixed.csv", "sensors_fixed2.csv", "table1.csv", "table1_new.csv", "plots.pptx", ".RData"))))
+```
+
+```{r}
+list.files(old_dir, all.files = TRUE, no.. = TRUE)
+```
+
+::: question
+Two minutes, in pairs: list **everything** you would need to know before you can answer this email.
+:::
+
+- With the project we build today, the answer is **one changed line and one command**.
+
+::: notes
+- Collect answers on the board and sort them into four columns without naming them yet: data, code, environment, instructions.
+- Typical answers: which script made the table, which data file it read, what "fixed" means, which lines were run in which order, package versions, the seed.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. say what must be recorded so that somebody else can **regenerate** a result;
+2. find **hidden state**: code that works only because of what happened earlier;
+3. use random seeds correctly, and recognize the common **seed mistakes**;
+4. organize a project so that **one command** rebuilds everything;
+5. work out **what must be re-run**, and in which order, when an input changes.
+
+::: alert
+Reproducible does not mean correct. It means that the computation can be **inspected, repeated and repaired**. A result that nobody can regenerate cannot even be shown to be wrong.
+:::
+
+## The Claim: Same Inputs, Same Numbers
+
+::: midi
+| Ingredient | Where it lives | How it usually gets lost |
+|:------|:--------------|:------------------|
+| **Data** | `data/`, untouched originals | somebody corrects a number in a spreadsheet |
+| **Code** | `R/` and one script `run.R` | lines typed in the console, steps done with the mouse |
+| **Randomness** | `set.seed()` at the top, written once | no seed, or a seed in the wrong place |
+| **Environment** | R version, package versions (`renv.lock`) | an update changes a default |
+| **Instructions** | `README.md` | they are in the head of a student who graduated |
+:::
+
+::: fact
+The test is simple: give the folder to somebody who has never seen it. They run **one command**, without asking you anything, and get the same numbers.
+:::
+
+# Three Ways to Fail
+
+## Failure 1: Hidden State
+
+```{r}
+#| echo: false
+clean_run <- function(file, dir = dirname(file)) {
+  old <- setwd(dir); on.exit(setwd(old))
+  out <- system2(file.path(R.home("bin"), "Rscript"), c("--vanilla", basename(file)), stdout = TRUE, stderr = TRUE)
+  cat(out, sep = "\n")
+}
+```
+
+```{r}
+threshold <- 3                             # typed in the console last week
+script <- c("x <- c(1, 2, 6, 9)",
+            "mean(x[x > threshold]) |> print()")
+report <- file.path(tempdir(), "report.R")
+writeLines(script, report)
+source(report)                             # my computer, today
+```
+
+The same file in a **clean session**, that is, a new R process that remembers nothing:
+
+```{r}
+clean_run(report)                          # helper: calls  Rscript --vanilla report.R
+```
+
+- The file never contained the whole program. Part of it lived in my **workspace**.
+
+::: notes
+- clean_run() is a small wrapper around system2("Rscript", ...). It really starts a new R process, so this is what a colleague would see.
+- Ask: is this a good or a bad outcome? The error is the good outcome. The next slide shows the bad one.
+:::
+
+## The Quiet Version: No Error at All
+
+Two lines from an analysis of room temperatures, run by hand with `Ctrl+Enter`:
+
+```{r}
+temp <- c(59, 68, 77)                      # degrees Fahrenheit
+temp <- (temp - 32) * 5 / 9                # convert to Celsius
+temp
+temp <- (temp - 32) * 5 / 9                # Ctrl+Enter once too often
+temp
+```
+
+- The result now depends on **how many times** I pressed a key. No file records that.
+
+::: tip
+- Never overwrite a variable with a different meaning: write `temp_c <- (temp_f - 32) * 5 / 9`. Running it twice does no harm.
+- **Restart R often** (`Ctrl+Shift+F10`) and run the script from the top.
+- Never save the workspace: *Tools, Global Options, Save workspace to .RData: Never*.
+:::
+
+::: notes
+- A calculation that gives the same state no matter how often you run it is called idempotent. Useful word, also for exam answers.
+- Quarto documents always render in a clean session. That is one reason why our slides and homework are Quarto files.
+:::
+
+## Failure 2: A Path That Exists Only at Home
+
+```{r}
+#| error: true
+setwd("C:/Users/ana/Desktop/thesis/final")
+```
+
+One rule solves it: **the project folder is the center of the world.** All paths start there.
+
+```{r}
+#| eval: false
+sensors <- read.csv(file.path("data", "sensors.csv"))      # works on every computer
+```
+
+- Open the project with its `.Rproj` file, or run `Rscript run.R` **in** the project folder. Either way R starts in the right working directory.
+- Scripts never call `setwd()`: it changes hidden state for every line that follows.
+
+::: question
+Your script works in the console, but the Quarto file in the subfolder `slides/` cannot find `data/sensors.csv`. Why?
+:::
+
+::: notes
+- Quarto renders a document with the working directory set to the folder of the document (by default), so the relative path starts at slides/. Fixes: "../data/sensors.csv", or execute-dir: project in _quarto.yml, or here::here("data", "sensors.csv").
+:::
+
+## Failure 3: Loose Randomness
+
+A bootstrap interval for a mean, computed on two days:
+
+```{r}
+x <- c(12, 15, 9, 22, 17, 30, 11, 14)
+boot_ci <- function(x, B = 500)
+  quantile(replicate(B, mean(sample(x, replace = TRUE))), c(0.025, 0.975))
+rbind(monday = boot_ci(x), tuesday = boot_ci(x))
+```
+
+With a **seed**, "random" numbers become a fixed list that starts at the same place every time:
+
+```{r}
+set.seed(6000); a <- boot_ci(x)
+set.seed(6000); b <- boot_ci(x)
+identical(a, b)
+```
+
+::: question
+The paper reports Monday's interval without a seed. Is the interval **wrong**? What exactly is lost?
+:::
+
+::: notes
+- Not wrong: Monday and Tuesday are both valid Monte Carlo approximations. What is lost is the ability to check. If a referee gets other numbers, nobody can tell a coding error from random variation.
+- The difference between Monday and Tuesday is information: it shows the Monte Carlo error with B = 500. Take B larger until the digits you print stop moving.
+:::
+
+## A Seed Starts a Stream
+
+`set.seed(1)` fixes a whole **sequence** of numbers. Your code consumes it in order.
+
+```{r}
+#| label: stream
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.215
+#| out-width: 82%
+set.seed(1); u <- runif(10)
+par(mar = c(0, 0, 0, 0))
+plot(NULL, xlim = c(-1.75, 10.2), ylim = c(0.3, 3.75), axes = FALSE, xlab = "", ylab = "")
+lane <- function(y, col, tc, lab) {
+  rect(seq_along(col) - 1 + .04, y - .33, seq_along(col) - .04, y + .33, col = col, border = NA)
+  text(seq_along(col) - .5, y, sprintf("%.3f", u[seq_along(col)]), cex = 1.7, col = tc, font = 2)
+  text(-0.1, y, lab, adj = 1, cex = 1.55)
+}
+nv <- "#003366"; lb <- "#A7D5E8"; og <- "#e36414"; gr <- "#E0E0E0"
+lane(2.55, c(rep(nv, 3), rep(lb, 5), gr, gr), c(rep("white", 3), rep("black", 5), "grey55", "grey55"), "original script")
+lane(1.0, c(rep(nv, 3), og, rep(lb, 5), gr), c(rep("white", 4), rep("black", 5), "grey55"), "one line added")
+text(c(1.5, 5.5), 3.25, c("simulate data", "bootstrap"), cex = 1.55, font = 2, col = c(nv, "#2a7fa0"))
+text(c(1.5, 3.5, 6.5), 1.7, c("simulate data", "jitter", "bootstrap"), cex = 1.55, font = 2, col = c(nv, og, "#2a7fa0"))
+```
+
+```{r}
+set.seed(1); data <- runif(3);              boot <- runif(5); boot
+set.seed(1); data <- runif(3); j <- runif(1); boot <- runif(5); boot
+```
+
+- One extra draw, for example a jittered plot, **shifts** everything after it. No error.
+- So write the seed **once**, at the top, compute first and make plots later.
+
+::: notes
+- The boxes show the first ten uniform numbers after set.seed(1). Both rows are the same numbers; only their use changes.
+- Common wrong belief: "I have a seed, so my results cannot change." They change whenever the number of draws before them changes.
+:::
+
+## Two Seed Mistakes
+
+:::: {.columns}
+::: {.column width="50%"}
+**A seed inside the loop**
+
+```{r}
+one_mean <- function() mean(rnorm(20))
+bad <- replicate(1000, {
+  set.seed(1); one_mean() })
+set.seed(6000)
+good <- replicate(1000, one_mean())
+c(bad = sd(bad), good = sd(good),
+  theory = 1 / sqrt(20))
+```
+
+- 1000 copies of **one** experiment. The standard error looks like zero.
+:::
+::: {.column width="50%"}
+**Shopping for a seed**
+
+```{r}
+p_value <- function(seed) {
+  set.seed(seed)
+  t.test(rnorm(20))$p.value
+}
+p <- sapply(1:500, p_value)
+cat("seed", which.min(p),
+    "gives p =", signif(min(p), 2))
+```
+
+- Pure noise, a "highly significant" result, and it is **perfectly reproducible**.
+:::
+::::
+
+::: danger
+Both programs give the same numbers on every computer. Reproducibility protects against accidents, not against a wrong design. Fix the seed **before** you look at the results, and check that the conclusion survives other seeds.
+:::
+
+::: notes
+- Left: ask first what sd(bad) will be. Some will say "small", few will say exactly 0.
+- Right: the true mean is 0. With 500 tries the smallest p-value is about 1/500 on average.
+:::
+
+## One Stream per Task
+
+Four simulations, run in the order 1, 2, 3, 4 on my laptop and in the order 4, 3, 2, 1 by a cluster. Give each task its **own stream**:
+
+```{r}
+RNGkind("L'Ecuyer-CMRG"); set.seed(6000)              # a generator with streams
+streams <- list(.Random.seed)
+for (t in 2:4) streams[[t]] <- parallel::nextRNGStream(streams[[t - 1]])
+
+run_task <- function(t) {
+  assign(".Random.seed", streams[[t]], envir = globalenv())
+  mean(rnorm(100))
+}
+rbind(laptop = sapply(1:4, run_task), cluster = rev(sapply(4:1, run_task)))
+```
+
+```{r}
+#| echo: false
+RNGkind("default")
+```
+
+- Each stream starts $2^{127}$ draws after the previous one, so they never overlap in practice.
+- With one shared stream, the answer of task 3 would depend on **who finished first**.
+
+::: notes
+- This is what parallel::clusterSetRNGStream() and the future package (seed = TRUE) do for you.
+- Using seeds 1, 2, 3, 4 for four tasks is common and usually harmless in small studies, but nothing guarantees that these sequences are unrelated.
+:::
+
+# A Project That Rebuilds Itself
+
+## A Place for Everything
+
+::: midi
+```{r}
+create_analysis <- function(path) {
+  if (dir.exists(path)) stop("Folder exists: ", path)          # never overwrite work
+  for (d in c("R", "data", "output"))
+    dir.create(file.path(path, d), recursive = TRUE)
+  writeLines(c("# My analysis", "", "In this folder: `Rscript run.R`"),
+             file.path(path, "README.md"))
+  writeLines(c("set.seed(6000)", "for (f in dir('R', full.names = TRUE)) source(f)"),
+             file.path(path, "run.R"))
+  invisible(path)
+}
+root <- file.path(tempdir(), "sensors")
+create_analysis(root)
+list.files(root)
+```
+:::
+
+| Folder | Who writes there | May I delete it? |
+|:--|:--|:--|
+| `data/` | nobody, after the first day | **never** |
+| `R/`, `run.R` | you | no, it is the analysis |
+| `output/` | only the script | **any time**, one command brings it back |
+
+::: notes
+- The last column is the real test of the layout. If you are afraid to delete output/, something in it was made by hand.
+:::
+
+## The Whole Analysis Is One Command
+
+```{r}
+#| echo: false
+set.seed(6014)
+sensors <- data.frame(sensor = 1:20, value = round(rnorm(20, 20, 2), 1)); sensors$value[14] <- 85
+write.csv(sensors, file.path(root, "data", "sensors.csv"), row.names = FALSE)
+writeLines(c(
+  "clean_data <- function(d, drop) d[!d$sensor %in% drop, ]",
+  "boot_mean  <- function(x, B) {",
+  "  b <- replicate(B, mean(sample(x, replace = TRUE)))",
+  "  c(mean = mean(x), lower = quantile(b, .025, names = FALSE), upper = quantile(b, .975, names = FALSE))",
+  "}"), file.path(root, "R", "steps.R"))
+run_lines <- c(
+  'set.seed(6000)',
+  'source("R/steps.R")                            # clean_data(), boot_mean()',
+  'drop    <- integer(0)                          # sensors to leave out',
+  'sensors <- read.csv("data/sensors.csv")',
+  'kept    <- clean_data(sensors, drop)',
+  'table1  <- round(boot_mean(kept$value, B = 2000), 2)',
+  'write.csv(t(table1), "output/table1.csv", row.names = FALSE)',
+  'print(table1)')
+writeLines(run_lines, file.path(root, "run.R"))
+```
+
+```{r}
+#| comment: ""
+cat(readLines(file.path(root, "run.R")), sep = "\n")
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+As submitted, in a clean session:
+
+```{r}
+clean_run(file.path(root, "run.R"))
+```
+:::
+::: {.column width="50%"}
+The answer to the email, `drop <- 14`:
+
+```{r}
+#| echo: false
+writeLines(sub("integer(0)  ", "14          ", run_lines, fixed = TRUE), file.path(root, "run.R"))
+```
+
+```{r}
+clean_run(file.path(root, "run.R"))
+```
+:::
+::::
+
+- One changed line, one command, and the reason can be written next to the line: `# battery failed`.
+- The script reads like a table of contents. The details live in **functions** in `R/`.
+
+::: notes
+- Both outputs come from a new R process started in the project folder.
+- Point at the interval: one broken sensor among 20 moved the mean by several degrees and made the interval very wide.
+:::
+
+## Raw Data Is Read-Only
+
+Somebody opens the file in a spreadsheet, "fixes" one number and saves. How would you ever know?
+
+```{r}
+raw <- file.path(root, "data", "sensors.csv")
+before <- unname(tools::md5sum(raw))                    # a fingerprint of the file
+txt <- readLines(raw); writeLines(sub("85", "20", txt), raw)
+c(before = before, after = unname(tools::md5sum(raw)))
+```
+
+```{r}
+#| echo: false
+writeLines(txt, raw)
+```
+
+- A **hash** turns a file of any size into a short fingerprint. One changed digit gives a completely different one.
+- Record the fingerprint in the README. Git computes such a fingerprint for every file (Lecture 4).
+
+::: tip
+Corrections belong in the **code**, where they have a date, a reason and an undo:
+`sensors$value[sensors$sensor == 14] <- NA   # battery failed, see lab log, Nov 3`
+:::
+
+## Something Changed. What Must Be Re-Run?
+
+:::: {.columns}
+::: {.column width="52%"}
+Each step **needs** other steps:
+
+```{r}
+needs <- list(
+  raw = NULL,       style  = NULL,
+  clean = "raw",    model  = "clean",
+  fig1  = c("clean", "style"),
+  fig2  = c("model", "style"),
+  table = "model",
+  report = c("fig1", "fig2", "table"))
+minutes <- c(raw = 0, style = 0,
+  clean = 2, model = 60, fig1 = 1,
+  fig2 = 1, table = 1, report = 3)
+```
+
+::: question
+The journal wants another **color palette** (`style`). What do you re-run? And if one **raw** value changes?
+:::
+:::
+::: {.column width="48%"}
+```{r}
+#| label: graph
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.8
+pos <- rbind(raw = c(0, 3), style = c(0, 0.6), clean = c(1, 3), model = c(2, 3.6), fig1 = c(3.05, 0.6),
+             fig2 = c(3.05, 2.1), table = c(3.05, 3.6), report = c(4.1, 2.1))
+node_col <- c(ok = "#003366", stale = "#e36414", run = "#FFCC00", input = "#A7D5E8")
+draw_graph <- function(state, title = "", cex = 1.5) {
+  par(mar = c(0.3, 0.3, 2.6, 0.3))
+  plot(NULL, xlim = c(-0.45, 4.55), ylim = c(0.1, 4.1), axes = FALSE, xlab = "", ylab = "", main = title, cex.main = 1.6)
+  for (to in names(needs)) for (from in needs[[to]]) {
+    a <- pos[from, ]; b <- pos[to, ]; v <- b - a
+    edge <- min(.4 / abs(v[1]), .27 / abs(v[2]))               # where the line leaves the box
+    late <- state[to] == "stale" && state[from] %in% c("stale", "run")
+    p1 <- a + v * edge; p2 <- b - v * (edge + .03)
+    arrows(p1[1], p1[2], p2[1], p2[2], lwd = 3, length = .13, col = if (late) "#e36414" else "grey60")
+  }
+  rect(pos[, 1] - .4, pos[, 2] - .27, pos[, 1] + .4, pos[, 2] + .27, col = node_col[state[rownames(pos)]], border = NA)
+  text(pos, labels = rownames(pos), cex = cex, font = 2,
+       col = ifelse(state[rownames(pos)] %in% c("run", "input"), "black", "white"))
+}
+st0 <- setNames(rep("ok", 8), names(needs)); st0[c("raw", "style")] <- "input"
+draw_graph(st0, "An arrow means: is needed by")
+```
+:::
+::::
+
+::: notes
+- The two extreme policies: re-run everything (safe, 68 minutes each time) and re-run "what I think is affected" (fast, wrong sooner or later). The graph gives the third policy: exactly what is affected.
+- Style: fig1, fig2, report, 5 minutes. Raw: everything downstream, 68 minutes.
+:::
+
+## Invalidate, Then Rebuild in Order
+
+```{r}
+#| label: rebuild-anim
+#| opts.label: anim
+#| interval: 1.4
+#| fig-asp: 0.45
+#| fig-alt: A change in the raw data spreads through the dependency graph, then the affected steps are rebuilt in a valid order; a change of plot style touches only three steps
+stale <- function(changed, needs) {
+  repeat {
+    hit <- names(needs)[sapply(needs, function(d) any(d %in% changed))]
+    if (all(hit %in% changed)) return(changed)
+    changed <- union(changed, hit)
+  }
+}
+run_order <- function(needs) {
+  done <- character(0)
+  while (length(done) < length(needs)) {
+    ready <- names(needs)[sapply(needs, function(d) all(d %in% done))]
+    if (all(ready %in% done)) stop("circular dependency")
+    done <- union(done, ready)
+  }
+  done
+}
+scenario <- function(input, text) {
+  state <- setNames(rep("ok", 8), names(needs)); state[c("raw", "style")] <- "input"
+  state[input] <- "stale"; draw_graph(state, text)
+  wave <- input
+  repeat {                                                     # spread one arrow at a time
+    nxt <- setdiff(names(needs)[sapply(needs, function(d) any(d %in% wave))], names(state)[state == "stale"])
+    if (length(nxt) == 0) break
+    state[nxt] <- "stale"; wave <- nxt
+    draw_graph(state, sprintf("Out of date, because something they need is out of date: %s", paste(nxt, collapse = ", ")))
+  }
+  todo <- intersect(run_order(needs), setdiff(stale(input, needs), input)); clock <- 0
+  state[input] <- "input"
+  for (s in todo) {
+    state[s] <- "run"; clock <- clock + minutes[s]
+    draw_graph(state, sprintf("Run '%s': everything it needs is up to date.  Clock: %d min", s, clock)); state[s] <- "ok"
+  }
+  draw_graph(state, sprintf("Up to date again after %d minutes. Untouched: %s", clock,
+    { u <- setdiff(names(needs), c(todo, "raw", "style")); if (length(u)) paste(u, collapse = ", ") else "nothing" }))
+}
+scenario("raw", "A raw value was corrected. Every number that depends on it is now suspect.")
+scenario("style", "New color palette. The data and the model do not care.")
+```
+
+::: notes
+- Two phases. Phase one follows the arrows forward and only marks steps. Phase two runs a step when everything it needs is up to date.
+- Before each yellow step ask: which steps could run now? Often more than one, and those could run at the same time on two machines.
+- The second scenario starts after the first one is finished. Model stays blue: 60 minutes saved.
+:::
+
+## The Invalidation Rule in Code
+
+```{r}
+stale <- function(changed, needs) {
+  repeat {
+    hit <- names(needs)[sapply(needs, function(d) any(d %in% changed))]
+    if (all(hit %in% changed)) return(changed)        # nothing new: stop
+    changed <- union(changed, hit)                    # spread one arrow further
+  }
+}
+```
+
+Cost of a change, compared with re-running everything (`r sum(minutes)` minutes):
+
+```{r}
+sapply(c("raw", "style", "model", "fig2"), function(s) sum(minutes[stale(s, needs)]))
+```
+
+- Tools do this for you. `make` compares file **dates**: a step is out of date when something it needs is newer. The R package `targets` compares **fingerprints** (hashes) of data and code.
+
+::: question
+Changing the **code** of a step also makes it out of date. Where would you add that in the graph?
+:::
+
+::: notes
+- Add the function file as a node: model needs clean and model_code. That is exactly how targets treats functions.
+- Name for exams: we propagate along the edges of a directed acyclic graph (DAG).
+:::
+
+## In Which Order?
+
+A step can run when everything it needs is done. Repeat until all steps are done:
+
+```{r}
+run_order <- function(needs) {
+  done <- character(0)
+  while (length(done) < length(needs)) {
+    ready <- names(needs)[sapply(needs, function(d) all(d %in% done))]
+    if (all(ready %in% done)) stop("circular dependency")
+    done <- union(done, ready)
+  }
+  done
+}
+run_order(needs)
+```
+
+```{r}
+#| error: true
+run_order(list(a = "b", b = "c", c = "a"))              # nobody can start
+```
+
+- This is a **topological order**. A script that runs from top to bottom is one, if you wrote it well.
+- It is also a small proof: if steps are left but none is ready, there must be a **cycle**.
+
+::: notes
+- Why a cycle? Every unfinished step needs an unfinished step. Follow these needs; with finitely many steps you must come back to one you have already seen.
+- The argument assumes that every need is itself a step in the list. A misspelled name would also stop the loop and be reported as a circular dependency. Good question for the class: how would you give a better message?
+- The same idea orders the computation graph of a neural network in Lectures 25 and 26.
+:::
+
+## Your Code Did Not Change. R Did.
+
+```{r}
+#| warning: false
+set.seed(1, sample.kind = "Rounding");  r_35 <- sample(100, 6)   # R before 3.6.0
+set.seed(1, sample.kind = "Rejection"); r_36 <- sample(100, 6)   # R since 2019
+rbind(r_35, r_36)
+```
+
+Same line, same seed, different sample: the old method was slightly biased, so R fixed it.
+
+:::: {.columns}
+::: {.column width="48%"}
+**`renv`** gives a project its own library and writes the versions into `renv.lock`:
+
+```{r}
+#| eval: false
+renv::init()       # once per project
+renv::snapshot()   # after adding packages
+renv::restore()    # on a new computer
+```
+:::
+::: {.column width="52%"}
+```{r}
+#| echo: false
+#| results: asis
+cat(sprintf('```json
+"R": { "Version": "%s" },
+"Packages": {
+  "ggplot2": {
+    "Package": "ggplot2",
+    "Version": "%s",
+    "Source": "Repository" } }
+```', getRversion(), packageVersion("ggplot2")))
+```
+
+- The lockfile is plain text. Put it into Git; leave the library folder out.
+:::
+::::
+
+::: notes
+- The lockfile on the right is shortened: the real file lists every package of the project.
+- renv records R packages and the R version. It does not install R itself, and it does not record the operating system. For that, people use containers.
+:::
+
+## Group Activity: Project Autopsy
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: a **mechanic**, a **detective** and an **editor**. In a pair, both edit.
+
+```r
+setwd("C:/Users/ana/Desktop/thesis")
+load("old_session.RData")
+d <- read.csv("yields_fixed_v3.csv")
+d <- d[d$plot != 7, ]
+d$yield <- d$yield * 62.8
+b <- replicate(999, { set.seed(1); mean(sample(d$yield, replace = TRUE)) })
+hist(b)
+cat("95% interval:", quantile(b, c(0.025, 0.975)))
+```
+
+1. **Mechanic (3 min):** which lines **stop** on another computer?
+2. **Detective (3 min):** which lines run but produce something **wrong or unexplained**? Which is the worst?
+3. **Editor (4 min):** write the repaired script (8 lines at most) and a four-line README.
+:::
+
+::: notes
+- Loud: setwd, load, read.csv (if the file is not there).
+- Silent: load() can overwrite anything; "fixed_v3" was edited by hand; plot 7 dropped without a reason; 62.8 is a magic constant (kg per hectare for one bushel of corn per acre is about 62.8) and overwrites yield, so a second run converts twice; the seed is inside replicate, so all 999 means are equal and the interval has width zero; the histogram is never saved; nothing is written to a file; no versions.
+- The worst one is the seed: it runs everywhere, gives the same answer everywhere, and the answer is nonsense.
+:::
+
+## Checking the Activity With Code
+
+```{r}
+set.seed(6000); d <- data.frame(plot = 1:12, yield = round(rnorm(12, 180, 15)))
+b <- replicate(999, { set.seed(1); mean(sample(d$yield, replace = TRUE)) })
+quantile(b, c(0.025, 0.975))                          # width zero!
+```
+
+A repaired version, run twice from the top:
+
+```{r}
+analysis <- function(d, drop = 7, kg_per_ha = 62.77, seed = 6000, B = 999) {
+  set.seed(seed)
+  yield_kg <- d$yield[!d$plot %in% drop] * kg_per_ha  # new name, named constant
+  quantile(replicate(B, mean(sample(yield_kg, replace = TRUE))), c(0.025, 0.975))
+}
+rbind(first = analysis(d), second = analysis(d))
+```
+
+- The decisions (plot 7, the constant, the seed) are now **arguments with names**.
+
+## A Package Is the Strictest Kind of Project
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+#| eval: false
+usethis::create_package("SciComp")
+usethis::use_r("lec01-centers")
+usethis::use_testthat()
+usethis::use_test("lec01")
+devtools::load_all()   # try it
+devtools::document()   # write help
+devtools::test()       # run tests
+```
+
+::: midi
+```yaml
+Package: SciComp
+Title: Algorithms and Tools for a First
+    Course in Scientific Computing
+Version: 0.0.2
+Imports: graphics, stats, utils
+Suggests: testthat (>= 3.0.0)
+```
+:::
+:::
+::: {.column width="50%"}
+| In a project | In a package |
+|:--|:--|
+| README | `DESCRIPTION` |
+| `R/steps.R` | `R/`, **only functions** |
+| comments | `man/`, made from `#'` |
+| "it worked for me" | `tests/testthat/` |
+| `library()` calls | `Imports:` |
+
+- No `setwd()`, no seeds, no loose scripts: a package **cannot** depend on your workspace.
+- Everybody who installs it gets the same functions, help pages, and version number.
+:::
+::::
+
+::: notes
+- Do this live in RStudio if there are five minutes: create the package, add nearest_center(), load_all(), document(), look at the help page.
+- `DESCRIPTION` says who, what, which version, and what it needs. It is the machine-readable README.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+A colleague sends you code, a figure and a seed. The data file "was cleaned a little in Excel". The analysis has six steps with these needs:
+
+| step | A | B | C | D | E | F |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|
+| needs | none | none | A | A, B | C, D | D |
+
+1. Which **ingredients** of reproducibility are present and which are missing?
+2. Describe an algorithm that finds a **valid order**, and run it by hand.
+3. The input of step B changes. What must be **re-run**, and in which order?
+4. The code calls `set.seed(1)` inside its simulation loop. The results are perfectly reproducible. Why are they still **wrong**?
+:::
+
+::: notes
+- 1: present: code, seed (if in the right place). Missing: raw data and the cleaning steps, versions, instructions.
+- 2: repeat: run every step whose needs are done. Round 1: A, B. Round 2: C, D. Round 3: E, F. Order A B C D E F (others are valid).
+- 3: B, then D, then E and F in any order. C is not affected.
+- 4: every repetition uses the same random numbers, so there is one experiment, not many; the estimated variability is zero.
+:::
+
+## Into the Package: `SciComp` 0.0.2
+
+::: checkpoint
+In `R/lec02-project.R`: `create_analysis(path)`, today's skeleton with a complete `README.md` and `run.R`, and `run_info()`, a **receipt** that you save next to every result.
+:::
+
+```{r}
+run_info <- function() {
+  ships_with_r <- function(p) identical(packageDescription(p)$Priority, "base")
+  pkgs <- Filter(Negate(ships_with_r), .packages())
+  list(r_version = R.version.string, platform = R.version$platform, rng = RNGkind(),
+       packages = sapply(pkgs, function(p) as.character(packageVersion(p))))
+}
+str(run_info(), vec.len = 2)
+```
+
+## The Same Idea in Python
+
+::: midi
+```python
+def stale(changed, needs):
+    """Everything that is out of date when the steps in `changed` change."""
+    changed = set(changed)
+    while True:
+        hit = {step for step, deps in needs.items() if changed & set(deps)}
+        if hit <= changed:
+            return changed
+        changed |= hit
+
+needs = {"raw": [], "style": [], "clean": ["raw"], "model": ["clean"],
+         "fig1": ["clean", "style"], "fig2": ["model", "style"],
+         "table": ["model"], "report": ["fig1", "fig2", "table"]}
+print(sorted(stale(["style"], needs)))      # ['fig1', 'fig2', 'report', 'style']
+```
+:::
+
+- In NumPy, do not set a global seed. Create a generator, `rng = np.random.default_rng(6000)`, and pass it to your functions. Streams: `np.random.SeedSequence(6000).spawn(4)`.
+- `requirements.txt` or `environment.yml` with **exact versions** plays the role of `renv.lock`. Full script: `python/02-projects.py`.
+
+## Summary
+
+- Run it in a **clean session**, from the top, with one command. Only then do you know that it works.
+- Paths start at the project folder. Raw data is read-only. `output/` can be deleted.
+- A seed starts a **stream**: once, at the top, never inside the loop, chosen before you see results.
+- Dependencies form a graph: **mark** what is out of date, then **rebuild** in topological order.
+- Record versions, and write a receipt.
+
+::: prep
+**Reliable code (Lecture 3; the first quiz is on Tuesday).** Read the testing chapter linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. Why does `0.1 + 0.2 == 0.3` return `FALSE`, and what should you write instead?
+2. What happens in `test_that()` when one of its expectations fails?
+:::

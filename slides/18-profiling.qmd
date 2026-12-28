@@ -1,0 +1,799 @@
+---
+title: "Vectorization and Profiling ⏱️"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/18-profiling/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 18: Vectorization, Benchmarking and Profiling
+
+<h2> Measure first: where does the time really go? </h2>
+<h2> Amdahl's law: how much can one fix give? </h2>
+<h2> Memory: copies you did not ask for </h2>
+<h2> Vectorize with linear algebra, and work in blocks </h2>
+
+::: notes
+- Pacing (Tuesday, 75 min, first class after spring break): quiz ~10 | the slow report and the vote ~6 | benchmark and profile ~11 | Amdahl + animation ~10 | group activity + check ~13 | memory ~7 | pairwise distances and blocks ~13 | wrap-up ~5.
+- If time is short, skip "How Large Should a Block Be?" and "What Vectorization Is, and Is Not".
+- All timings on the slides were measured when the deck was rendered. Yours will differ; the ratios are what matters.
+:::
+
+## A Report That Takes Too Long
+
+A colleague monitors `r nrow_raw <- 900; nrow_raw` sites with 5 sensors each. Every morning this report runs:
+
+```{r}
+report <- function(raw) {
+  X <- clean(raw)                      # drop sites with an extreme reading
+  D <- distances(X)                    # distance between every pair of sites
+  N <- neighbors(D, k = 5)             # distances to the 5 nearest neighbors
+  bootstrap(rowMeans(N), B = 4000)     # standard error of the mean neighbor distance
+}
+```
+
+- The result is correct. It is just slow, and next month there will be ten times more sites.
+
+::: question
+Before you see any code: which of the four steps would you **guess** is the slow one? What would you do next, and in which order?
+:::
+
+::: notes
+- Collect the guesses on the board and keep them there. Experienced programmers also guess wrong, which is the point of the lecture.
+- "Next" should be: check correctness (we need a reference), then measure. Not: rewrite in C++.
+:::
+
+## Here Is the Code. Vote Again.
+
+```{r}
+clean <- function(raw) {
+  out <- NULL
+  for (i in 1:nrow(raw)) if (all(abs(raw[i, ]) < 3.5)) out <- rbind(out, raw[i, ])
+  as.matrix(out)
+}
+distances <- function(X) {
+  n <- nrow(X); D <- matrix(0, n, n)
+  for (i in 1:n) for (j in 1:n) D[i, j] <- sqrt(sum((X[i, ] - X[j, ])^2))
+  D
+}
+```
+
+```{r}
+neighbors <- function(D, k) t(apply(D, 1, function(d) sort(d)[2:(k + 1)]))
+bootstrap <- function(x, B) {
+  m <- c()
+  for (b in 1:B) m <- c(m, mean(sample(x, replace = TRUE)))
+  sd(m)
+}
+```
+
+::: question
+Name one thing in each function that you would write differently. Which one matters **most**?
+:::
+
+::: notes
+- clean: grows a data frame row by row, and indexes a data frame inside a loop. distances: two loops, symmetric work done twice. neighbors: sorts everything to get five numbers. bootstrap: grows a vector.
+- All four have a weakness. Only the measurement tells us which weakness costs time.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. **benchmark** two implementations fairly and **profile** a program to find its bottleneck;
+2. use **Amdahl's law** to decide what is worth optimizing;
+3. explain **copy-on-modify** and why growing a vector costs $O(n^2)$;
+4. replace a double loop by **linear algebra**, and know what it costs in memory and accuracy;
+5. process data in **blocks** when the full result does not fit in memory.
+
+::: alert
+Order of work: make it **correct**, **measure** it, improve the **largest** part, measure again. Stop when it is fast enough.
+:::
+
+# Measure First
+
+## One Timing Is Not a Benchmark
+
+```{r}
+set.seed(6018)
+raw <- as.data.frame(matrix(rnorm(nrow_raw * 5), ncol = 5))
+X200 <- as.matrix(raw)[1:200, ]
+round(replicate(8, system.time(distances(X200))[["elapsed"]]), 3)    # 8 equal calls
+```
+
+```{r}
+library(bench)
+use_dist <- function(X) unname(as.matrix(dist(X)))           # base R, written in C
+mark(distances(X200), use_dist(X200))[, c("expression", "min", "median", "mem_alloc")]
+```
+
+- `bench::mark()` repeats each expression, and stops if the results differ.
+
+::: tip
+Create the data **outside** the timed code, use a **realistic size**, include what R already offers.
+:::
+
+::: notes
+- Sources of variation: garbage collection, other programs, the bytecode compiler (a function is compiled on its second call), a laptop that saves battery.
+- mark() also returns n_gc, the number of garbage collections. Many collections mean that much of the time goes into memory management.
+- Common mistake: a benchmark with n = 10, where everything is fast and the ranking is meaningless.
+:::
+
+## Ask R Where the Time Goes
+
+`Rprof()` interrupts the program every 10 ms and writes down which functions are active.
+
+```{r}
+prof <- tempfile()
+Rprof(prof, interval = 0.01)
+se <- report(raw)
+Rprof(NULL)
+p <- summaryRprof(prof)
+steps <- c("clean", "distances", "neighbors", "bootstrap")
+p$by.total[sprintf('"%s"', c("report", steps)), c("total.time", "total.pct")]
+```
+
+- The double loop in `distances()`, one line of code, takes `r round(p$by.total['"distances"', "total.pct"])`% of the time. Compare with your vote.
+- `profvis::profvis(report(raw))` shows the same information as an interactive picture, line by line. Try it in RStudio or Positron.
+
+::: notes
+- A sampling profiler is a statistical estimate: 200 samples of 10 ms give percentages with an error of a few points. Functions that take less than the interval may not appear at all.
+- The percentages are relative to the whole session, so report() itself should be close to 100.
+:::
+
+## Self Time and Total Time
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+head(p$by.self[, 1:2], 7)
+```
+
+- **total.time**: the function **or anything it calls** was active.
+- **self.time**: the function itself was running.
+:::
+::: {.column width="50%"}
+How to read a profile:
+
+1. Start with **total** time: which of **my** functions is expensive?
+2. Then look at **self** time: what is it doing there? Arithmetic, indexing, copying (`c`, `rbind`), or cleaning memory (`<GC>`)?
+3. Ask how **often** it is called. A cheap function called a million times is not cheap.
+:::
+::::
+
+::: alert
+High total and low self time: look **inside**. High self time in your own function: the interpreter is busy with **your own code**, often a loop.
+:::
+
+::: notes
+- distances() has high self time: the time goes into the interpreted double loop, not into sqrt or sum.
+- The names with quotes such as "[.data.frame" belong to indexing a data frame inside clean().
+:::
+
+## Amdahl's Law
+
+A fraction $f$ of the time is made $s$ times faster. The rest stays the same:
+
+:::: {.columns}
+::: {.column width="42%"}
+$$S=\frac{1}{(1-f)+f/s}\;\le\;\frac1{1-f}$$
+
+```{r}
+amdahl <- function(f, s)
+  1 / ((1 - f) + f / s)
+f <- p$by.total['"distances"',
+                "total.pct"] / 100
+amdahl(f, s = c(10, 100, Inf))
+```
+:::
+::: {.column width="58%"}
+```{r}
+#| label: amdahl-plot
+#| echo: false
+#| fig-width: 10
+#| fig-asp: 0.64
+s <- 10^seq(0, 3, length.out = 200); fs <- c(0.99, 0.95, 0.8, 0.5)
+cols <- c("#003366", "#e36414", "#F26BAA", "#7aa9bd")
+par(mar = c(5, 5, 1, 1))
+plot(NULL, xlim = c(1, 1000), ylim = c(1, 100), log = "xy", xlab = "speedup s of the improved part",
+     ylab = "speedup S of the whole program", cex.lab = 1.7, cex.axis = 1.5)
+abline(h = c(1, 2, 5, 10, 20, 50, 100), col = "grey90")
+for (i in 1:4) { lines(s, amdahl(fs[i], s), lwd = 6, col = cols[i])
+                 text(900, amdahl(fs[i], 900) * 1.18, sprintf("f = %g", fs[i]), pos = 2, cex = 1.6, font = 2, col = cols[i]) }
+```
+:::
+::::
+
+::: question
+The untouched part sets the limit. A step with 5% of the time becomes infinitely fast: what do you gain?
+:::
+
+::: notes
+- Answer: 1 / 0.95 = 1.05, five percent. Many hours are spent on such steps.
+- Derivation in words: the old time is 1. The new time is the untouched part 1 - f plus the improved part f / s.
+- The same formula describes parallel computing with s processors, which was Amdahl's original question.
+:::
+
+## Four Fixes
+
+```{r}
+clean2 <- function(raw) { M <- as.matrix(raw); M[rowSums(abs(M) >= 3.5) == 0, ] }
+distances2 <- function(X) {
+  s <- rowSums(X^2)
+  sqrt(pmax(outer(s, s, "+") - 2 * tcrossprod(X), 0))      # explained later today
+}
+neighbors2 <- function(D, k)
+  t(apply(D, 1, function(d) sort(d, partial = 1:(k + 1))[2:(k + 1)]))
+bootstrap2 <- function(x, B)
+  sd(colMeans(matrix(sample(x, length(x) * B, replace = TRUE), ncol = B)))
+```
+
+First check that they give the **same answers**, then time them:
+
+```{r}
+X <- clean(raw); D <- distances(X); N <- neighbors(D, 5); r <- rowMeans(N)
+c(clean = all.equal(X, clean2(raw), check.attributes = FALSE),
+  distances = all.equal(D, distances2(X), check.attributes = FALSE),
+  neighbors = all.equal(N, neighbors2(D, 5)),
+  bootstrap = all.equal(bootstrap(r, 4000), bootstrap2(r, 4000), tolerance = 0.05))
+```
+
+- The bootstrap is random: its two versions agree up to **Monte Carlo error**, not digit by digit.
+
+::: notes
+- partial sorting puts the six smallest values in place without sorting the rest: O(n) instead of O(n log n).
+- Ask how to test the bootstrap more strictly: compare with sd(x) / sqrt(n), the formula for the mean.
+:::
+
+## Profile, Fix, Repeat
+
+```{r}
+#| label: fix-anim
+#| opts.label: anim
+#| interval: 2.2
+#| fig-asp: 0.44
+#| fig-alt: Measured time per step of the report as a stacked bar; in every round the largest step that was not yet replaced gets a new version
+best_of <- function(expr_fun, reps = 3) min(replicate(reps, system.time(expr_fun())[["elapsed"]]))
+r5 <- rowMeans(N)
+t_old <- c(clean = best_of(function() clean(raw)), distances = best_of(function() distances(X)),
+           neighbors = best_of(function() neighbors(D, 5)), bootstrap = best_of(function() bootstrap(r5, 4000)))
+t_new <- c(clean = best_of(function() clean2(raw)), distances = best_of(function() distances2(X)),
+           neighbors = best_of(function() neighbors2(D, 5)), bootstrap = best_of(function() bootstrap2(r5, 4000)))
+step_col <- c(clean = "#FFCC00", distances = "#003366", neighbors = "#F26BAA", bootstrap = "#A7D5E8")
+draw_rounds <- function(H, title, mark = NULL) {
+  par(mar = c(4.5, 8.5, 3, 1))
+  plot(NULL, xlim = c(0, sum(t_old) * 1.08), ylim = c(5.6, 0.3), yaxt = "n", ylab = "", xlab = "seconds (measured)",
+       main = title, cex.main = 1.6, cex.lab = 1.5, cex.axis = 1.4, bty = "n")
+  axis(2, at = 1:5, labels = c("original", paste("after fix", 1:4)), las = 1, tick = FALSE, cex.axis = 1.4)
+  for (r in seq_len(nrow(H))) {
+    e <- cumsum(H[r, ]); b <- c(0, head(e, -1))
+    rect(b, r - 0.36, e, r + 0.36, col = step_col, border = "white", lwd = 2)
+    if (r == nrow(H) && !is.null(mark)) rect(b[mark], r - 0.4, e[mark], r + 0.4, border = "#e36414", lwd = 7)
+    text(e[4], r, sprintf("%.2f s", e[4]), pos = 4, cex = 1.5, font = 2, xpd = NA)
+  }
+  legend("bottomright", names(step_col), fill = step_col, cex = 1.5, bty = "n", inset = c(0.02, 0.04))
+}
+H <- rbind(t_old); fixed <- rep(FALSE, 4)
+draw_rounds(H, "The original report: which block is the largest?")
+for (r in 1:4) {
+  now <- H[nrow(H), ]; k <- which.max(ifelse(fixed, -1, now))
+  draw_rounds(H, sprintf(if (k == which.max(now)) "Round %d: the largest step is %s(), %.0f%% of the time. Replace it." else
+    "Round %d: the largest step not yet replaced is %s(), %.0f%% of the time.", r, names(now)[k], 100 * now[k] / sum(now)), mark = k)
+  now[k] <- t_new[k]; fixed[k] <- TRUE; H <- rbind(H, now)
+  draw_rounds(H, sprintf("New %s(): %.2f s -> %s s. Whole report: %.1f times faster than at the start.",
+                         names(now)[k], t_old[k], if (t_new[k] < 0.01) "below 0.01" else sprintf("%.2f", t_new[k]),
+                         sum(t_old) / sum(now)))
+}
+```
+
+::: notes
+- Before each click ask: which block next, and how much can the total improve at most? Amdahl's law answers it from the picture.
+- After the first fix the ranking changes: a step that was unimportant is now the bottleneck. That is why we measure again after every fix.
+- Ask after round 3: would you still do round 4? The gain is a small fraction of a second, once per morning.
+- The new bootstrap() gains little compared with the whole report; in some runs it is even slower. The growing vector was ugly but harmless with 4000 elements; nearly all the time is in sample(). A weakness in the code is not automatically a bottleneck.
+:::
+
+## Group Activity: Spend Two Days Well
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: **analyst** (computes), **manager** (asks "is it worth it?"), **reporter** (a pair shares this role).
+
+A program that draws 365 daily climate maps takes **200 s**. You have **16 working hours** to make it faster.
+
+::: midi
+| Step | Time | What the profile says | Possible fix | Effort |
+|:-------------|:------|:---------------------------|:------------------------------|:--------|
+| `read_files()` | 30 s | 365 text files | binary files: 6 times faster | 4 h |
+| `interpolate()` | 110 s | 365 calls, always the same grid | rewrite in C++: 20 times faster | 40 h |
+| `solve_system()` | 40 s | one large linear system | better library: 4 times faster | 1 h |
+| `make_maps()` | 20 s | 365 pictures | simpler maps: 10 times faster | 8 h |
+:::
+
+1. **(4 min)** For each fix **alone**, compute the new total time and the overall speedup.
+2. **(3 min)** Choose the fixes for your 16 hours, and their order. New total? New bottleneck?
+3. **(3 min)** The C++ rewrite takes too long. Read the profile again: is there a **cheaper** idea for `interpolate()`?
+:::
+
+::: notes
+- 1. New totals 175, 95.5, 170, 182 s; speedups 1.14, 2.09, 1.18, 1.10. Even an infinitely fast interpolate() gives only 200 / 90 = 2.2.
+- 2. Order by seconds saved per hour of work: library (30 per hour), binary files (6.25 per hour), maps (2.25 per hour): 13 hours, new total 127 s, speedup 1.57. The bottleneck is interpolate() with 87 percent.
+- 3. "Always the same grid": the interpolation weights are the same on all 365 days. Compute them once, store them in a (sparse) matrix, and each day is one matrix product. A better algorithm beats a faster language. This is the key insight of the activity.
+- The manager's question: the C++ version saves 104.5 s per run and costs 40 hours, so it pays back after about 1400 runs.
+:::
+
+## Checking the Activity With Code
+
+```{r}
+job <- data.frame(row.names = c("read", "interpolate", "solve", "maps"),
+                  time = c(30, 110, 40, 20), faster = c(6, 20, 4, 10),
+                  hours = c(4, 40, 1, 8))
+job$saved    <- job$time - job$time / job$faster
+job$speedup  <- 200 / (200 - job$saved)
+job$per_hour <- job$saved / job$hours
+job$runs_to_pay_back <- 3600 * job$hours / job$saved
+round(job[order(-job$per_hour), ], 2)
+```
+
+- With 16 hours: `solve`, `read` and `maps`. New total `r with(job, 200 - sum(saved[c(1, 3, 4)]))` s, overall speedup `r with(job, round(200 / (200 - sum(saved[c(1, 3, 4)])), 2))`.
+- Compute the interpolation weights **once**, not 365 times: most of the 110 s disappear without C++.
+
+::: alert
+Read a profile for the **reason**, not only for the percentage: does a step repeat work?
+:::
+
+# Memory
+
+## Growing a Vector Copies Everything
+
+```{r}
+grow   <- function(n) { x <- c();         for (i in 1:n) x <- c(x, i^2); x }
+fill   <- function(n) { x <- numeric(n);  for (i in 1:n) x[i] <- i^2;    x }
+n <- c(1e4, 2e4, 4e4)
+seconds <- function(f) sapply(n, function(m)
+  min(replicate(2, system.time(f(m))[["elapsed"]])))
+data.frame(n, grow = seconds(grow), fill = seconds(fill), copied_GB = 4 * n^2 / 1e9)
+```
+
+- `c(x, value)` copies the old vector: $1+2+\dots+n\approx n^2/2$ numbers in total, $O(n^2)$.
+- Twice the length, **four times** the copying: compare `grow`. `rbind()` has the same problem.
+
+::: tip
+**Preallocate:** `numeric(n)`, `matrix(0, n, p)`, `vector("list", n)`. For an unknown number of rows, collect the pieces in a list and call `do.call(rbind, pieces)` once.
+:::
+
+::: notes
+- R softens the related mistake x[i] <- value beyond the end of x: it reserves about 5 percent extra room, so copies are rarer. c(x, value) gets no such help.
+- Connect with Lecture 5: this is a loop with n steps whose steps cost O(i), a hidden quadratic algorithm.
+:::
+
+## Copy on Modify
+
+Two names can share one object. R copies only when one of them is **changed**.
+
+```{r}
+address <- function(v) { a <- tracemem(v); untracemem(v); a }
+x <- runif(1e6)
+y <- x
+address(y) == address(x)              # one object with two names, no copy
+y[1] <- 0
+address(y) == address(x)              # now y has its own copy: 8 MB
+before <- address(y); y[2] <- 0
+address(y) == before                  # only one name: changed in place
+```
+
+- Functions in R are safe: changing an argument inside never changes the caller's object.
+- In the console, `tracemem(x)` prints a line whenever `x` is copied.
+
+::: question
+Let `f <- function(v) { v[1] <- 0; sum(v) }`. What happens to `x` after `f(x)`?
+:::
+
+::: notes
+- If students run this inside RStudio, the last line may be FALSE: the Environment pane can hold a second reference to y, and then R copies once more.
+- x is unchanged. The assignment inside f copies the full vector: for a vector of 1 GB, an extra GB is needed for a moment.
+- On Thursday we meet C++, where this protection does not exist: a function can change the caller's vector.
+- The prep question: one copy after y <- x, two after y[1] <- 0.
+:::
+
+# Vectorize With Linear Algebra
+
+## What Vectorization Is, and Is Not
+
+How many of $10^5$ random points lie in the unit circle?
+
+```{r}
+set.seed(6018); u <- runif(1e5, -1, 1); v <- runif(1e5, -1, 1)
+inside <- function(i) u[i]^2 + v[i]^2 < 1
+with_loop   <- function() { k <- 0L; for (i in 1:1e5) if (inside(i)) k <- k + 1L; k }
+with_vapply <- function() sum(vapply(1:1e5, inside, logical(1)))
+vectorized  <- function() sum(u^2 + v^2 < 1)
+mark(with_loop(), with_vapply(), vectorized())[, c("expression", "median", "mem_alloc")]
+```
+
+- **Vectorized** means: one call, and the loop runs in **compiled code** over whole vectors.
+- `sapply()`, `vapply()` and `apply()` still call an R function for **every** element: the code is shorter, the speed is that of a loop.
+- The price is **memory**: every intermediate result, such as `u^2`, is a full vector.
+
+::: notes
+- The amount of arithmetic is the same in all three versions. What changes is how often the interpreter has to look up names, check types and call functions.
+- A loop is fine when each iteration does a lot of work, or when it runs only a few hundred times.
+:::
+
+## From Two Loops to One Formula
+
+All distances between the rows $\bx_1,\dots,\bx_n$ of a matrix $\bX$. Expand the square:
+
+$$d_{ij}^2=\|\bx_i-\bx_j\|^2=\|\bx_i\|^2+\|\bx_j\|^2-2\,\bx_i^\T\bx_j$$
+
+With $s_i=\|\bx_i\|^2$ this is one line for the **whole matrix**:
+
+$$\bD^{(2)} = \underbrace{\mathbf{s}\mathbf{1}^\T+\mathbf{1}\mathbf{s}^\T}_{\texttt{outer(s, s, "+")}}\;-\;2\underbrace{\bX\bX^\T}_{\texttt{tcrossprod(X)}}$$
+
+```{r}
+dist_vectorized <- function(X) {
+  s  <- rowSums(X^2)
+  D2 <- outer(s, s, "+") - 2 * tcrossprod(X)
+  sqrt(pmax(D2, 0))
+}
+```
+
+- Shapes: `X` is $n\times p$, `s` has length $n$, and `D2` is $n\times n$. **Check the shapes** before you run anything.
+
+::: question
+The loop needs about $3pn^2$ operations. How many does the formula need? So why is it faster?
+:::
+
+::: notes
+- tcrossprod needs about n^2 p operations (half of a full product, multiplications and additions), so the order is the same: O(n^2 p).
+- It is faster because three calls replace n^2 rounds of interpreted code, and because matrix multiplication libraries use the processor cache and its vector instructions well.
+- How to discover such formulas: write the entry (i, j), expand it, and look for terms that depend only on i, only on j, or are an inner product.
+:::
+
+## Same Arithmetic, Different Speed
+
+```{r}
+sizes  <- c(50, 100, 200, 400)
+median_time <- function(f, Z) as.numeric(mark(f(Z), min_time = 0.2)$median)
+timing <- sapply(sizes, function(n) {
+  Z <- matrix(rnorm(n * 5), n)
+  sapply(list(distances, use_dist, dist_vectorized), median_time, Z = Z)
+})
+```
+
+```{r}
+#| label: dist-plot
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.34
+#| out-width: 65%
+par(mar = c(4.5, 6, 0.5, 1)); cols <- c("#e36414", "#003366", "#F26BAA")
+matplot(sizes, t(timing) * 1000, log = "xy", type = "b", pch = 19, lty = 1, lwd = 5, cex = 1.6, col = cols, xaxt = "n",
+        yaxt = "n", xlab = "number of points n", ylab = "milliseconds (median)", cex.lab = 1.6)
+axis(1, at = sizes, cex.axis = 1.5); axis(2, at = 10^(-2:3), labels = c("0.01", "0.1", "1", "10", "100", "1000"), las = 1, cex.axis = 1.4)
+legend("topleft", c("two R loops", "dist(), in C", "linear algebra"), col = cols, lwd = 5, cex = 1.5, bty = "n")
+```
+
+- At $n=400$ the formula is about `r signif(timing[1, 4] / timing[3, 4], 1)` times faster than the loops. The lines are roughly parallel: vectorizing changes the **constant**, not the order $O(n^2)$ (Lecture 5).
+
+::: notes
+- With a multithreaded linear algebra library the gap is larger for large p.
+- dist() returns only the lower triangle. We convert to a full matrix for a fair comparison, and that costs time.
+:::
+
+## The Price: Cancellation
+
+```{r}
+set.seed(6018)
+P <- matrix(rnorm(200 * 3, sd = 0.01), 200) + 1e4      # small cloud, far from the origin
+s <- rowSums(P^2); D2 <- outer(s, s, "+") - 2 * tcrossprod(P)
+data.frame(smallest_square = min(D2), negative = sum(D2 < 0))
+```
+
+- We subtract $2\,\bx_i^\T\bx_j$ from $s_i+s_j$, both near $6\times10^{8}$ (Lecture 16). `pmax(D2, 0)` prevents the `NaN`, not the error.
+- Distances do not change when we **shift** all points. So center first:
+
+```{r}
+exact <- use_dist(P)
+rel_error <- function(D) max(abs(D - exact)) / max(exact)
+Pc <- scale(P, scale = FALSE)                          # subtract the column means
+c(raw = rel_error(dist_vectorized(P)), centered = rel_error(dist_vectorized(Pc)))
+```
+
+::: alert
+Fast code is a new **algorithm** with its own accuracy. Test it on **difficult** data too.
+:::
+
+::: notes
+- Centering is free (O(np)) and removes the problem unless the cloud itself is much wider than the distances of interest.
+- The package version centers the columns and sets the diagonal to zero.
+:::
+
+## Will It Fit in Memory?
+
+The full distance matrix has $n^2$ numbers of 8 bytes:
+
+```{r}
+n <- 10^(3:6)
+data.frame(n = format(n, big.mark = ",", scientific = FALSE),
+           gigabytes = format(8 * n^2 / 1e9, scientific = FALSE, drop0trailing = TRUE))
+```
+
+- A laptop has 16 to 32 GB. At $n=10^5$ the program usually **fails**: "cannot allocate vector".
+
+::: question
+For the report we need only the five nearest neighbors of each point. Do we need all $n^2$ distances in memory **at the same time**?
+:::
+
+::: fact
+The formula for one block of rows $B$ is the same: $\;\mathbf{s}_B\mathbf{1}^\T+\mathbf{1}\mathbf{s}^\T-2\,\bX_B\bX^\T$. It needs memory for $|B|\times n$ numbers only.
+:::
+
+::: notes
+- Everything still costs O(n^2 p) time. Blocks save memory, not operations.
+- Storing a matrix with mostly zeros is a different trick: sparse matrices, Lecture 20.
+:::
+
+## Work in Blocks
+
+```{r}
+nearest_blocked <- function(X, block = 500) {
+  n <- nrow(X); s <- rowSums(X^2); nn <- integer(n)
+  for (start in seq(1, n, by = block)) {
+    i  <- start:min(start + block - 1, n)
+    D2 <- outer(s[i], s, "+") - 2 * tcrossprod(X[i, , drop = FALSE], X)
+    D2[cbind(seq_along(i), i)] <- Inf               # a point is not its own neighbor
+    nn[i] <- max.col(-D2, ties.method = "first")    # column of the smallest value
+  }
+  nn
+}
+```
+
+```{r}
+D <- dist_vectorized(X); diag(D) <- Inf
+identical(nearest_blocked(X, block = 64), unname(apply(D, 1, which.min)))
+```
+
+- Compute a block, keep only what you need (one index per row), let the next block overwrite it.
+- `drop = FALSE` keeps a one-row block a matrix. Without it the code fails when the last block has a single row.
+
+::: notes
+- Ask for the test cases: block = 1, block larger than n, n not a multiple of the block size.
+- The same pattern works for files that are too large to read at once.
+:::
+
+## How Large Should a Block Be?
+
+```{r}
+#| label: block-table
+big     <- matrix(rnorm(4000 * 5), 4000)
+blocks  <- c(1, 10, 100, 1000, 4000)
+seconds <- sapply(blocks, function(b)
+  min(replicate(5, system.time(nearest_blocked(big, b))[["elapsed"]])))
+data.frame(block = blocks, seconds, one_block_MB = 8 * blocks * 4000 / 1e6)
+```
+
+- One row at a time: many interpreted rounds. Everything at once: much memory to move.
+- In this run the slowest block size takes `r signif(max(seconds) / min(seconds), 2)` times as long as the fastest. **Memory** differs by a factor of 4000, so choose for memory.
+
+::: tip
+**Vectorize** inside a block, **loop** over the blocks, **discard** what you do not need.
+:::
+
+::: notes
+- Timings vary from machine to machine, so the best block on this table is not a universal constant. Let students run it on their own laptops.
+- Blocks that fit in the processor cache (a few MB) are often the fastest.
+:::
+
+## The Order of Attack
+
+| | Question | Typical gain |
+|:---|:---------------------------------------------------------------|:-------------------|
+| **1** | Is the result correct, and do I have a slow reference to compare with? | your reputation |
+| **2** | Where is the time? (profile a realistic input) | hours of your life |
+| **3** | Is there a better **algorithm**, or work that is repeated? | unlimited |
+| **4** | Does R or a package already have it in compiled code? | 10 to 100 times |
+| **5** | Can I vectorize, preallocate, work in blocks? | 10 to 100 times |
+| **6** | Is there still a loop that nothing above can remove? Then C++. | 10 to 100 times |
+
+::: alert
+Stop as soon as it is fast enough. An hour of your time is worth many hours of computer time.
+:::
+
+- Step 6 is Thursday's lecture. Notice that it comes **last**.
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+A program runs for 100 minutes: 70 in `simulate()`, 20 in `write_results()`, 10 in `summarize()`.
+
+1. You make `simulate()` seven times faster. What is the new total time and the overall speedup? What is the largest speedup that you could ever get by improving `simulate()` alone?
+2. `write_results()` adds one row at a time to a table with `rbind()`. Explain why its time grows **quadratically** with the number of rows, and how to repair it.
+3. `summarize()` needs the nearest neighbor of each of 50,000 points. How much memory does the full distance matrix take? Describe an algorithm that works with 4 GB.
+4. How would you convince a colleague that your fast version is still **correct**?
+:::
+
+::: notes
+- 1. New total 10 + 30 = 40 minutes, speedup 2.5. The limit is 100 / 30 = 3.3.
+- 2. Row k copies the k - 1 rows before it: 1 + 2 + ... + n is about n^2 / 2 row copies. Collect the rows in a list, or preallocate, and bind once.
+- 3. 8 x 50000^2 = 2 x 10^10 bytes = 20 GB. Blocks of 1000 rows: 1000 x 50000 x 8 = 0.4 GB; compute the distances of the block to all points, keep the index of the minimum per row, discard the block.
+- 4. Keep the slow version as a reference, compare on many small random inputs and on edge cases, with a tolerance; check invariants (symmetry, zero diagonal).
+:::
+
+## Into the Package: `SciComp` 0.0.18
+
+::: checkpoint
+One function with two implementations moves into `R/lec18-distance.R`:
+
+- `pairwise_dist(X, method = c("loop", "vectorized"))`
+
+The slow loop stays in the package on purpose: it is the **reference** for the fast version.
+:::
+
+```{r}
+#| eval: false
+test_that("both methods agree with each other and with stats::dist", {
+  set.seed(18)
+  for (shift in c(0, 1e4)) {                          # easy and difficult data
+    X <- matrix(rnorm(60), 20) + shift
+    slow <- pairwise_dist(X, "loop")
+    expect_equal(pairwise_dist(X, "vectorized"), slow, tolerance = 1e-10)
+    expect_equal(slow, unname(as.matrix(dist(X))))
+  }
+})
+```
+
+- On Thursday the same function gets a third method, `"cpp"`, and the same tests will check it.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+
+def pairwise_dist(X):
+    """All distances between rows: linear algebra instead of two loops."""
+    X = X - X.mean(axis=0)                      # centering avoids cancellation
+    s = (X**2).sum(axis=1)
+    D2 = s[:, None] + s[None, :] - 2 * X @ X.T
+    np.fill_diagonal(D2, 0)
+    return np.sqrt(np.maximum(D2, 0))
+
+X = np.random.default_rng(6018).normal(size=(300, 5)) + 1e4
+D = pairwise_dist(X)
+print(D.shape, abs(D - D.T).max())
+```
+:::
+
+- `s[:, None] + s[None, :]` is `outer(s, s, "+")`. NumPy calls this **broadcasting**.
+- Tools: `%timeit` for benchmarks, `cProfile` for profiles. `scipy.spatial.distance.cdist` is the compiled version.
+- The full script, with blocks and a profile, is `python/18-profiling.py`.
+
+## Summary
+
+- **Benchmark** answers "how long?", **profile** answers "where?". Never optimize from a guess.
+- **Amdahl:** the untouched part limits the speedup. After every fix the bottleneck moves.
+- Growing objects copies them again and again: **preallocate**. R copies on modify.
+- **Vectorize** with linear algebra, check the accuracy, and use **blocks** when memory runs out.
+
+::: prep
+**Compiled code with Rcpp (Lecture 19).** Install a C++ compiler (Rtools on Windows, Xcode tools on a Mac; see the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html)) and check that `Rcpp::evalCpp("1 + 1")` returns 2. Be ready to answer:
+
+1. Give an example of a loop that cannot be replaced by a vectorized expression, and say why.
+2. In C++ the first element of a vector `x` with $n$ elements is `x[0]`. What is the last one?
+:::

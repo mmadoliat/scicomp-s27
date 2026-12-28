@@ -1,0 +1,892 @@
+---
+title: "Dynamic Programming I 🧩"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/09-dynamic-programming/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 9: Dynamic Programming I
+
+<h2> Recursion that solves the same problem again and again </h2>
+<h2> Memoization: write the answer down the first time </h2>
+<h2> Bottom-up tables and a recipe with six steps </h2>
+<h2> Coins, weighted jobs, and distances between DNA strings </h2>
+
+::: notes
+- Pacing (one 75-min lecture; Tuesday, so the first 10 minutes are the quiz): quiz ~10 | opening, Fibonacci, call-tree animation ~10 | memoization, tables, recipe ~11 | coins: table animation, code, validation ~11 | group activity and its check ~15 | weighted jobs and edit distance ~12 | package, Python, wrap-up ~6.
+- If time is short, skip "Which Barcode Did This Read Come From?" and assign it as reading. Next candidates: "Same Code, Longer Series" and "Count the Subproblems, Multiply by the Work" (the Python slide needs only one sentence).
+- "Explain It Without a Computer" is homework. Discuss the key in the next class.
+:::
+
+## Sixty Cents, Please
+
+In Lecture 7 we checked greedy change against this **brute force**: try every first coin, recurse on the rest.
+
+```{r}
+min_coins_brute <- function(amount, coins) {
+  if (amount == 0) return(0)
+  usable <- coins[coins <= amount]
+  if (length(usable) == 0) return(Inf)
+  1 + min(sapply(usable, function(cn) min_coins_brute(amount - cn, coins)))
+}
+seconds <- sapply(c(19, 22, 25), function(a)
+  system.time(min_coins_brute(a, c(1, 3, 4)))[["user.self"]])
+setNames(round(seconds, 2), c("19 cents", "22 cents", "25 cents"))      # CPU seconds
+```
+
+::: question
+Three more cents multiply the time by about four. Roughly how long would 60 cents take? Minutes, days, or longer?
+:::
+
+::: notes
+- 60 is 35 cents more than 25, so 35 / 3 = 11.7 factors of 4.24, which is about 2 x 10^7 times the last number. With 1.5 seconds for 25 cents this is about a year.
+- Exact call count: the number of calls satisfies T(a) = 1 + T(a-1) + T(a-3) + T(a-4), and T(60) is about 4.7 x 10^12. The growth factor per cent is the golden ratio 1.618, because x^4 - x^3 - x - 1 = (x^2 - x - 1)(x^2 + 1). The Fibonacci slides that follow are therefore not a toy: it is the same growth.
+- By the end of the lecture the same problem takes a fraction of a millisecond.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. recognize **overlapping subproblems** in a call tree;
+2. turn a slow recursion into a fast one with **memoization**;
+3. write a **bottom-up table** and state its time and memory cost;
+4. follow the recipe: subproblem, recurrence, base cases, order, answer, **traceback**;
+5. write a **recurrence for a new problem** on paper.
+
+::: alert
+Dynamic programming is not a table. It is the decision to **solve each subproblem once**. The table is only where the answers are kept.
+:::
+
+## The Smallest Example: Fibonacci
+
+$$F_0=0,\qquad F_1=1,\qquad F_n=F_{n-1}+F_{n-2}$$
+
+```{r}
+calls <- 0                               # a counter outside the function
+fib_naive <- function(n) {
+  calls <<- calls + 1
+  if (n <= 1) return(n)
+  fib_naive(n - 1) + fib_naive(n - 2)
+}
+count_calls <- function(n) { calls <<- 0; fib_naive(n); calls }
+sapply(c(F_5 = 5, F_10 = 10, F_15 = 15, F_20 = 20, F_25 = 25), count_calls)
+```
+
+- The code translates the definition word by word, and it is **correct**.
+- It needs $2F_{n+1}-1$ calls: the cost grows as fast as the **answer itself**.
+
+::: question
+To compute $F_{25}$ there are only 26 different questions to ask: $F_0,\dots,F_{25}$. So who makes all these calls?
+:::
+
+::: notes
+- Proof of the count by induction: T(n) = 1 + T(n-1) + T(n-2) = 1 + (2F_n - 1) + (2F_{n-1} - 1) = 2F_{n+1} - 1, with T(0) = T(1) = 1.
+- Answer to the question: the same few subproblems are asked thousands of times. The next slide shows it.
+:::
+
+## Same Question, Asked Again and Again
+
+```{r}
+#| label: calltree-anim
+#| opts.label: anim
+#| interval: 0.9
+#| fig-asp: 0.45
+#| fig-alt: Call trees of naive and memoized Fibonacci recursion growing side by side, one call per frame
+build_tree <- function(n, memo) {        # record the calls in the order they happen
+  k <- parent <- depth <- integer(0); type <- character(0); seen <- integer(0)
+  visit <- function(m, par, d) {
+    id <- length(k) + 1
+    k[id] <<- m; parent[id] <<- par; depth[id] <<- d
+    known <- m %in% seen
+    type[id] <<- if (!known) "new" else if (memo) "lookup" else "again"
+    if (m > 1 && !(memo && known)) { visit(m - 1, id, d + 1); visit(m - 2, id, d + 1) }
+    seen <<- union(seen, m)
+  }
+  visit(n, 0L, 0)
+  x <- numeric(length(k)); leaf <- 0
+  for (id in seq_along(k)) if (!id %in% parent) { leaf <- leaf + 1; x[id] <- leaf }
+  for (id in rev(seq_along(k))) if (id %in% parent) x[id] <- mean(x[parent == id])
+  data.frame(k, parent, depth, type, x)
+}
+draw_tree <- function(tr, upto, title) {
+  col <- c(new = "#003366", again = "#e36414", lookup = "#FFCC00")
+  plot(NULL, xlim = c(0.4, max(tr$x) + 0.6), ylim = c(-5.6, 0.4), axes = FALSE, xlab = "", ylab = "",
+       main = title, cex.main = 1.45)
+  s <- seq_len(upto)
+  e <- s[tr$parent[s] > 0]
+  if (length(e)) segments(tr$x[e], -tr$depth[e], tr$x[tr$parent[e]], -tr$depth[tr$parent[e]], col = "grey55", lwd = 2)
+  points(tr$x[s], -tr$depth[s], pch = 21, cex = 5.2, bg = col[tr$type[s]],
+         col = ifelse(s == upto, "#F26BAA", "white"), lwd = ifelse(s == upto, 5, 1))
+  text(tr$x[s], -tr$depth[s], tr$k[s], font = 2, cex = 1.5, col = ifelse(tr$type[s] == "lookup", "black", "white"))
+}
+tn <- build_tree(6, FALSE); tm <- build_tree(6, TRUE)
+verb <- c(new = "for the first time", again = "AGAIN", lookup = "from the cache")
+for (s in 1:25) {
+  layout(matrix(1:2, 1), widths = c(1.5, 1)); par(mar = c(0, 0.5, 3, 0.5))
+  draw_tree(tn, s, sprintf("Naive, call %d: F(%d) %s", s, tn$k[s],
+                           if (tn$type[s] == "new") "for the first time" else "computed AGAIN"))
+  legend("bottom", c("first time", "computed again", "read from the cache"), pch = 21, pt.cex = 2.6, cex = 1.35,
+         pt.bg = c("#003366", "#e36414", "#FFCC00"), bty = "n", horiz = TRUE)
+  m <- min(s, nrow(tm))
+  draw_tree(tm, m, if (s <= nrow(tm)) sprintf("Memoized, call %d: F(%d) %s", s, tm$k[s], verb[tm$type[s]])
+                   else sprintf("Memoized: done after %d calls", nrow(tm)))
+}
+```
+
+::: notes
+- Step through the first six calls by hand: both trees are identical while the recursion goes down the left edge. The difference starts when it comes back up.
+- Ask at the first orange node: where did we already see this question? Then ask how big the whole orange subtree under F(4) is (9 calls), and what replaces it on the right (one gold node).
+- Naive: 25 calls. Memoized: 11 calls, of which 7 do work and 4 are lookups. In general 2n - 1 calls for n at least 2.
+:::
+
+## Memoization: Look It Up, or Compute and Store
+
+```{r}
+fib_memo <- function(n) {
+  memo <- new.env()                      # one notebook shared by all the calls
+  f <- function(k) {
+    key <- as.character(k)
+    if (!is.null(memo[[key]])) return(memo[[key]])      # seen before: look it up
+    ans <- if (k <= 1) k else f(k - 1) + f(k - 2)
+    memo[[key]] <- ans                                  # first time: write it down
+    ans
+  }
+  f(n)
+}
+```
+
+```{r}
+data.frame(naive = fib_naive(20), memo = fib_memo(20), F_80 = fib_memo(80))
+```
+
+- Same recurrence, plus a few lines for the notebook. Only $2n-1$ calls instead of $2F_{n+1}-1$.
+- An **environment** is R's mutable container: every call to `f` sees and updates the **same** `memo`.
+- The notebook is created **inside** `fib_memo()`, so nothing survives between two computations.
+
+::: notes
+- Ask why not a plain list. Next slide.
+- F_80 = 23416728348467685 is larger than 2^53, so a double may no longer hold every such integer exactly. Leave that as a teaser for Lecture 16.
+:::
+
+## A Notebook Nobody Shares
+
+R copies a vector when a function changes it. The caller never sees the new version.
+
+```{r}
+fib_broken <- function(n, memo = rep(NA, n + 1)) {
+  calls <<- calls + 1
+  if (!is.na(memo[n + 1])) return(memo[n + 1])
+  ans <- if (n <= 1) n else fib_broken(n - 1, memo) + fib_broken(n - 2, memo)
+  memo[n + 1] <- ans                     # changes a local copy, then forgets it
+  ans
+}
+calls <- 0; value <- fib_broken(20)
+c(value = value, calls = calls, naive_calls = count_calls(20))
+```
+
+::: danger
+The answer is right, so every correctness test passes. Only a **count of the calls** shows that the memoization does nothing.
+:::
+
+- In Python the same code with a dictionary would work: all the calls would share **one** dictionary.
+
+::: notes
+- This is the most common memoization bug in R. Students who come from Python write it naturally.
+- Link to Lecture 3: test the property you care about. Here the property is the work, not the value.
+:::
+
+## Bottom-Up: No Recursion at All
+
+Answer the questions **from small to large**, so everything we need is already in the table.
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+fib_table <- function(n) {
+  tab <- numeric(n + 1)   # tab[k+1] = F_k
+  tab[2] <- 1
+  for (k in 2:n)
+    tab[k + 1] <- tab[k] + tab[k - 1]
+  tab[n + 1]
+}
+fib_table(25)
+```
+
+Time $O(n)$, memory $O(n)$.
+:::
+::: {.column width="50%"}
+```{r}
+fib_two <- function(n) {
+  a <- 0; b <- 1          # F_0, F_1
+  for (k in 2:n) {
+    new <- a + b
+    a <- b; b <- new
+  }
+  b
+}
+fib_two(25)
+```
+
+Time $O(n)$, memory $O(1)$.
+:::
+::::
+
+```{r}
+tryCatch(fib_memo(1e4), error = function(e) conditionMessage(e))     # depth limit
+```
+
+- **Top-down** follows the definition and skips questions that are never asked. **Bottom-up** has no depth limit, and it shows which old answers may be thrown away.
+
+::: notes
+- Both functions assume n is at least 2. The package version of every function checks such things, the slides do not.
+- The exact error message depends on the R version. The point is that the depth of the recursion is n, and R stops long before 10,000 nested calls.
+:::
+
+## The Recipe
+
+::: algo
+1. **Subproblem.** Say in one English sentence what the entry $V[j]$ means.
+2. **Recurrence.** What is the **last decision**? Express $V[j]$ through smaller subproblems, one term per option.
+3. **Base cases.** Which entries are known without any decision?
+4. **Order.** Fill the table so that every entry on the right-hand side is ready.
+5. **Answer.** Which entry (or which maximum over entries) solves the original problem?
+6. **Traceback.** Follow the winning options backward to recover the **solution**, not only its value.
+:::
+
+- **Cost** = (number of subproblems) $\times$ (work per subproblem).
+- It is valid when an optimal solution contains **optimal solutions of its subproblems** (optimal substructure). It pays off when the subproblems **overlap**.
+
+::: notes
+- Ask students to compare with merge sort in Lecture 8: optimal substructure yes, overlap no. The two halves never ask the same question, so a cache would stay useless.
+- Step 1 is where most exam answers go wrong. "V[j] is the best value" is not enough. "V[j] is the largest total value using only jobs 1 to j" is.
+:::
+
+# Minimum Coins
+
+## Applying the Recipe to Coins
+
+Coins $c_1,\dots,c_m$, amount $A$, use as few coins as possible.
+
+::: midi
+| Step | Minimum coins |
+|:------|:--------------------------------|
+| **Subproblem** | $C[a]$ = fewest coins that add up to exactly $a$, for $a=0,1,\dots,A$ |
+| **Recurrence** | the last coin is some $c\le a$; the rest is a smaller amount: $\;C[a]=1+\min\limits_{c\,\le\,a} C[a-c]$ |
+| **Base cases** | $C[0]=0$; and $C[a]=\infty$ when no coin leads to $a$ |
+| **Order** | $a=1,2,\dots,A$ |
+| **Answer** | $C[A]$ |
+| **Traceback** | store the winning last coin for each $a$; subtract it; repeat until 0 |
+:::
+
+::: question
+Greedy also subtracts one coin at a time. What does the DP do that greedy does not?
+:::
+
+::: notes
+- Greedy commits to one last coin. The DP compares all of them, and it can afford to do so because the smaller amounts are already solved.
+- Why is the substructure optimal? If the best way to pay a uses the coin c, then the other coins must be a best way to pay a - c. Otherwise swap in the better one and improve the total. It is the exchange idea of Lecture 7 again.
+:::
+
+## Filling the Table, One Amount at a Time
+
+```{r}
+#| label: coins-anim
+#| opts.label: anim
+#| interval: 1.8
+#| fig-asp: 0.42
+#| fig-alt: The minimum-coins table for coins 1, 3, 4 filling from amount 0 to 10, then the traceback from 10
+cset <- c(1, 3, 4); A <- 10
+C <- c(0, rep(NA, A)); last <- rep(NA, A + 1)
+draw_coins <- function(C, last, now = NA, from = NULL, win = NULL, title = "", path = NULL) {
+  par(mar = c(0.5, 5.5, 3, 0.5))
+  plot(NULL, xlim = c(-0.5, A + 0.5), ylim = c(-1.75, 3.1), axes = FALSE, xlab = "", ylab = "", main = title, cex.main = 1.7)
+  a <- 0:A
+  bg <- ifelse(is.na(C), "white", "#A7D5E8"); if (!is.na(now)) bg[now + 1] <- "#FFCC00"
+  if (!is.null(path)) bg[path + 1] <- "#FFCC00"
+  rect(a - 0.45, -0.4, a + 0.45, 0.4, col = bg, border = "#003366", lwd = 2)
+  text(a, 0, ifelse(is.na(C), "", C), cex = 2, font = 2)
+  text(a, -0.72, a, cex = 1.5, col = "grey40"); text(a, -1.35, ifelse(is.na(last), "", last), cex = 1.7, col = "#e36414", font = 2)
+  text(-0.75, c(0, -0.72, -1.35), c("C[a]", "amount a", "last coin"), xpd = NA, pos = 2, cex = 1.4, col = c("black", "grey40", "#e36414"))
+  for (f in from) {
+    th <- seq(0, pi, length.out = 40); r <- (now - f) / 2; h <- 0.55 + 0.45 * (now - f)
+    best <- f %in% win
+    lines((now + f) / 2 + r * cos(th), 0.45 + h * sin(th), lwd = if (best) 6 else 3, col = if (best) "#003366" else "grey65")
+  }
+  if (is.null(path)) for (f in from) {
+    lab <- sprintf("coin %d: %g + 1", now - f, C[f + 1]); xm <- (now + f) / 2; ym <- 0.95 + 0.45 * (now - f) + 0.05
+    wd <- strwidth(lab, cex = 1.35, font = 2) / 2 + 0.06
+    rect(xm - wd, ym - 0.13, xm + wd, ym + 0.13, col = "white", border = NA)
+    text(xm, ym, lab, cex = 1.35, font = if (f %in% win) 2 else 1)
+  }
+}
+draw_coins(C, last, now = 0, title = "Base case: amount 0 needs 0 coins")
+for (a in 1:A) {
+  from <- a - cset[cset <= a]; val <- C[from + 1] + 1
+  C2 <- C; C2[a + 1] <- min(val); win <- from[which.min(val)]
+  last[a + 1] <- a - win
+  draw_coins(C2, last, a, from, win, sprintf("C[%d] = 1 + min(%s) = %g", a, paste(C[from + 1], collapse = ", "), min(val)))
+  C <- C2
+}
+a <- A; path <- A
+while (a > 0) {
+  b <- a - last[a + 1]
+  draw_coins(C, last, a, from = b, win = b, path = path, title = sprintf("Traceback: at %d the last coin was %d, go to %d", a, last[a + 1], b))
+  path <- c(path, b); a <- b
+}
+```
+
+::: notes
+- Stop at amount 6. The three candidates are 1 + C[5], 1 + C[3], 1 + C[2]. Greedy would take the coin 4 (from 2) and pay 3 coins. The table picks the coin 3 and pays 2.
+- Stop at the end: the traceback reads only the orange row. Without this row we would know that 10 cents need 3 coins, but not which ones.
+- Ask: how many arrows are there in total? About (number of amounts) x (number of coins). That is the running time.
+:::
+
+## The Same Table in R
+
+```{r}
+coin_table <- function(amount, coins) {
+  C <- c(0, rep(Inf, amount))            # C[a + 1] = fewest coins for amount a
+  last <- integer(amount)                # last[a]  = last coin in a best answer
+  for (a in seq_len(amount)) for (cn in coins[coins <= a])
+    if (1 + C[a - cn + 1] < C[a + 1]) {
+      C[a + 1] <- 1 + C[a - cn + 1]
+      last[a] <- cn
+    }
+  list(C = C, last = last)
+}
+sapply(coin_table(10, c(1, 3, 4)), paste, collapse = " ")
+```
+
+- Time $O(A\,m)$ for $m$ coins, memory $O(A)$.
+- R counts from 1, so amount $a$ lives in position $a+1$. Most bugs in table code are off by one, so write the meaning of each vector in a comment.
+
+## From the Value Back to the Coins
+
+The table says how **many** coins. The vector `last` says **which** ones.
+
+```{r}
+min_coins <- function(amount, coins) {
+  tab <- coin_table(amount, coins); a <- amount; used <- integer(0)
+  if (is.infinite(tab$C[amount + 1])) return(list(value = Inf, solution = NULL))
+  while (a > 0) { used <- c(used, tab$last[a]); a <- a - tab$last[a] }
+  list(value = tab$C[amount + 1], solution = used)
+}
+str(min_coins(6, c(1, 3, 4)))
+min_coins(6, c(4, 5))$value                    # 4 and 5 cannot pay 6
+```
+
+::: question
+Suppose we did not store `last`. Can you still recover the coins from `C` alone? What would it cost?
+:::
+
+::: notes
+- Yes: at amount a, look for a coin c with C[a - c] = C[a] - 1. This costs O(m) per step instead of O(1), and saves the memory of one vector. The knapsack traceback on Thursday works this way.
+- Compare with greedy on (3, 4): greedy returned NULL for 6 although 3 + 3 works. Our DP returns Inf only when there is really no solution.
+:::
+
+## Is It Right, and Is It Fast?
+
+```{r}
+set.seed(6000)
+agree <- replicate(200, {
+  coins  <- sort(sample(1:9, 3))                       # random coin system
+  amount <- sample(0:14, 1)
+  ans    <- min_coins(amount, coins)
+  c(value = ans$value == min_coins_brute(amount, coins),
+    coins = is.null(ans$solution) || sum(ans$solution) == amount)
+})
+rowMeans(agree)
+```
+
+```{r}
+c(sixty_cents  = system.time(min_coins(60, c(1, 3, 4)))[["elapsed"]],
+  hundred_thousand = system.time(k <- min_coins(1e5, c(1, 3, 4)))[["elapsed"]])
+```
+
+- Two checks per instance: the **value** agrees with brute force, and the **coins** add up to the amount.
+- The brute force of the first slide stays useful. It moves from the solution to the **tests**.
+
+::: notes
+- The second check matters: a wrong traceback with a right value is a common bug, and a value-only test misses it.
+- Compare with the opening slide: 60 cents went from about a year to less than a hundredth of a second, with the same recurrence.
+:::
+
+## Group Activity: Cut a Time Series Into Flat Pieces
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of three (in a pair, share the calculation): a **definer**, a **skeptic**, and a **calculator**.
+
+The mean of a signal $y_1,\dots,y_n$ jumps now and then. Cut the series into **consecutive pieces**. A piece $y_i,\dots,y_j$ costs $S(i,j)=\sum_{t=i}^{j}(y_t-\bar y_{ij})^2$ plus a penalty $\beta=3$, where $\bar y_{ij}$ is the mean of the piece. Minimize the total. All $S(i,j)$ are in the table.
+
+1. **Definer:** say what $V[j]$ means. Where can the **last piece** start? Write the recurrence.
+2. **Skeptic:** which entries does $V[j]$ need? How many subproblems, and how much work for each?
+3. **Calculator:** fill $V[1],\dots,V[5]$ for $y=(1,3,8,8,2)$ and trace back the pieces.
+:::
+
+::: small
+| $S(i,j)$ | $j=1$ | 2 | 3 | 4 | 5 |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| $i=1$ | 0 | 2 | 26 | 38 | 45.2 |
+| $i=2$ | | 0 | 12.5 | 16.7 | 30.8 |
+| $i=3$ | | | 0 | 0 | 24 |
+| $i=4$ | | | | 0 | 18 |
+| $i=5$ | | | | | 0 |
+:::
+
+::: notes
+- V[j] = smallest total cost of cutting y_1, ..., y_j. V[0] = 0. V[j] = min over i = 1..j of V[i-1] + S(i, j) + beta.
+- Values: V[1] = 3, V[2] = 5, V[3] = 8, V[4] = 8, V[5] = 11. Pieces {1, 3}, {8, 8}, {2}.
+- Common first attempt: "V[j] = best number of pieces". The state must carry the cost, not the count. Another one: the recurrence looks only at the previous observation. Ask them where the last piece starts, and let them see that every start is possible.
+- Skeptic: n subproblems, up to n options each, so O(n^2) table entries read, given S.
+- The penalty matters: with beta = 0 every observation is its own piece and the cost is 0.
+:::
+
+## Checking the Activity With Code
+
+```{r}
+S <- function(y, i, j) sum((y[i:j] - mean(y[i:j]))^2)
+```
+
+```{r}
+cut_series <- function(y, beta) {              # V[j + 1] = lowest cost for y[1..j]
+  n <- length(y); V <- numeric(n + 1); start <- integer(n)
+  for (j in 1:n) {
+    cost     <- sapply(1:j, function(i) V[i] + S(y, i, j) + beta)
+    start[j] <- which.min(cost); V[j + 1] <- min(cost)
+  }
+  j <- n; first <- integer(0)
+  while (j > 0) { first <- c(start[j], first); j <- start[j] - 1 }   # traceback
+  list(V = V[-1], first = first)
+}
+```
+
+```{r}
+str(cut_series(c(1, 3, 8, 8, 2), beta = 3))
+```
+
+- Three pieces, starting at positions 1, 3 and 5: $\{1,3\}$, $\{8,8\}$, $\{2\}$.
+
+::: notes
+- Walk through V[3] with the class: the last piece {8} alone costs V[2] + 0 + 3 = 8, the piece {3, 8} costs V[1] + 12.5 + 3 = 18.5, and all three together cost 26 + 3 = 29.
+- The traceback jumps from j to start[j] - 1, the end of the previous piece.
+:::
+
+## Same Code, Longer Series
+
+```{r}
+#| label: changepoints
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.36
+#| out-width: 92%
+set.seed(6000); y <- rnorm(160, rep(c(0, 3, 1, 4), c(50, 30, 45, 35)))
+fit <- cut_series(y, beta = 2 * log(160)); from <- fit$first; to <- c(from[-1] - 1, 160)
+par(mar = c(4, 4.5, 0.5, 0.5)); plot(y, pch = 16, col = "#A7D5E8", cex = 1.3, xlab = "time", ylab = "y", cex.lab = 1.4, cex.axis = 1.3)
+segments(from - 0.5, mapply(function(a, b) mean(y[a:b]), from, to), to + 0.5, lwd = 6, col = "#e36414")
+abline(v = c(50, 80, 125) + 0.5, lty = 2, col = "#003366", lwd = 2)
+```
+
+- 160 simulated values. Orange: the optimal pieces. Dashed: the true change points.
+- There are $2^{159}$ ways to cut this series, and the DP finds the best one **exactly**.
+
+::: notes
+- The optimal cut is exact for the criterion. Whether the criterion finds the true change points is a statistical question. The penalty 2 log(n) is a common default for noise variance 1.
+- This is the "optimal partitioning" algorithm behind change-point software.
+:::
+
+# Jobs With Values, Strings With Errors
+
+## Lecture 7's Open Problem: Jobs With Values
+
+Sort by finish time. $V[j]$ = best value using only jobs $1..j$; $p(j)$ = number of jobs finished by $s_j$.
+
+$$V[j]=\max\{\,\underbrace{V[j-1]}_{\text{leave job } j},\;\; \underbrace{w_j+V[p(j)]}_{\text{take job } j}\,\},\qquad V[0]=0.$$
+
+```{r}
+weighted_schedule <- function(start, finish, w) {
+  o <- order(finish); start <- start[o]; finish <- finish[o]; w <- w[o]
+  p <- findInterval(start, finish)            # how many jobs finish by start[j]?
+  V <- numeric(length(w) + 1)                 # V[j + 1] = best value with jobs 1..j
+  for (j in seq_along(w)) V[j + 1] <- max(V[j], w[j] + V[p[j] + 1])
+  V[length(V)]
+}
+weighted_schedule(start = c(0, 5, 1), finish = c(4, 9, 8), w = c(3, 3, 20))
+```
+
+- Greedy earned 6 on this instance. "Take it or leave it" is compared for **every** job, in $O(n\log n)$.
+
+::: question
+Traceback in words: at job $j$, how do you know whether it was taken? Where do you go next?
+:::
+
+::: notes
+- Traceback: if V[j] = V[j-1], job j can be left out, go to j - 1. Otherwise job j was taken, go to p(j). The Python file has the full version.
+- This keeps the promise of Lecture 7. The same take-or-leave idea with a capacity is the knapsack problem on Thursday.
+- p(j) works because the jobs are sorted by finish time: the jobs compatible with j among 1..j-1 are exactly the first p(j) ones.
+- Sorting and findInterval cost O(n log n), the loop is O(n).
+:::
+
+## How Different Are Two DNA Strings?
+
+```{r}
+#| echo: false
+s1 <- "GATTACA"; s2 <- "GTTACGA"
+chars <- function(s) strsplit(s, "")[[1]]
+ham <- sum(chars(s1) != chars(s2))
+```
+
+:::: {.columns}
+::: {.column width="48%"}
+**Compare by position**
+
+```
+G A T T A C A
+G T T A C G A
+  x   x x x     
+```
+
+`r ham` mismatches (Hamming distance).
+:::
+::: {.column width="48%"}
+**Allow insertions and deletions**
+
+```
+G A T T A C - A
+G - T T A C G A
+  x         x
+```
+
+`r drop(utils::adist(s1, s2))` edits: delete an A, insert a G.
+:::
+::::
+
+- **Edit distance**: the fewest insertions, deletions and substitutions that turn string $a$ into string $b$.
+- Subproblem: $D[i,j]$ = edit distance between the first $i$ letters of $a$ and the first $j$ letters of $b$. The **last column** of the alignment has three options:
+
+$$D[i,j]=\min\{\;\underbrace{D[i-1,j-1]+[a_i\ne b_j]}_{\text{match or substitute}},\;\; \underbrace{D[i-1,j]+1}_{\text{delete } a_i},\;\; \underbrace{D[i,j-1]+1}_{\text{insert } b_j}\;\}$$
+
+::: notes
+- Ask for the base cases before showing the code: D[i, 0] = i (delete everything) and D[0, j] = j (insert everything).
+- [a_i != b_j] is 1 if the letters differ and 0 otherwise.
+- Why the last column: the letters before the last column form an alignment of two shorter prefixes, and it must be optimal.
+:::
+
+## Two Indices, One Table
+
+:::: {.columns}
+::: {.column width="57%"}
+```{r}
+edit_table <- function(a, b) {
+  a <- chars(a); m <- length(a)      # letters
+  b <- chars(b); n <- length(b)
+  D <- matrix(0, m + 1, n + 1)
+  D[, 1] <- 0:m; D[1, ] <- 0:n
+  for (i in 1:m) for (j in 1:n) D[i+1, j+1] <-
+    min(D[i, j] + (a[i] != b[j]),    # substitute
+        D[i, j+1] + 1,               # delete
+        D[i+1, j] + 1)               # insert
+  D
+}
+```
+
+```{r}
+chars <- function(s) strsplit(s, "")[[1]]
+edit_distance <- function(a, b)
+  tail(c(edit_table(a, b)), 1)
+c(ours = edit_distance(s1, s2),
+  base_R = drop(adist(s1, s2)))
+```
+:::
+::: {.column width="43%"}
+```{r}
+#| label: edit-table
+#| echo: false
+#| fig-width: 7.4
+#| fig-asp: 1
+#| out-width: 86%
+D <- edit_table(s1, s2); la <- chars(s1); lb <- chars(s2)
+i <- length(la); j <- length(lb); path <- rbind(c(i, j))
+while (i > 0 || j > 0) {
+  if (i > 0 && j > 0 && D[i + 1, j + 1] == D[i, j] + (la[i] != lb[j])) { i <- i - 1; j <- j - 1 }
+  else if (i > 0 && D[i + 1, j + 1] == D[i, j + 1] + 1) i <- i - 1 else j <- j - 1
+  path <- rbind(path, c(i, j))
+}
+par(mar = c(0.2, 2.5, 2.8, 0.2))
+plot(NULL, xlim = c(-0.5, length(lb) + 0.5), ylim = c(length(la) + 0.5, -0.5), axes = FALSE, xlab = "", ylab = "", asp = 1)
+for (r in 0:length(la)) for (cc in 0:length(lb)) {
+  on <- any(path[, 1] == r & path[, 2] == cc)
+  rect(cc - 0.5, r - 0.5, cc + 0.5, r + 0.5, col = if (on) "#FFCC00" else if (r == 0 || cc == 0) "#E0E0E0" else "white", border = "grey60")
+  text(cc, r, D[r + 1, cc + 1], cex = 1.9, font = if (on) 2 else 1)
+}
+mtext(c("-", lb), 3, at = 0:length(lb), line = 0.2, cex = 2, font = 2, col = "#003366")
+mtext(c("-", la), 2, at = 0:length(la), line = 0.6, cex = 2, font = 2, col = "#003366", las = 1)
+```
+
+::: midi
+Gold: diagonal = match or substitute, down = delete, right = insert. Cost $O(mn)$.
+:::
+:::
+::::
+
+
+::: notes
+- Read the path from the bottom right to the top left. Every diagonal step that does not change the value is a match.
+- adist() is in the utils package and uses the same algorithm in C. In Lecture 19 we may write our own C++ version.
+:::
+
+## Which Barcode Did This Read Come From?
+
+A sequencer reads 12-letter **barcodes** that identify samples. Each read has two random errors. Assign it to the nearest barcode.
+
+```{r}
+#| echo: false
+dna <- c("A", "C", "G", "T")
+read_with_errors <- function(code, k = 2) {      # k random edits, then keep 12 letters
+  x <- chars(code)
+  for (e in 1:k) {
+    i <- sample(length(x), 1)
+    x <- switch(sample(3, 1), replace(x, i, sample(setdiff(dna, x[i]), 1)), x[-i], append(x, sample(dna, 1), i - 1))
+  }
+  paste(c(x, sample(dna, k, TRUE))[1:12], collapse = "")
+}
+hamming <- function(a, b) sum(chars(a) != chars(b))
+```
+
+```{r}
+set.seed(6000)
+barcodes <- replicate(8, paste(sample(dna, 12, TRUE), collapse = ""))
+truth <- sample(8, 300, replace = TRUE)
+reads <- sapply(barcodes[truth], read_with_errors)      # substitute, delete, or insert
+nearest <- function(d) sapply(reads, function(r)
+  which.min(sapply(barcodes, function(b) d(r, b))))
+c(hamming = mean(nearest(hamming) == truth),
+  edit    = mean(nearest(edit_distance) == truth))
+```
+
+- One deleted letter shifts **everything** after it, so position-by-position comparison sees many errors.
+- Same classifier, same data. Only the **distance** changed: the algorithm carries the scientific knowledge about the errors.
+
+::: notes
+- The read keeps length 12: after a deletion the sequencer continues into the next letters, which are random here.
+- 300 reads x 8 barcodes x 144 table entries is about 350,000 entries. In pure R this takes about a second.
+:::
+
+## Count the Subproblems, Multiply by the Work
+
+::: midi
+| Problem | Subproblem | Number of subproblems | Work for each | Total |
+|:-----------|:--------|:-------:|:------:|:---------:|
+| Fibonacci | $F_k$ | $n$ | $O(1)$ | $O(n)$ |
+| Minimum coins | amount $a$ | $A$ | $O(m)$ | $O(Am)$ |
+| Weighted jobs | jobs $1..j$ | $n$ | $O(1)$ | $O(n)$ after sorting |
+| Flat pieces (given all $S(i,j)$) | series $1..j$ | $n$ | $O(n)$ | $O(n^2)$ |
+| Edit distance | prefixes $(i,j)$ | $mn$ | $O(1)$ | $O(mn)$ |
+:::
+
+::: question
+Our `cut_series()` recomputes every $S(i,j)$ from scratch in $O(n)$ time. What is its true cost, and how could you repair it?
+:::
+
+- **Divide and conquer** (Lecture 8) splits into **separate** subproblems. **DP** is for subproblems that are **shared**.
+
+::: notes
+- True cost: n^2 / 2 pairs, O(n) for each, so O(n^3). Repair with prefix sums: S(i, j) = Q_j - Q_{i-1} - (P_j - P_{i-1})^2 / (j - i + 1), where P and Q are the cumulative sums of y and y^2. Then each S costs O(1). (Numerically one centers y first: Lecture 16.)
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+A field has $n$ plots in one row, with expected yields $y_1,\dots,y_n>0$. Harvesting a plot damages its two neighbors, so you may **not** harvest two adjacent plots. Maximize the total yield.
+
+1. Describe the **search space**. What does one element look like?
+2. "Harvest the best remaining plot first" is a greedy rule. Show on $y=(3,8,6,1,9,2)$ that it can fail.
+3. Define a **subproblem** in one sentence. Give the recurrence, the base cases and the order.
+4. Fill the table for the same $y$ and **trace back** the chosen plots.
+5. How would you **test** an implementation?
+:::
+
+::: notes
+- V[j] = largest total yield using only plots 1..j. V[0] = 0, V[1] = y_1, V[j] = max(V[j-1], y_j + V[j-2]).
+- Table: 0, 3, 8, 9, 9, 18, 18. Traceback: skip 6, take 5, take 3, take 1. Total 18.
+- Greedy takes 9 (plot 5), then 8 (plot 2), and then everything else is blocked: 17.
+- A complete answer names the representation, the recurrence, the traceback, and the validation (brute force over all subsets for small n, both value and feasibility).
+:::
+
+## Into the Package: `SciComp` 0.0.9
+
+::: checkpoint
+Two functions and their tests move from today's slides into `R/lec09-dp.R`:
+
+- `min_coins(amount, coins)` returns `list(value, solution)`
+- `edit_distance(a, b)` returns one number
+:::
+
+```{r}
+#| eval: false
+test_that("min_coins agrees with brute force, and its coins add up", {
+  set.seed(1)
+  for (i in 1:100) {
+    coins <- sample(1:9, 3); amount <- sample(0:14, 1)
+    ans <- min_coins(amount, coins)
+    expect_equal(ans$value, coins_brute(amount, coins))
+    if (is.finite(ans$value)) expect_equal(sum(ans$solution), amount)
+  }
+})
+```
+
+- `edit_distance()` is tested against `utils::adist()`, an **independent implementation**.
+
+## The Same Idea in Python
+
+::: midi
+```python
+from functools import lru_cache
+
+def min_coins_memo(amount, coins):
+    """Fewest coins for `amount`: the brute-force recursion plus one decorator."""
+    @lru_cache(maxsize=None)
+    def best(a):
+        if a == 0:
+            return 0
+        return 1 + min((best(a - c) for c in coins if c <= a), default=float("inf"))
+    return best(amount)
+
+print(min_coins_memo(60, (1, 3, 4)))        # 15
+```
+:::
+
+- `lru_cache` is memoization in one line: it stores every (argument, result) pair in a dictionary.
+- The bottom-up version with traceback, weighted jobs and edit distance are in `python/09-dynamic-programming.py`.
+
+## Summary
+
+- A slow recursion often asks a **few** questions **many** times. Draw the call tree to see it.
+- **Memoization** stores answers on the way down; **bottom-up** fills a table from small to large.
+- The recipe: subproblem, recurrence, base cases, order, answer, **traceback**.
+- Cost = subproblems $\times$ work per subproblem.
+- Test the **value** against brute force and the **solution** for feasibility.
+
+::: prep
+**The knapsack problem (Lecture 10).** Read the "Subset Sum" section of the dynamic programming chapter linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. A backpack holds 7 kg. Why is "the best value using items 1 to $i$" **not** enough as a subproblem?
+2. Three items weigh 1, 3 and 4 kg and each can be packed once. In how many ways can you fill exactly 4 kg?
+:::

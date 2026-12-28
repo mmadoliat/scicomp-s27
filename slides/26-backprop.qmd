@@ -1,0 +1,809 @@
+---
+title: "Backpropagation 🔁"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/26-backprop/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 26: Backpropagation
+
+<h2> The chain rule of Lecture 25, one matrix at a time </h2>
+<h2> The gradient of softmax and cross-entropy is $\mathbf{P}-\mathbf{Y}$ </h2>
+<h2> Three products per layer, and shapes that check themselves </h2>
+<h2> Training a real network, and watching it learn </h2>
+
+::: notes
+- Pacing (Tuesday, the first 10 minutes are the quiz): quiz ~10 | opening and P - Y ~10 | one layer backward, shapes, hand example ~14 | code and cost ~9 | group activity with check ~13 | one step, training loop, animation ~12 | dead units, wrap-up ~7.
+- This plan leaves out three slides: assign "Measure It", "Update Too Early, Pay Later" and "What Did It Learn? New Coordinates" as reading. "Explain It Without a Computer" is practice for home.
+- Functions from Lectures 24 and 25 are loaded silently at the top of the deck. They are the same code as in those decks.
+:::
+
+```{r}
+#| echo: false
+relu <- function(z) pmax(z, 0)
+nn_init <- function(sizes, seed = NULL) {
+  if (!is.null(seed)) set.seed(seed)
+  lapply(seq_len(length(sizes) - 1), function(l) {
+    d_in <- sizes[l]; d_out <- sizes[l + 1]
+    list(W = matrix(rnorm(d_in * d_out, sd = sqrt(2 / d_in)), d_in, d_out), b = numeric(d_out))
+  })
+}
+nn_forward <- function(net, X) {
+  n_layers <- length(net)
+  A <- c(list(X), vector("list", n_layers)); Z <- vector("list", n_layers)
+  for (l in 1:n_layers) {
+    Z[[l]] <- A[[l]] %*% net[[l]]$W + rep(net[[l]]$b, each = nrow(X))
+    A[[l + 1]] <- if (l < n_layers) relu(Z[[l]]) else Z[[l]]
+  }
+  list(output = A[[n_layers + 1]], cache = list(A = A, Z = Z))
+}
+softmax <- function(Z) {
+  if (is.vector(Z)) Z <- matrix(Z, nrow = 1)
+  E <- exp(Z - apply(Z, 1, max))
+  E / rowSums(E)
+}
+cross_entropy_scores <- function(Z, y) {
+  m <- apply(Z, 1, max)
+  mean(m + log(rowSums(exp(Z - m))) - Z[cbind(seq_along(y), y)])
+}
+```
+
+## Two Spirals, 354 Knobs
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+make_spirals <- function(n, sd = 0.06) {
+  y <- rep(1:2, length.out = n)
+  r <- sqrt(runif(n, 0.02, 1))
+  angle <- 2.5 * pi * r + pi * (y - 1)
+  X <- r * cbind(cos(angle), sin(angle))
+  list(X = X + rnorm(2 * n, sd = sd), y = y)
+}
+set.seed(6026)
+train <- make_spirals(300)
+test  <- make_spirals(1000)
+```
+
+- A line gets `r round(100 * mean((fitted(glm((train$y == 2) ~ train$X, family = binomial)) > 0.5) == (train$y == 2)))`% of the training cases right.
+- Network: sizes 2, 16, 16, 2: **354 parameters**.
+:::
+::: {.column width="50%"}
+```{r}
+#| label: spirals
+#| echo: false
+#| fig-width: 7.5
+#| fig-asp: 0.92
+#| out-width: 77%
+cls_col <- c("#003366", "#e36414")
+par(mar = c(4.5, 4.8, 2.5, 1))
+plot(train$X, col = cls_col[train$y], pch = c(19, 4)[train$y], cex = 1.4, lwd = 2.5, asp = 1, xlab = "x1", ylab = "x2",
+     main = "Two classes, 300 cases", cex.lab = 1.5, cex.axis = 1.4, cex.main = 1.6)
+```
+:::
+::::
+
+::: question
+Every step of gradient descent needs the slope in **all 354 directions**. How many forward passes is that with finite differences, for 1,000 steps?
+:::
+
+::: notes
+- Two loss evaluations per parameter (central differences): 2 * 354 * 1000 = 708,000 forward passes. Our network is tiny. For a million parameters the idea is hopeless.
+- Today: all derivatives for the price of about three forward passes, whatever the number of parameters.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. derive $\partial L/\partial\bZ=(\mathbf{P}-\mathbf{Y})/n$ for softmax with cross-entropy;
+2. state the **three products** of the backward pass for one layer, and check them by their **shapes**;
+3. run backpropagation **by hand** for one case through a tiny network;
+4. explain why the backward pass costs about as much as **two forward passes**;
+5. recognize **dead units** and **vanishing gradients**.
+
+::: alert
+Nothing new in calculus today. It is reverse mode from Lecture 25, with a **matrix** in every node.
+:::
+
+## Where Does the Backward Pass Start?
+
+One case with scores $z_1,\dots,z_K$ and true class $y$. From Lecture 25, $\ell=\log\sum_j e^{z_j}-z_y$. Differentiate:
+
+$$\frac{\partial \ell}{\partial z_k}=\frac{e^{z_k}}{\sum_j e^{z_j}}-\mathbf{1}\{k=y\}=p_k-y_k,\qquad (y_1,\dots,y_K)=\text{one-hot row of the true class}$$
+
+For a batch with **average** loss, all cases at once: $\;\displaystyle \mathbf{D}^{(\text{last})}=\frac{\partial L}{\partial \bZ^{(\text{last})}}=\frac1n(\mathbf{P}-\mathbf{Y})$
+
+```{r}
+P <- softmax(rbind(c(2, 1, -1), c(0, 0, 0)))
+Y <- diag(3)[c(1, 3), ]                      # one-hot rows for the classes 1 and 3
+round(P - Y, 3)
+```
+
+- **Predicted minus observed**, like the residual in regression. Every row sums to zero.
+- A negative entry says: raise this score. A confident correct prediction has a row of almost zeros and teaches the network very little.
+
+::: notes
+- Same form as in linear regression with squared error, up to a factor 2. That is no accident: both are generalized linear models with their canonical link.
+- Ask: which of the two cases will move the weights more? The second one, with entries 1/3, 1/3, -2/3.
+:::
+
+# One Layer, Backward
+
+## Three Products per Layer
+
+Let $\mathbf{D}^{(l)}=\partial L/\partial\bZ^{(l)}$ (a bar in Lecture 25), the same shape as $\bZ^{(l)}$: one row per case, one column per unit. Forward, layer $l$ computed
+
+$$z_{ij}=\sum_k a_{ik}\,w_{kj}+b_j \qquad\text{(case $i$, unit $j$, input $k$)}$$
+
+::: midi
+| We want | Paths to the loss | Sum over the paths | Matrix form |
+|:--|:--|:--|:--|
+| $\partial L/\partial w_{kj}$ | through $z_{ij}$ for **every case** $i$ | $\sum_i a_{ik}\,d_{ij}$ | $\mathbf{A}^{(l-1)\T}\,\mathbf{D}^{(l)}$ |
+| $\partial L/\partial b_{j}$ | through $z_{ij}$ for **every case** $i$ | $\sum_i d_{ij}$ | column sums of $\mathbf{D}^{(l)}$ |
+| $\partial L/\partial a_{ik}$ | through $z_{ij}$ for **every unit** $j$ | $\sum_j d_{ij}\,w_{kj}$ | $\mathbf{D}^{(l)}\,\bW^{(l)\T}$ |
+:::
+
+Then through the ReLU of the layer below, an elementwise **gate**:
+
+$$\mathbf{D}^{(l-1)}=\big(\mathbf{D}^{(l)}\,\bW^{(l)\T}\big)\odot\mathbf{1}\{\bZ^{(l-1)}>0\}$$
+
+::: alert
+Multiply along paths, **add over paths**. The matrix products do the adding.
+:::
+
+::: notes
+- Spend time here. Let a student explain the first row: the weight from input k to unit j is used once for each case, so it has n paths to the loss.
+- The symbol with the circle is the elementwise product, `*` in R.
+:::
+
+## Shapes Check Themselves
+
+**A gradient has the shape of the thing it belongs to.** With $n=50$ cases and a layer $l$ with 16 inputs and 3 units:
+
+:::: {.columns}
+::: {.column width="52%"}
+| Quantity | Shape |
+|:--|:-:|
+| $\mathbf{A}^{(l-1)}$ | $50\times16$ |
+| $\bW^{(l)}$ and $\partial L/\partial\bW^{(l)}$ | $16\times3$ |
+| $\mathbf{b}^{(l)}$ and $\partial L/\partial\mathbf{b}^{(l)}$ | $3$ |
+| $\bZ^{(l)}$ and $\mathbf{D}^{(l)}$ | $50\times3$ |
+| passed back: $\partial L/\partial\mathbf{A}^{(l-1)}$ | $50\times16$ |
+:::
+::: {.column width="48%"}
+There is only **one way** to multiply:
+
+$$\underset{16\times 3}{\frac{\partial L}{\partial\bW}}=\underset{16\times50}{\mathbf{A}^{\T}}\;\underset{50\times3}{\mathbf{D}}$$
+
+$$\underset{50\times 16}{\frac{\partial L}{\partial\mathbf{A}}}=\underset{50\times3}{\mathbf{D}}\;\underset{3\times16}{\bW^{\T}}$$
+:::
+::::
+
+- If you forget the formulas in an exam, write the shapes and the formulas come back.
+
+::: danger
+Correct shapes are **necessary, not sufficient**. A missing ReLU gate, a missing $1/n$ or a wrong sign all have perfect shapes. Lecture 27 finds those.
+:::
+
+## One Case by Hand
+
+The catalyst network of Lecture 24, input $\bx=(1,1)$. The output is $0$; suppose the target is $y=1$ and $L=(\hat y-y)^2$.
+
+:::: {.columns}
+::: {.column width="42%"}
+**Forward (known):**
+
+$$\bz^{(1)}=(2,\,1),\qquad \mathbf{a}^{(1)}=(2,\,1)$$
+
+$$\hat y=2-2\cdot1=0,\qquad L=(0-1)^2=1$$
+
+**Weights:**
+
+$$\bW^{(1)}=\begin{pmatrix}1&1\\1&1\end{pmatrix},\quad \bW^{(2)}=\begin{pmatrix}1\\-2\end{pmatrix}$$
+:::
+::: {.column width="58%"}
+**Backward:**
+
+1. $D^{(2)}=2(\hat y-y)=-2$
+2. $\dfrac{\partial L}{\partial\bW^{(2)}}=\begin{pmatrix}2\\1\end{pmatrix}(-2)=\begin{pmatrix}-4\\-2\end{pmatrix},\quad \dfrac{\partial L}{\partial b^{(2)}}=-2$
+3. $\mathbf{D}^{(1)}=(-2)\,(1,\,-2)\odot(1,\,1)=(-2,\,4)$
+4. $\dfrac{\partial L}{\partial\bW^{(1)}}=\begin{pmatrix}1\\1\end{pmatrix}(-2,\;4)=\begin{pmatrix}-2&4\\-2&4\end{pmatrix}$
+5. $\dfrac{\partial L}{\partial\mathbf{b}^{(1)}}=(-2,\,4)$
+:::
+::::
+
+- Order: **slope of the loss, output layer, gate, first layer**. Nine derivatives, one sweep.
+
+::: notes
+- For one case A^T D is an outer product: input times derivative of the unit.
+- Interpretation of -2 and 4: the output is too small. To raise it, unit 1 should be larger (derivative negative) and unit 2 smaller (positive).
+:::
+
+## The Only Part That Knows the Loss
+
+```{r}
+loss_and_slope <- function(out, y, loss) {
+  if (loss == "mse") {
+    Y <- as.matrix(y)
+    return(list(loss = mean((out - Y)^2), D = 2 * (out - Y) / length(Y)))
+  }
+  Y <- diag(ncol(out))[y, , drop = FALSE]                 # one-hot rows
+  list(loss = cross_entropy_scores(out, y), D = (softmax(out) - Y) / nrow(out))
+}
+```
+
+- Input: the scores of the last layer. Output: the loss, and $\mathbf{D}^{(\text{last})}$, its slope with respect to the scores.
+- The $1/n$ enters **here, once**, and then travels through the whole network by itself.
+
+::: question
+A colleague wants a Poisson loss for counts, $\ell=e^{z}-yz$ with one output $z$. Which lines of the whole program must change?
+:::
+
+::: notes
+- Only this function: one more branch with loss = mean(exp(out) - y * out) and D = (exp(out) - y) / n. Predicted minus observed once more.
+- This is the design lesson: separate what changes (the loss) from what does not (the backward loop).
+:::
+
+## Backpropagation in R
+
+```{r}
+nn_backprop <- function(net, X, y, loss = "cross_entropy") {
+  fwd <- nn_forward(net, X); A <- fwd$cache$A; Z <- fwd$cache$Z
+  end <- loss_and_slope(fwd$output, y, loss)
+  D   <- end$D; grads <- vector("list", length(net))       # A[[l]]: input of layer l
+  for (l in rev(seq_along(net))) {
+    grads[[l]] <- list(W = crossprod(A[[l]], D), b = colSums(D))
+    if (l > 1) D <- tcrossprod(D, net[[l]]$W) * (Z[[l - 1]] > 0)
+  }
+  list(loss = end$loss, grads = grads)
+}
+```
+
+`crossprod(A, D)` is $\mathbf{A}^{\T}\mathbf{D}$ and `tcrossprod(D, W)` is $\mathbf{D}\bW^{\T}$. The hand computation again:
+
+```{r}
+xor_net <- list(list(W = matrix(1, 2, 2), b = c(0, -1)),
+                list(W = matrix(c(1, -2), 2, 1), b = 0))
+g <- nn_backprop(xor_net, rbind(c(1, 1)), y = 1, loss = "mse")$grads
+cbind(W1 = g[[1]]$W, b1 = g[[1]]$b, W2 = drop(g[[2]]$W), b2 = c(g[[2]]$b, NA))
+```
+
+::: notes
+- Read the loop with the class: one line for the parameters of the layer, one line to pass the signal down.
+- The columns of the printed matrix are: two columns of W1, then b1, W2 and b2. All agree with the previous slides.
+:::
+
+## What Does a Gradient Cost?
+
+Multiplications for **one case** in layer $l$, with $d_{l-1}$ inputs and $d_l$ units:
+
+| Step | Product | Multiplications |
+|:--|:-:|:-:|
+| forward | $\mathbf{A}^{(l-1)}\bW^{(l)}$ | $d_{l-1}d_l$ |
+| gradient of the weights | $\mathbf{A}^{(l-1)\T}\mathbf{D}^{(l)}$ | $d_{l-1}d_l$ |
+| signal for the layer below | $\mathbf{D}^{(l)}\bW^{(l)\T}$ | $d_{l-1}d_l$ (not needed for $l=1$) |
+
+- Loss **and** all derivatives: at most **three** times the work of one forward pass.
+- Central differences: **two forward passes per parameter**.
+- The price is **memory**: the cache keeps every activation of every case until the backward pass has used it. For a deep network with large batches, this is what fills the memory of the graphics card.
+
+::: question
+Double the width of all hidden layers. What happens to the cost of a forward pass, and what happens to the **ratio** of gradient cost to forward cost?
+:::
+
+::: notes
+- Between two hidden layers the forward cost grows by a factor of 4 (by 2 for the first and the last layer). The ratio stays below 3.
+- This is the result of Lecture 25 for reverse mode: a small constant times one evaluation, whatever the number of parameters.
+:::
+
+## Measure It
+
+```{r}
+net_big <- nn_init(c(50, 200, 200, 10), seed = 6026)
+X_big   <- matrix(rnorm(1000 * 50), 1000, 50)
+y_big   <- sample(10, 1000, replace = TRUE)
+sec <- function(f) system.time(for (r in 1:20) f())[["elapsed"]] / 20
+t_fwd  <- sec(function() nn_forward(net_big, X_big))
+t_grad <- sec(function() nn_backprop(net_big, X_big, y_big))
+c(forward = t_fwd, gradient = t_grad, ratio = t_grad / t_fwd)
+```
+
+```{r}
+p_big <- length(unlist(net_big))
+c(parameters = p_big, finite_difference_minutes = 2 * p_big * t_fwd / 60)
+```
+
+- One gradient on this machine: `r round(t_grad, 2)` seconds by backpropagation, about `r round(2 * p_big * t_fwd / 60)` **minutes** by central differences. For one step.
+- So finite differences are useless for training. They are still our best **referee**: slow, simple and independent (Lecture 27).
+
+::: notes
+- The measured ratio includes the loss, the comparison Z > 0 and memory allocation, so it varies from machine to machine. The order of magnitude is the point.
+:::
+
+## Group Activity: Backpropagation by Hand
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: **output-layer** person, **first-layer** person, **inspector** (checks every shape and sign; in a pair, inspect together).
+
+One case $\bx=(2,\,1)$ with target $y=0$ and loss $L=(\hat y-y)^2$ goes through a 2-2-1 ReLU network:
+
+$$\bW^{(1)}=\begin{pmatrix}1&-1\\0&1\end{pmatrix},\quad \mathbf{b}^{(1)}=(1,\,0),\qquad
+\bW^{(2)}=\begin{pmatrix}1\\2\end{pmatrix},\quad b^{(2)}=-1$$
+
+1. **Together (2 min):** forward pass. Write $\bz^{(1)},\,\mathbf{a}^{(1)},\,\hat y,\,L$.
+2. **Output-layer person (2 min):** $D^{(2)}$, and the gradients of $\bW^{(2)}$ and $b^{(2)}$.
+3. **First-layer person (3 min):** pass the signal back, apply the gate, then the gradients of $\bW^{(1)}$ and $\mathbf{b}^{(1)}$.
+4. **Inspector (3 min):** which of the 9 parameters have derivative **zero**? For each one: is that the fault of the parameter, of the input, or of the gate? Would a second case change it?
+:::
+
+::: notes
+- Forward: z = (2 * 1 + 1 * 0 + 1, 2 * (-1) + 1 * 1 + 0) = (3, -1), a = (3, 0), y-hat = 3 + 0 - 1 = 2, L = 4.
+- Output layer: D2 = 2 * 2 = 4. Gradient of W2 is (3, 0) * 4 = (12, 0); of b2: 4.
+- First layer: 4 * (1, 2) = (4, 8); gate (1, 0) gives D1 = (4, 0). Gradient of W1 is the outer product of (2, 1) and (4, 0): rows (8, 0) and (4, 0). Gradient of b1: (4, 0).
+- Zeros: the second entry of W2 (because a2 = 0), and the second column of W1 and second entry of b1 (gate closed). All come from unit 2 being off for this case. Another case with z2 > 0 gives nonzero contributions. If no case turns the unit on, it is dead.
+- Typical mistake: using x as a column of units, which gives the transposed gradient. The inspector should catch it with the shapes.
+:::
+
+## Checking the Activity With Code
+
+```{r}
+tiny <- list(list(W = rbind(c(1, -1), c(0, 1)), b = c(1, 0)),
+             list(W = rbind(1, 2), b = -1))
+x <- rbind(c(2, 1))
+g <- nn_backprop(tiny, x, y = 0, loss = "mse")
+c(output = nn_forward(tiny, x)$output, loss = g$loss)
+g1 <- g$grads[[1]]; g2 <- g$grads[[2]]
+cbind(W1 = g1$W, b1 = g1$b, W2 = drop(g2$W), b2 = c(g2$b, NA))
+```
+
+- **Unit 2 is off**, its gate is closed: its column in $\partial L/\partial\bW^{(1)}$ and its bias are zero.
+- The second entry of $\partial L/\partial\bW^{(2)}$ is zero as well: that weight was multiplied by $a_2=0$.
+
+::: question
+Add a second case that turns unit 2 on, for example $\bx=(0,2)$. Which of the zeros can disappear?
+:::
+
+::: notes
+- For x = (0, 2): z = (1, 2), both units are on, so all zeros can disappear, except that the first row of the gradient of W1 gets nothing from this case because its first input is 0.
+:::
+
+## One Step Against the Gradient
+
+Update **all** parameters at once, with gradients computed at the old values:
+
+```{r}
+nn_update <- function(net, grads, step) {
+  for (l in seq_along(net)) for (part in c("W", "b"))
+    net[[l]][[part]] <- net[[l]][[part]] - step * grads[[l]][[part]]
+  net
+}
+steps <- c(0, 0.01, 0.05, 0.1, 0.2)
+loss_after <- function(s) nn_backprop(nn_update(tiny, g$grads, s), x, 0, "mse")$loss
+rbind(step = steps, loss = sapply(steps, loss_after))
+```
+
+- The gradient gives a **direction**. A small step helps, a large step overshoots (Lecture 21).
+- After the step, everything has changed: the scores, the gates, the gradient. We must compute a **new** gradient before the next step.
+
+::: notes
+- Good moment for the question: is the decrease of the loss a proof that the gradient is correct? No. Any direction with a positive inner product with the gradient decreases the loss for small steps. Lecture 27 starts there.
+:::
+
+# Training the Network
+
+## The Training Loop
+
+::: algo
+Start with random weights. Repeat:
+
+1. **Forward pass:** scores for all cases; keep the cache.
+2. **Loss** and its slope $\mathbf{D}^{(\text{last})}$.
+3. **Backward pass:** the gradient for every $\bW^{(l)}$ and $\mathbf{b}^{(l)}$.
+4. **Update:** $\bW^{(l)}\leftarrow\bW^{(l)}-\eta\,\partial L/\partial\bW^{(l)}$ and the same for $\mathbf{b}^{(l)}$, for **all layers together**.
+:::
+
+- One round of steps 1 to 4 is one **training step**. Being able to describe it in words, with the role of each part, is worth as much as the code.
+- What changes during training: only the **weights and biases**. The data, the sizes of the layers and the step size $\eta$ do not.
+
+::: danger
+Do not update $\bW^{(2)}$ before the signal has passed through it. The backward pass must use the **same** weights as the forward pass.
+:::
+
+::: notes
+- Ask for the role of each step in one sentence: compute predictions; measure how wrong; find out how each parameter contributed; change every parameter a little.
+:::
+
+## Update Too Early, Pay Later
+
+```{r}
+step_mixed <- function(net, X, y, step) {               # WRONG on purpose
+  fwd <- nn_forward(net, X); A <- fwd$cache$A; Z <- fwd$cache$Z
+  D <- loss_and_slope(fwd$output, y, "cross_entropy")$D
+  for (l in rev(seq_along(net))) {
+    net[[l]]$W <- net[[l]]$W - step * crossprod(A[[l]], D)
+    net[[l]]$b <- net[[l]]$b - step * colSums(D)
+    if (l > 1) D <- tcrossprod(D, net[[l]]$W) * (Z[[l - 1]] > 0)    # already the new W
+  }
+  net
+}
+```
+
+The loss after 500 steps on the spirals, from the same random start:
+
+```{r}
+#| echo: false
+start <- nn_init(c(2, 16, 16, 2), seed = 6026)
+after_500 <- function(step) {
+  right <- wrong <- start
+  for (i in 1:500) {
+    right <- nn_update(right, nn_backprop(right, train$X, train$y)$grads, step)
+    wrong <- step_mixed(wrong, train$X, train$y, step)
+  }
+  sapply(list(right = right, wrong = wrong), function(net) nn_backprop(net, train$X, train$y)$loss)
+}
+sapply(c(step_0.2 = 0.2, step_0.5 = 0.5, step_1 = 1), after_500)
+```
+
+- With small steps **nobody notices**. With step 1 the correct code is at its best, and the wrong code ends in `NaN`.
+- We need a better test than "the shapes are right and it trains": Lecture 27.
+
+::: notes
+- The difference between old and new W is proportional to the step, so the error of the passed-back signal is small for small steps and large for large steps.
+:::
+
+## The Same Loop in R
+
+```{r}
+nn_fit <- function(net, X, y, step, n_steps) {
+  loss <- numeric(n_steps)
+  for (i in seq_len(n_steps)) {
+    bp  <- nn_backprop(net, X, y)                  # forward, loss, backward
+    net <- nn_update(net, bp$grads, step)          # all layers together
+    loss[i] <- bp$loss
+  }
+  list(net = net, loss = loss)
+}
+```
+
+```{r}
+start <- nn_init(c(2, 16, 16, 2), seed = 6026)
+fit   <- nn_fit(start, train$X, train$y, step = 0.5, n_steps = 2000)
+c(first = fit$loss[1], log_2 = log(2), last = fit$loss[2000])
+```
+
+- The first loss is near $\log 2$, the value for "no knowledge" with two classes (Lecture 25). If it is far away, look for a bug **before** you train.
+- 2,000 gradients of 354 parameters each, in a few seconds of plain R.
+
+## 354 Parameters, 2,000 Steps
+
+```{r}
+accuracy <- function(net, d) mean(max.col(nn_forward(net, d$X)$output) == d$y)
+c(train = accuracy(fit$net, train), test = accuracy(fit$net, test))
+```
+
+```{r}
+#| label: loss-curve
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.3
+#| out-width: 74%
+par(mar = c(4.6, 5.4, 0.6, 1))
+plot(fit$loss, type = "l", log = "y", lwd = 5, col = "#003366", xlab = "step", ylab = "training loss (log scale)",
+     cex.lab = 1.5, cex.axis = 1.4)
+abline(h = log(2), lty = 2, lwd = 3, col = "#e36414"); text(2000, log(2) * 0.6, "log 2: no knowledge", pos = 2, cex = 1.5, col = "#e36414")
+```
+
+- The 1,000 test cases were **never** used for training. A line gets `r round(100 * mean((cbind(1, test$X) %*% coef(glm((train$y == 2) ~ train$X, family = binomial)) > 0) == (test$y == 2)))`% of them right.
+- The loss keeps falling long after the training accuracy has reached 100%.
+
+::: notes
+- 2,000 gradients in a couple of seconds. With finite differences: 708 forward passes per step.
+- We measure the test accuracy only once, at the end. Lecture 28 explains why that matters.
+:::
+
+## Watch the Boundary Learn
+
+```{r}
+#| label: boundary-anim
+#| opts.label: anim
+#| interval: 1.1
+#| fig-asp: 0.45
+#| fig-alt: The decision boundary of the network during training, from an almost straight line to a spiral, with the training loss next to it
+show_at <- c(0, 5, 10, 20, 35, 50, 75, 100, 130, 160, 200, 250, 300, 400, 600, 1000, 2000)
+gx <- seq(-1.25, 1.25, length.out = 110); G <- as.matrix(expand.grid(gx, gx))
+pal <- colorRampPalette(c("#6f8fb3", "#FFFFFF", "#f3b185"))(40)
+net <- start; loss_so_far <- numeric(0)
+for (i in 0:max(show_at)) {
+  bp <- nn_backprop(net, train$X, train$y); loss_so_far[i + 1] <- bp$loss
+  if (i %in% show_at) {
+    layout(matrix(1:2, 1), widths = c(1, 1.25)); par(oma = c(0, 0, 2.6, 0), mar = c(4.5, 4.8, 0.5, 1))
+    image(gx, gx, matrix(softmax(nn_forward(net, G)$output)[, 2], 110), col = pal, zlim = c(0, 1), asp = 1,
+          xlab = "x1", ylab = "x2", cex.lab = 1.5, cex.axis = 1.3)
+    contour(gx, gx, matrix(softmax(nn_forward(net, G)$output)[, 2], 110), levels = 0.5, add = TRUE, lwd = 5, drawlabels = FALSE)
+    points(train$X, col = cls_col[train$y], pch = c(19, 4)[train$y], cex = 0.9, lwd = 2)
+    plot(0:i, loss_so_far, type = if (i == 0) "p" else "l", pch = 19, log = "y", lwd = 5, col = "#003366", xlim = c(0, max(20, i)),
+         ylim = c(0.001, 1), xlab = "step", ylab = "training loss (log scale)", cex.lab = 1.5, cex.axis = 1.3)
+    points(i, bp$loss, pch = 19, cex = 2.5, col = "#e36414")
+    n_wrong <- sum(max.col(nn_forward(net, train$X)$output) != train$y)
+    phase <- if (i == 0) "Random weights" else if (n_wrong > 60) "First it finds a rough line" else if (n_wrong > 0) "Then it bends" else "All cases correct, now more confident"
+    mtext(sprintf("%s. Step %d: loss %.3f, %d of 300 wrong", phase, i, bp$loss, n_wrong), outer = TRUE, cex = 1.7, font = 2, line = 0.5)
+  }
+  net <- nn_update(net, bp$grads, 0.5)
+}
+```
+
+::: notes
+- These are frames of the real training run, not an illustration. The black curve is where both classes have probability 1/2. At step 0 there is none: the random network says "class 2" everywhere.
+- Ask before pressing play: what will the boundary look like after 10 steps? Most expect chaos; it is close to a line, because the fastest way to lower the loss is the linear trend.
+- The boundary is piecewise linear: count the corners. Each ReLU unit contributes a fold (Lecture 24).
+- After all cases are correct the loss still falls: accuracy is a staircase and has reached its top step, the loss has not (Lecture 25).
+:::
+
+## What Did It Learn? New Coordinates
+
+The last layer is **linear** in the 16 coordinates $\mathbf{A}^{(2)}$. How accurate is the best linear rule there?
+
+```{r}
+linear_view <- function(net) {
+  A2 <- nn_forward(net, train$X)$cache$A[[3]]
+  lm.fit(cbind(1, A2), ifelse(train$y == 2, 1, -1))$fitted.values      # sign = class
+}
+views <- cbind(before = linear_view(start), after = linear_view(fit$net))
+colMeans((views > 0) == (train$y == 2))
+```
+
+```{r}
+#| label: hidden-view
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.25
+#| out-width: 64%
+par(mfrow = c(1, 2), mar = c(4.6, 4.8, 2.8, 1))
+r_train <- sqrt(rowSums(train$X^2))
+for (k in 1:2) {
+  plot(views[, k], r_train, col = cls_col[train$y], pch = c(19, 4)[train$y], cex = 1.4, lwd = 2.5, xlab = "best linear rule in A2",
+       ylab = "radius", main = c("Before training", "After training")[k], cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.7)
+  abline(v = 0, lwd = 4, col = "#FFCC00")
+}
+```
+
+- **Hidden layers prepare the data, the last layer draws the line.**
+
+::: notes
+- Backpropagation tuned both parts at once. Same message as the folding animation in Lecture 24, but now nobody chose the weights.
+- The vertical axis (distance from the center of the spiral) only spreads the points out so that we can see them.
+:::
+
+## When the Signal Dies
+
+:::: {.columns}
+::: {.column width="50%"}
+**Vanishing gradients.** The slope of a sigmoid is at most $1/4$. Besides the weights, each layer multiplies the signal by such factors:
+
+```{r}
+layers <- c(1, 5, 10, 20)
+signif(0.25^layers, 2)
+```
+
+- The first layers of a deep sigmoid network receive almost no signal.
+- ReLU has slope **1** when it is on. That is one reason why it replaced the sigmoid in hidden layers.
+:::
+::: {.column width="50%"}
+**Dead units.** If $z\le0$ for **every** case, all gates are closed and the unit's weights get no update. In the first layer this is final: its inputs never change.
+
+```{r}
+n_dead <- function(step) {
+  net <- nn_fit(start, train$X, train$y,
+                step, n_steps = 1)$net
+  Z <- nn_forward(net, train$X)$cache$Z
+  sum(colSums(Z[[1]] > 0) == 0)
+}
+sapply(c(step_0.5 = 0.5, step_100 = 100),
+       n_dead)
+```
+
+- Step 100 kills `r n_dead(100)` of the 16 units.
+:::
+::::
+
+**Remedies:** weights of the right size (Lecture 24), scaled inputs, a smaller step. When training stalls, count the dead units.
+
+::: notes
+- A unit that is off for some cases is fine, that is how the network bends. Dead means off for all cases.
+- The variant "leaky ReLU" keeps a small slope for negative z so that a unit can recover.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+A network has $p$ inputs, one hidden ReLU layer with $h$ units, and $K$ softmax outputs. It is trained with cross-entropy, and every step uses all $n$ cases.
+
+1. List the quantities of the **backward pass** in the order in which they are computed, each with its shape.
+2. Which quantities from the **forward pass** must be stored? Why?
+3. A case of class 2 gets the probabilities $(0.1,\,0.7,\,0.2)$. Write the row of $\mathbf{P}-\mathbf{Y}$ and say in words what it asks the scores to do.
+4. A classmate says: "The gradient of a network with a million weights needs a million forward passes." Correct the statement.
+:::
+
+::: notes
+- 1: D2 = (P - Y) / n (n x K); gradient of W2 = A1^T D2 (h x K); of b2 (K); D1 = (D2 W2^T) gated by Z1 > 0 (n x h); gradient of W1 = X^T D1 (p x h); of b1 (h).
+- 2: X, Z1 (or its signs), A1 and the scores. A1 and X are factors in the weight gradients, the signs of Z1 are the gates, the scores give P.
+- 3: (0.1, -0.3, 0.2). Lower the scores of classes 1 and 3, raise the score of class 2, the more so the farther the probability is from the target.
+- 4: that is true for finite differences (two million for central differences). Backpropagation needs one forward and one backward pass, about three forward passes of work.
+:::
+
+## Into the Package: `SciComp` 0.0.26
+
+::: checkpoint
+`nn_backprop(net, X, y, loss)` in `R/lec26-backprop.R` returns the `loss` and `grads`, a list with the **same structure** as `net`.
+:::
+
+```{r}
+#| eval: false
+test_that("one case through the XOR network matches the hand computation", {
+  g <- nn_backprop(xor_net, rbind(c(1, 1)), 1, loss = "mse")
+  expect_equal(g$grads[[1]]$W, rbind(c(-2, 4), c(-2, 4)))
+  expect_equal(g$grads[[2]]$W, matrix(c(-4, -2), 2, 1))
+})
+test_that("with no hidden layer the gradient is zero at the least squares fit", {
+  fit <- lm(dist ~ speed, data = cars)
+  net <- list(list(W = matrix(coef(fit)[[2]]), b = coef(fit)[[1]]))
+  g <- nn_backprop(net, as.matrix(cars["speed"]), cars$dist, loss = "mse")
+  expect_equal(unlist(g$grads, use.names = FALSE), c(0, 0), tolerance = 1e-8)
+})
+```
+
+- Two independent witnesses: a hand computation, and a special case where statistics knows the answer. The third witness, numerical differentiation, is Lecture 27.
+
+## The Same Idea in Python
+
+::: midi
+```python
+def nn_backprop(net, X, y):
+    """Cross-entropy loss and gradients; rows of X are cases, y holds 0, ..., K-1."""
+    out, (A, Z) = nn_forward(net, X)
+    n = len(y)
+    P = softmax(out)
+    loss = np.mean(logsumexp(out, axis=1) - out[np.arange(n), y])
+    D = (P - np.eye(out.shape[1])[y]) / n
+    grads = [None] * len(net)
+    for l in reversed(range(len(net))):
+        grads[l] = (A[l].T @ D, D.sum(axis=0))
+        if l > 0:
+            D = (D @ net[l][0].T) * (Z[l - 1] > 0)
+    return loss, grads
+```
+:::
+
+- Same three products: `A.T @ D`, `D.sum(axis=0)`, `D @ W.T`. Classes start at 0 in Python. Full script with the spirals: `python/26-backprop.py`.
+
+## Summary
+
+- Start with $\mathbf{D}^{(\text{last})}=(\mathbf{P}-\mathbf{Y})/n$, predicted minus observed.
+- Per layer: $\mathbf{A}^{\T}\mathbf{D}$ for the weights, column sums for the biases, $\mathbf{D}\bW^{\T}$ and the **gate** for the signal that goes down.
+- A gradient has the **shape** of its parameter. Forward plus backward costs about three forward passes, plus memory.
+- Training: forward, loss, backward, update **all** layers together, repeat.
+
+::: prep
+**Gradient checking and mini-batches (Lecture 27).** Read the pages linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. Approximate the derivative of $f(x)=x^3$ at $x=1$ by $\big(f(1+h)-f(1-h)\big)/(2h)$ with $h=0.1$. How large is the error?
+2. You have 1,000 training cases and use batches of 50. How many updates does one pass over the data give?
+:::

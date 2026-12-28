@@ -1,0 +1,864 @@
+---
+title: "Brute Force Search 🔍"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/06-brute-force/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 6: Brute Force and Search Spaces
+
+<h2> Describe the search space before you search it </h2>
+<h2> Subsets, permutations, assignments, partitions </h2>
+<h2> Generate, check, score, keep the best </h2>
+<h2> The slow algorithm that referees all the fast ones </h2>
+
+::: notes
+- Pacing (Thursday, 75 minutes, no quiz): balloon problem and the four questions ~9 | four families, named or unnamed groups, listing by hand ~15 | binary counting, knapsack, animation ~10 | group activity and its check ~16 | permutations and assignment ~9 | growth ~6 | brute force as an oracle ~7 | package, wrap-up ~3.
+- The skill for the exams is the first half: say what ONE element is, and list all of them for n = 2 or 3. Make every student write lists on paper today.
+- This plan leaves out "Where Is the Optimum Hiding?", "Store Nothing You Do Not Need" and "Shrink the Space, Keep the Optimum" (reading). "Explain It Without a Computer" is homework, but an important one: discuss it on Tuesday, right after the quiz.
+:::
+
+## Packing a Weather Balloon
+
+```{r}
+#| echo: false
+item     <- c("camera", "radar", "spectrometer", "air sampler")
+weight   <- c(2, 7, 8, 6)
+value    <- c(6, 13, 15, 14)
+capacity <- 13
+```
+
+:::: {.columns}
+::: {.column width="45%"}
+- The balloon lifts at most **13 kg**.
+- Each instrument has a mass and a scientific value.
+- Choose the instruments with the **largest total value**.
+
+::: question
+Find the best payload by hand. Then answer the harder question: **how do you know that nothing better exists?**
+:::
+:::
+::: {.column width="55%"}
+```{r}
+#| label: payload
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.62
+par(mar = c(4.2, 9.5, 0.5, 0.5)); plot(NULL, xlim = c(0, 14), ylim = c(0.4, 5.6), axes = FALSE, xlab = "mass (kg)", ylab = "", cex.lab = 1.6)
+axis(1, 0:14, cex.axis = 1.3); y <- 5:2
+rect(0, y - .36, weight, y + .36, col = "#A7D5E8", border = "white"); text(weight / 2, y, paste("value", value), cex = 1.6, font = 2)
+rect(0, .64, capacity, 1.36, col = "#FFCC00", border = "white"); text(capacity / 2, 1, "capacity 13 kg", cex = 1.6, font = 2)
+text(-0.3, c(y, 1), c(item, "balloon"), pos = 2, xpd = NA, cex = 1.6)
+```
+:::
+::::
+
+::: notes
+- Two minutes. Typical first tries: take the most valuable first (spectrometer + camera, 21), or the best value per kilogram first (camera + air sampler, 20). The best is radar + air sampler, 27.
+- Students who found 27 usually cannot say why it is the best. The honest argument is: "I looked at all possibilities." That is today's algorithm.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. describe a **search space** precisely: what one element is, and how many there are;
+2. **list** all elements for $n=2$ or $3$ by hand;
+3. **generate** subsets, permutations, assignments and partitions in R;
+4. solve a small **knapsack** and a small **assignment** problem exactly;
+5. estimate **how long** a brute-force search would take;
+6. use brute force as an **oracle** that checks faster algorithms.
+
+::: notes
+- Goal 1 looks harmless. Most points lost on search questions are lost there: students describe the objective or the algorithm instead of one element.
+:::
+
+## Four Questions Before Any Code
+
+| Question | Weather balloon |
+|:------------|:-----------------------|
+| 1. What is **one element**? | a subset of the instruments: a vector of $n$ yes/no answers |
+| 2. **How many** elements? | $2\cdot2\cdots2=2^n$ |
+| 3. When is it **feasible**? | total mass at most 13 kg |
+| 4. How is it **scored**? | total value, to be maximized |
+
+::: algo
+**Brute force:** go through the elements one by one. Skip the infeasible ones, score the others, and remember the best so far.
+:::
+
+- It is correct for a simple reason: **every** element is looked at. Nothing can be missed.
+- Element, feasibility and score are three different things. Keep them apart, on paper and in code.
+
+::: notes
+- Ask for an element that is not feasible: radar + spectrometer, 15 kg. It is still an element of the search space.
+- One may also put the feasibility rule into the definition of the space. Both are fine if you say which one you use.
+:::
+
+## Four Families of Search Spaces
+
+| Family | One element | As an R object | How many | Where in statistics |
+|:-------|:---------|:---------|:-----|:----------|
+| **Subset** | choose some of $n$ things | logical vector, length $n$ | $2^n$ | variable selection |
+| **Permutation** | put $n$ things in order | vector with $1,\dots,n$ once each | $n!$ | run order of an experiment |
+| **Assignment** | one of $k$ labels for each thing | vector in $\{1,\dots,k\}^n$ | $k^n$ | treatments for plots |
+| **Partition** | split $n$ things into unnamed groups | labels, up to renaming | $B_n$ (Bell number) | clustering |
+
+- Many real problems are a **combination**: choose some sensors **and** put them in order.
+- With a constraint the count changes: exactly $k$ of $n$ things gives $\binom nk$ subsets.
+
+::: question
+Which family: a playlist? a ballot with one mark per office? a set of teams without names?
+:::
+
+::: notes
+- Playlist: permutation, or an ordered subset if you do not play every song. Ballot: assignment. Teams without names: partition.
+- Subsets are assignments with k = 2 labels (in, out).
+:::
+
+## The Whole Space for $n=3$
+
+```{r}
+#| label: whole-space
+#| echo: false
+canon <- function(a) match(a, unique(a))        # rename groups in order of appearance
+g3 <- letters[1:3]
+bits <- as.matrix(expand.grid(rep(list(0:1), 3)))
+sub3 <- apply(bits, 1, function(z) sprintf("{%s}", paste(g3[z == 1], collapse = ", ")))
+ord3 <- as.matrix(expand.grid(1:3, 1:3, 1:3)); ord3 <- ord3[apply(ord3, 1, function(p) !anyDuplicated(p)), ]
+ord3 <- sort(apply(ord3, 1, function(p) paste(g3[p], collapse = " ")))
+asg3 <- sort(apply(bits + 1, 1, paste, collapse = " "))
+show_groups <- function(a, nm) paste(tapply(nm, a, function(v) sprintf("{%s}", paste(v, collapse = ","))), collapse = " ")
+par3 <- unique(t(apply(as.matrix(expand.grid(1:3, 1:3, 1:3)), 1, canon)))
+par3 <- apply(par3, 1, show_groups, nm = g3)
+pad <- function(v) c(v, rep("", 8 - length(v)))
+tab <- cbind(pad(sub3), pad(ord3), pad(asg3), pad(par3))
+colnames(tab) <- sprintf("%s (%d)", c("Subsets", "Orders", "Labels 1 or 2 for a, b, c", "Unnamed groups"), c(length(sub3), length(ord3), length(asg3), length(par3)))
+knitr::kable(tab, row.names = FALSE, align = "cccc")
+```
+
+- A good list has a **system**. Without one you miss an element or write one twice.
+
+::: question
+Which vectors in the third column describe the **same** two groups, only with the labels exchanged?
+:::
+
+::: notes
+- Systems: subsets by binary counting; orders by first element, then second (as in a dictionary); labels like an odometer; groups by where each new element goes.
+- The empty set and the full set are elements too. Students often forget them.
+- Ask: why is "{b} {a,c}" not in the last column? It is the same grouping as "{a,c} {b}".
+- The question: 1 1 1 and 2 2 2, 1 1 2 and 2 2 1, 1 2 1 and 2 1 2, 1 2 2 and 2 1 1. Eight vectors, four groupings. The fifth grouping, {a} {b} {c}, needs three labels.
+:::
+
+## Named Groups or Unnamed Groups?
+
+Three mice a, b, c and two cages. Two questions about the **same** mice:
+
+:::: {.columns}
+::: {.column width="50%"}
+- **Labeled: which diet?** Cage H gets high-fat food, cage L low-fat food. One element is a diet for every mouse.
+:::
+::: {.column width="50%"}
+- **Unlabeled: who lives together?** The cages are identical. One element is a grouping of the mice.
+:::
+::::
+
+::: midi
+```{r}
+#| label: named-unnamed
+#| echo: false
+diet  <- as.matrix(expand.grid(c("H", "L"), c("H", "L"), c("H", "L")))[, 3:1]      # all 8 diets of a, b, c
+swap  <- function(d) ifelse(d == "H", "L", "H")
+first <- diet[diet[, 1] == "H", ]                                                  # one diet of each pair
+mice  <- cbind(apply(first, 1, function(d) show_groups(match(d, unique(d)), g3)),
+               apply(first, 1, paste, collapse = " "), apply(swap(first), 1, paste, collapse = " "))
+three <- as.matrix(expand.grid(1:3, 1:3, 1:3))                                     # three cages
+n_three <- nrow(unique(t(apply(three, 1, canon))))
+stopifnot(!anyDuplicated(mice[, 1]), setequal(c(mice[, 2], mice[, 3]), apply(diet, 1, paste, collapse = " ")))
+knitr::kable(mice, align = "ccc", col.names = c(sprintf("Who lives together? (%d)", nrow(mice)),
+             sprintf("Which diet do a, b, c get? (%d)", nrow(diet)), "Same groups, diets exchanged"))
+```
+:::
+
+::: alert
+**Test:** exchange the names of two groups. Is it a different decision? Then the groups are **labeled**. If nothing changes, they are **unlabeled**.
+:::
+
+- Do not divide by $k!$ to go from one count to the other. With three cages there are $3^3=`r nrow(three)`$ label vectors and `r n_three` groupings, and $`r nrow(three)`/3!$ is not even a whole number.
+
+::: notes
+- The complete lists are on the slide: 8 elements for the first question, 4 for the second. Same mice, same cages, different search spaces.
+- Why division fails: a grouping with three groups has 6 names, one with two groups also has 6, but {a,b,c} has only 3. Check: 1 * 6 + 3 * 6 + 1 * 3 = 27.
+- On paper, say it in words: "the groups have no names, so {a,b} {c} and {c} {a,b} are the same element".
+- Let the class classify quickly: three exam rooms with different sizes (labeled), pairs for a lab exercise (unlabeled), drug and placebo (labeled), clusters of patients (unlabeled).
+:::
+
+## Your Turn: One Element, Then All of Them
+
+Three minutes on paper. For each problem write **one element** as a vector, the **whole list** for the small case, and the **number** for general $n$.
+
+::: question
+1. Each of $n$ petri dishes is kept at one of three temperatures: cold, room, warm. List all for $n=2$.
+2. Water samples are taken at exactly 2 of $n$ wells. List all for $n=4$.
+3. $n$ files are sent one after another over a slow line. List all for $n=3$.
+4. A survey asks $n$ people to rank tea and coffee; ties are allowed. List all for $n=1$, then count for $n$.
+:::
+
+::: notes
+1. Vector in {C, R, W}^2: CC, CR, CW, RC, RR, RW, WC, WR, WW. In general 3^n.
+2. Pairs of wells: 12, 13, 14, 23, 24, 34. In general n(n-1)/2.
+3. Orders: 123, 132, 213, 231, 312, 321. In general n!.
+4. One person: tea first, coffee first, tie. So 3 for one person and 3^n for n people.
+- Common mistake in 1: writing 2^3 instead of 3^2. Ask "how many choices does each dish have?" and multiply over the dishes.
+:::
+
+## Generating Subsets: Count in Binary
+
+The numbers $0,1,\dots,2^n-1$ in binary **are** the subsets: digit $j$ says whether thing $j$ is in.
+
+```{r}
+all_subsets <- function(n) {
+  k <- 0:(2^n - 1)
+  S <- matrix(FALSE, nrow = 2^n, ncol = n)
+  for (j in seq_len(n)) S[, j] <- (k %/% 2^(j - 1)) %% 2 == 1     # digit j of k
+  S
+}
+S <- all_subsets(3)
+rbind(k = 0:7, t(S * 1))                       # one subset per column
+```
+
+- Row 1 flips every step, row 2 every second step, row 3 every fourth step. Nothing is missed and nothing repeats, because each number has exactly **one** binary form.
+
+::: notes
+- Ask: which subset is k = 5? Digits 1 and 4, so things 1 and 3.
+- The rows of the printed matrix are the things. We print the transpose only to save space.
+:::
+
+## The Balloon, Solved Exactly
+
+```{r}
+knapsack_brute <- function(weight, value, capacity) {
+  S            <- all_subsets(length(weight))         # every element of the space
+  total_weight <- drop(S %*% weight)
+  total_value  <- drop(S %*% value)
+  total_value[total_weight > capacity] <- -Inf        # infeasible: can never win
+  best <- which.max(total_value)
+  list(solution = which(S[best, ]), value = total_value[best], evals = nrow(S))
+}
+best <- knapsack_brute(weight, value, capacity)
+c(item[best$solution], value = best$value, evals = best$evals)
+```
+
+- One matrix product scores all $2^n$ subsets: $\Theta(n\,2^n)$ work **and** memory.
+- This is the **0/1 knapsack problem**: each thing is in or out. We meet it again in Lectures 10 and 12.
+
+::: notes
+- Setting infeasible values to -Inf keeps feasibility separate from the score, and which.max does the rest.
+- Ask: what happens if no instrument fits? The empty set is always feasible, with value 0.
+:::
+
+## Sixteen Subsets, One Winner
+
+```{r}
+#| label: subset-anim
+#| opts.label: anim
+#| interval: 1.3
+#| fig-asp: 0.45
+#| fig-alt: The sixteen subsets of four instruments are checked in binary counting order while the best feasible value so far is updated
+S <- all_subsets(4); tw <- drop(S %*% weight); tv <- drop(S %*% value); ok <- tw <= capacity
+draw_subset <- function(k, title, final = FALSE) {
+  layout(matrix(1:2, 1), widths = c(1, 1.25))
+  par(mar = c(4.5, 8.5, 3.2, 1)); z <- S[k + 1, ]
+  plot(NULL, xlim = c(0, 24), ylim = c(0.3, 5.5), axes = FALSE, xlab = "mass (kg)", ylab = "", cex.lab = 1.5); axis(1, seq(0, 24, 4), cex.axis = 1.3)
+  rect(0, 5:2 - .35, weight, 5:2 + .35, col = ifelse(z, "#FFCC00", "#E0E0E0"), border = "white")
+  text(-0.4, 5:1, c(item, "loaded"), pos = 2, xpd = NA, cex = 1.4, font = c(ifelse(z, 2, 1), 1)); text(weight / 2, 5:2, ifelse(z, "in", "out"), cex = 1.3)
+  ends <- cumsum(weight[z]); if (any(z)) rect(c(0, head(ends, -1)), .65, ends, 1.35, col = if (ok[k + 1]) "#003366" else "#e36414", border = "white", lwd = 2)
+  abline(v = capacity, lty = 2, lwd = 3, col = "grey30"); text(capacity, 5.45, "13 kg", pos = 4, cex = 1.3)
+  par(mar = c(4.5, 4.8, 3.2, 1)); i <- 0:k
+  plot(NULL, xlim = c(0, 15), ylim = c(0, 50), xlab = "subset number k", ylab = "total value", cex.lab = 1.5, cex.axis = 1.3, bty = "n")
+  segments(i, 0, i, tv[i + 1], col = ifelse(ok[i + 1], "#A7D5E8", "grey88"), lwd = 5)
+  points(i, tv[i + 1], pch = ifelse(ok[i + 1], 19, 4), cex = 1.8, lwd = 2, col = ifelse(ok[i + 1], "#003366", "grey60"))
+  b <- cummax(ifelse(ok, tv, -Inf))[i + 1]; lines(c(i, k + .4), c(b, b[k + 1]), type = "s", col = "#e36414", lwd = 4)
+  legend("topleft", c("fits", "too heavy", "best so far"), pch = c(19, 4, NA), lty = c(NA, NA, 1), lwd = c(NA, 2, 4), col = c("#003366", "grey60", "#e36414"), bty = "n", cex = 1.4)
+  mtext(title, outer = TRUE, line = -1.8, cex = 1.65, font = 2)
+}
+record <- c(TRUE, diff(cummax(ifelse(ok, tv, -Inf))) > 0)
+for (k in 0:15) draw_subset(k, sprintf("k = %d: %s, %d kg. %s", k, if (k == 0) "nothing" else paste(item[S[k + 1, ]], collapse = " + "), tw[k + 1],
+  if (!ok[k + 1]) "Too heavy." else if (record[k + 1]) sprintf("Value %d: new best.", tv[k + 1]) else sprintf("Value %d: no improvement.", tv[k + 1])))
+```
+
+::: notes
+- Before pressing play: which subset numbers contain the camera? The odd ones.
+- The best was found at k = 10, but the algorithm has to go on until k = 15. Finding the optimum and knowing that it is the optimum are two different things.
+- Ask about the crosses: several infeasible subsets have a larger value. Why do we not need to look at the supersets of a subset that is already too heavy? That question is the start of Lecture 11.
+:::
+
+## Group Activity: Three Search Spaces
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of three (a pair takes B and C). Each person takes **one** problem (5 min), then passes the sheet on and **checks** the list received (3 min). Then the group question (4 min).
+
+- **A. Carry-over.** An instrument measures $n$ samples one after another. Running sample $j$ right after sample $i$ costs $c_{ij}$ minutes of cleaning.
+- **B. Change points.** A temperature series $y_1,\dots,y_n$ is cut into **consecutive** blocks, and each block gets its own mean. The number of blocks is free.
+- **C. Grouping.** $n$ genes are put into groups of similar genes. The number of groups is free, and the groups have **no names**.
+
+For your problem write down: (1) one element, in words and as an R vector; (2) the **complete list**, for $n=3$ in A and for $n=4$ in B and C; (3) the number of elements for general $n$, if you can; (4) a vector that is **not** an element.
+
+**Group question:** which groupings of C are missing from the list of B, and why?
+:::
+
+::: notes
+- A: permutations, 6 for n = 3, n! in general. Not an element: (1, 1, 3). A is the shortest list, so ask that person: is an order read backwards the same element? (No, because c_ij and c_ji may differ.)
+- B: a yes/no answer at each of the n - 1 gaps, 8 for n = 4, 2^(n-1) in general. Students first try block lengths, for example (2, 1, 1): also correct.
+- C: 15 for n = 4, a Bell number. A closed formula is not expected; a systematic list is: one group (1), sizes 3 + 1 (4), 2 + 2 (3), 2 + 1 + 1 (6), all alone (1).
+- Group question: 15 - 8 = 7 groupings are missing, for example {1,3} {2,4}, because one of their groups is not consecutive.
+- The checker looks for missing and repeated elements. In C, students often list {1,2} {3,4} and {3,4} {1,2} as two elements.
+:::
+
+## Checking the Activity With Code
+
+```{r}
+code <- function(M) apply(M, 1, paste, collapse = "")      # one string per element
+B <- t(apply(all_subsets(3), 1, function(cut) cumsum(c(1, cut))))    # cut at a gap?
+C <- as.matrix(expand.grid(rep(list(1:4), 4)))             # all 256 label vectors
+C <- unique(t(apply(C, 1, function(a) match(a, unique(a)))))         # rename the groups
+cat("B:", code(B), "\nC:", code(C), "\nmissing from B:", setdiff(code(C), code(B)))
+```
+
+- Missing from B: 1 2 1 2, for example, is the grouping $\{1,3\},\{2,4\}$. Its groups are not **consecutive**.
+
+```{r}
+bell <- 1; n <- 1:8                                        # Bell numbers B_0, B_1, ...
+for (m in 0:7) bell <- c(bell, sum(choose(m, 0:m) * bell))
+rbind(n = n, orders = factorial(n), segmentations = 2^(n - 1), groupings = bell[n + 1])
+```
+
+::: notes
+- The recursion for the Bell numbers: element m + 1 shares its group with m - k others; the remaining k elements are partitioned in B_k ways. Sum over k, with choose(m, k) ways to select them.
+- Ask which of the three can be searched for n = 20: only the segmentations, with about half a million elements.
+:::
+
+## Same Clustering, Different Labels
+
+For five cases and at most three clusters there are $3^5$ label vectors. How many **clusterings**?
+
+```{r}
+relabel <- function(a) match(a, unique(a))        # name groups in order of appearance
+relabel(c(2, 2, 1, 3, 1))
+relabel(c(3, 3, 2, 1, 2))                         # the same clustering
+labels <- as.matrix(expand.grid(rep(list(1:3), 5)))
+clusterings <- unique(t(apply(labels, 1, relabel)))
+c(label_vectors = nrow(labels), clusterings = nrow(clusterings))
+```
+
+- Up to $3!=6$ label vectors describe the same clustering. That is a **symmetry** of the representation.
+- This is why two runs of `kmeans()` can print different labels for the same answer.
+
+::: alert
+"What is one element?" includes the question "when are two elements **the same**?"
+:::
+
+::: notes
+- Why "up to": a clustering with a single cluster has only 3 label vectors, not 6.
+- Practical consequence: compare clusterings after relabeling, or with an index that ignores labels such as the adjusted Rand index.
+:::
+
+# Orders and Assignments
+
+## Generating Permutations
+
+Pick the first element in every possible way, then permute the rest.
+
+```{r}
+permutations <- function(v) {
+  if (length(v) <= 1) return(matrix(v, nrow = 1))
+  do.call(rbind, lapply(seq_along(v), function(i)
+    cbind(v[i], permutations(v[-i]))))        # v[i] first, then the rest in all orders
+}
+t(permutations(1:3))                          # one permutation per column
+```
+
+```{r}
+sapply(1:8, function(n) nrow(permutations(seq_len(n))))
+```
+
+- $n$ choices for the first place, $n-1$ for the second, and so on: $n!=n(n-1)\cdots1$.
+- The function calls **itself** on a smaller vector. Lecture 8 is about this way of thinking.
+
+::: notes
+- Trace permutations(1:3) on the board: three calls with two elements, each with two calls with one element.
+- With v[-i] of length 1 we stop: one element has one order.
+:::
+
+## The Assignment Problem
+
+```{r}
+#| echo: false
+hours <- rbind(Ana = c(5, 3, 8, 9), Ben = c(4, 6, 2, 7), Cleo = c(6, 7, 1, 5), Dev = c(3, 8, 6, 4))
+colnames(hours) <- paste("project", 1:4)
+```
+
+Four analysts, four projects. The table shows the **hours** each analyst needs. Everybody gets **exactly one** project. Minimize the total.
+
+```{r}
+#| echo: false
+knitr::kable(hours)
+```
+
+| Question | Answer |
+|:------------|:-----------------------|
+| One element | a permutation $p$: analyst $i$ gets project $p_i$ |
+| How many | $n!=24$ |
+| Feasible | always: a permutation uses each project once |
+| Score | $\sum_{i=1}^n h_{i,\,p_i}$, to be minimized |
+
+::: notes
+- The name is confusing: in this famous problem every label is used exactly once, so an element is a permutation, not any vector of labels. Compare with the family "assignment", k^n vectors: here no project may be used twice, so 4^4 = 256 label vectors shrink to 24 permutations. Choosing the representation so that every element is feasible is a real gain.
+- Let the class guess the optimum before the next slide.
+:::
+
+## All 24 Assignments
+
+```{r}
+assignment_brute <- function(cost) {
+  n <- nrow(cost)
+  P <- permutations(seq_len(n))                          # one assignment per row
+  total <- numeric(nrow(P))
+  for (i in seq_len(n)) total <- total + cost[i, P[, i]]    # add the cost of worker i
+  best <- which.min(total)
+  list(solution = P[best, ], value = min(total), evals = nrow(P))
+}
+opt <- assignment_brute(hours)
+setNames(opt$solution, rownames(hours))
+opt$value
+```
+
+::: question
+Does everybody get the project they do fastest? Who gives something up? What would the total be if Ben insisted on project 3?
+:::
+
+::: notes
+- Ben and Cleo are both fastest on project 3. Only one of them can have it. In the optimum Ben gives it up (4 hours instead of 2), and then Dev gives up project 1 (4 hours instead of 3).
+- If Ben insists, the best that is left is Ana 2, Ben 3, Cleo 4, Dev 1: 3 + 2 + 5 + 3 = 13. One hour more, because Cleo loses more than Ben does.
+- The loop runs over the n workers, not over the n! assignments: each step adds a whole column of costs at once.
+:::
+
+## Where Is the Optimum Hiding?
+
+```{r}
+set.seed(6000)
+cost7 <- matrix(sample(1:30, 49, replace = TRUE), 7)
+P     <- permutations(1:7)
+total <- rowSums(sapply(1:7, function(i) cost7[i, P[, i]]))
+c(best = min(total), how_many_best = sum(total == min(total)), average = mean(total))
+```
+
+```{r}
+#| label: landscape
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.29
+#| out-width: 62%
+par(mar = c(4.3, 5, 0.6, 1)); h <- hist(total, breaks = 40, col = "#A7D5E8", border = "white", main = "", xlab = "total cost of one assignment", ylab = "how many", cex.lab = 1.6, cex.axis = 1.4)
+arrows(min(total), max(h$counts) * .45, min(total), 15, col = "#e36414", lwd = 4, length = .15); text(min(total) - 1, max(h$counts) * .56, "optimum", adj = 0, cex = 1.6, col = "#e36414", font = 2)
+```
+
+- A random assignment costs `r sprintf("%.1f", mean(total) / min(total))` times the optimum on average, and only `r sum(total == min(total))` of `r format(length(total), big.mark = ",")` reaches it.
+- A few hundred random tries would probably miss it. **Certainty** needs all, or a better idea.
+
+::: notes
+- With 300 random tries the chance to hit a given single assignment is 1 - (1 - 1/5040)^300, about 6 percent.
+- "A better idea" is the rest of the semester: greedy, dynamic programming, branch and bound, local search. (For the assignment problem there is even a polynomial algorithm, the Hungarian method.)
+:::
+
+## How Long Would It Take?
+
+At one **million** candidates per second:
+
+::: midi
+```{r}
+#| echo: false
+human <- function(s) {
+  if (s < 0.95) return(if (s < 1e-3) "&lt; 1 ms" else sprintf("%.0f ms", s * 1e3)); if (s < 120) return(sprintf("%.0f s", s))
+  if (s < 7200) return(sprintf("%.0f min", s / 60)); if (s < 2 * 86400) return(sprintf("%.0f hours", s / 3600))
+  y <- s / (365.25 * 86400); if (y < 2) return(sprintf("%.0f days", s / 86400)); if (y < 1e6) return(paste(format(round(y), big.mark = ","), "years"))
+  if (y < 1.4e10) return(sprintf("%.0f million years", y / 1e6)); "&gt; age of the universe"
+}
+bell <- 1; for (n in 0:39) bell <- c(bell, sum(choose(n, 0:n) * bell))
+fam <- list("Segmentations $2^{n-1}$" = function(n) 2^(n - 1), "Subsets $2^n$" = function(n) 2^n, "Three labels $3^n$" = function(n) 3^n,
+            "Groupings $B_n$" = function(n) bell[n + 1], "Orders $n!$" = factorial)
+ns <- c(10, 15, 20, 30, 40)
+knitr::kable(cbind(names(fam), gsub(" ", "&nbsp;", t(sapply(fam, function(g) sapply(ns, function(n) human(g(n) / 1e6)))))), row.names = FALSE,
+             col.names = c("search space", sprintf("$n=%d$", ns)), align = "lrrrrr")
+```
+:::
+
+- One more thing multiplies the work: by 2 for subsets, by 3 for three labels, by $n+1$ for orders.
+- The table counts candidates only. Scoring one candidate costs extra, usually about $n$ operations.
+
+::: question
+Your problem has 20 things to put in order. You have a week. What do you do?
+:::
+
+::: notes
+- The question has no single answer: solve a smaller version exactly, look for structure that removes most orders, or accept a good solution without a proof. All three are topics of the next weeks.
+- Going from n to n + 1 things multiplies n! by n + 1.
+:::
+
+## A Faster Computer Buys Very Little
+
+What is the largest problem we can search completely in **one hour**?
+
+```{r}
+largest <- function(count, budget) {
+  n <- 1
+  while (count(n + 1) <= budget) n <- n + 1
+  n
+}
+budget <- c("1e6 per second" = 1e6, "1e9 per second" = 1e9) * 3600
+cbind(subsets = sapply(budget, largest, count = function(n) 2^n),
+      orders  = sapply(budget, largest, count = factorial))
+```
+
+- A computer that is **1,000 times faster** handles only 10 more things in a subset problem, because $2^{10}\approx 1000$. For orders it is 3 more.
+
+::: alert
+Against exponential growth, better hardware is a small help. A better **algorithm**, or a smaller **search space**, is a big one.
+:::
+
+::: notes
+- Connect with Lecture 5: here the input size is in the exponent. A faster machine shifts the line, it does not change the growth.
+- Ask for orders: from 12 to 15 things in one hour, with a 1,000 times faster computer.
+:::
+
+## Store Nothing You Do Not Need
+
+`all_subsets(n)` stores $n\,2^n$ logical values of 4 bytes each: `r sprintf("%.1f", 4 * 25 * 2^25 / 1e9)` GB for $n=25$. **Stream** the elements instead:
+
+```{r}
+knapsack_stream <- function(weight, value, capacity) {
+  digit <- 2^(seq_along(weight) - 1); best <- 0; best_k <- 0
+  for (k in 0:(2^length(weight) - 1)) {
+    z <- bitwAnd(k, digit) > 0                       # subset number k
+    if (sum(weight[z]) <= capacity && sum(value[z]) > best) {
+      best <- sum(value[z]); best_k <- k             # remember only the best so far
+    }
+  }
+  list(solution = which(bitwAnd(best_k, digit) > 0), value = best)
+}
+identical(knapsack_stream(weight, value, capacity)$solution, best$solution)
+```
+
+- Same $\Theta(n\,2^n)$ time, but only $O(n)$ memory. In interpreted R the loop is slower than the matrix version, so use it when memory is the limit, or in compiled code (Lecture 19).
+
+::: notes
+- bitwAnd(k, 2^(j-1)) > 0 asks for binary digit j. Lecture 7 uses the same trick for schedules.
+- General principle: a search needs the current element and the best one, not the whole space.
+:::
+
+# Brute Force as an Oracle
+
+## The Slow Algorithm as a Referee
+
+A colleague proposes a fast rule: "each analyst, **in turn**, takes the cheapest project that is still free".
+
+```{r}
+cheapest_free <- function(cost) {
+  free <- seq_len(ncol(cost)); total <- 0
+  for (i in seq_len(nrow(cost))) {
+    j <- free[which.min(cost[i, free])]                 # cheapest free project
+    total <- total + cost[i, j]; free <- setdiff(free, j)
+  }
+  total
+}
+```
+
+```{r}
+set.seed(6006)
+is_optimal <- function(n) {
+  cost <- matrix(sample(1:30, n^2, TRUE), n)
+  cheapest_free(cost) == assignment_brute(cost)$value
+}
+sapply(c(n2 = 2, n4 = 4, n6 = 6), function(n) mean(replicate(200, is_optimal(n))))
+```
+
+- The oracle knows the **truth** for small $n$: the rule is often wrong, and gets worse as $n$ grows.
+
+::: notes
+- The rule is not useless: it is fast and feasible. The oracle tells us what we pay for that.
+- We test small n and worry about large n. The trend over n is part of the evidence.
+:::
+
+## Let the Oracle Find a Counterexample
+
+Search **all** $2\times2$ tables with entries 1, 2, 3 and keep the smallest one where the rule loses.
+
+```{r}
+tables <- as.matrix(expand.grid(rep(list(1:3), 4)))
+loses  <- apply(tables, 1, function(x) {
+  cost <- matrix(x, 2)
+  cheapest_free(cost) > assignment_brute(cost)$value
+})
+c(tables = nrow(tables), rule_loses = sum(loses))
+bad   <- tables[loses & tables[, 1] != tables[, 3], ]        # no tie in Ana's row
+small <- bad[which.min(rowSums(bad)), ]
+(small <- matrix(small, 2, dimnames = list(c("Ana", "Ben"), c("P1", "P2"))))
+```
+
+- The rule pays `r cheapest_free(small)`, the optimum is `r assignment_brute(small)$value`. Ana's cheap choice leaves Ben with the expensive one.
+- A tiny counterexample is worth more than a large one: you can **explain** it. Lecture 7 is full of them.
+
+::: notes
+- Brute force twice: over the solutions, and over the problem instances.
+- Let a student explain the counterexample at the board, in one sentence.
+:::
+
+## Who Checks the Oracle?
+
+A referee with a bug is worse than no referee. Test each part **separately**:
+
+```{r}
+S <- all_subsets(5)
+stopifnot(
+  nrow(S) == 2^5, !any(duplicated(S)),                          # complete, no repeats
+  all(colSums(S) == 2^4),                                       # each thing: in half
+  length(knapsack_brute(5, 1, capacity = 4)$solution) == 0,     # nothing fits
+  length(knapsack_brute(1:3, 1:3, capacity = 6)$solution) == 3  # everything fits
+)
+```
+
+```{r}
+set.seed(6060)
+agree <- replicate(100, {
+  w <- sample(1:12, 8, TRUE); v <- sample(1:30, 8, TRUE)
+  knapsack_brute(w, v, 25)$value == knapsack_stream(w, v, 25)$value
+})
+mean(agree)                                    # two independent programs
+```
+
+::: alert
+Count the space, solve extreme cases by hand, and compare two programs that were written differently.
+:::
+
+## Shrink the Space, Keep the Optimum
+
+A technician visits $n$ stations and **returns to the start**. Element: a round trip.
+
+```{r}
+set.seed(6000)
+D    <- as.matrix(dist(matrix(runif(14), ncol = 2)))       # distances of 7 stations
+trip <- function(p) sum(D[cbind(p, c(p[-1], p[1]))])
+P    <- permutations(1:7)
+len  <- apply(P, 1, trip)
+start_fixed   <- P[, 1] == 1                               # same loop, other start
+one_direction <- start_fixed & P[, 2] < P[, 7]             # same loop, backwards
+keep <- cbind(all_orders = TRUE, start_fixed, one_direction)
+apply(keep, 2, function(k) c(elements = sum(k), shortest = min(len[k])))
+```
+
+- From $n!$ to $(n-1)!/2$ elements, with the same optimum.
+
+::: danger
+Remove an element only if you can **prove** that an equally good one stays. "The best trip surely starts with the nearest station" is a guess, not a symmetry.
+:::
+
+::: notes
+- Each loop with 7 stations is counted 7 (starting points) times 2 (directions) = 14 times among the 5,040 orders. 5040 / 14 = 360.
+- Cutting away elements by an argument about their score, not only by symmetry, is branch and bound (Lecture 12).
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+$n$ print jobs with known printing times $t_1,\dots,t_n$ are sent to **two printers**, A and B. Each printer handles its jobs one after another. Every job is printed exactly once. The waiting time of a job is the moment when it is finished. Minimize the **sum of all waiting times**.
+
+1. Describe **one element**: what must be written down so that all waiting times can be computed?
+2. Write down **all** elements for $n=2$.
+3. Write down two different elements for $n=5$, and score one of them for $t=(2,1,4,3,2)$.
+4. How many elements are there for general $n$?
+5. A fast rule solves the problem for $n=500$. How would you use brute force to decide whether you trust it?
+:::
+
+::: notes
+1. For each printer, the ordered list of its jobs. A split alone is not enough, because the order changes the waiting times. The printers have names, so this space is labeled.
+2. A: 1,2 / B: none. A: 2,1 / B: none. A: 1 / B: 2. A: 2 / B: 1. A: none / B: 1,2. A: none / B: 2,1. Six elements.
+3. Example: A: 3,1,4 and B: 5,2. Printer A finishes jobs at 4, 6, 9; printer B at 2, 3. Sum 24.
+4. Write any order of the n jobs and cut it in one of n + 1 places: (n + 1) n!, which is (n + 1)!. For n = 2 this is 6.
+5. Many random instances with n up to 7 or 8, compare the values, look at every disagreement, add edge cases (equal times, one huge job). Agreement supports the rule for small n; it is not a proof.
+:::
+
+## Into the Package: `SciComp` 0.0.6
+
+::: checkpoint
+New in `R/lec06-bruteforce.R`:
+
+- `all_subsets(n)` and `permutations(v)` list a whole search space, one element per row
+- `knapsack_brute(weight, value, capacity)` and `assignment_brute(cost)` return `solution`, `value`, `evals`
+:::
+
+```{r}
+#| eval: false
+test_that("all_subsets lists every subset exactly once", {
+  for (n in 1:6) {
+    S <- all_subsets(n)
+    expect_equal(dim(S), c(2^n, n))
+    expect_false(any(duplicated(S)))
+  }
+})
+```
+
+- `knapsack_brute()` is the referee for `knapsack_dp()` and `knapsack_bb()` in Lectures 10 and 12.
+- The package versions refuse large $n$ with a clear message, before the memory is gone.
+
+## The Same Idea in Python
+
+::: midi
+```python
+from itertools import product
+
+def knapsack_brute(weight, value, capacity):
+    """Best feasible subset by enumeration; returns (value, chosen indices)."""
+    best_value, best_items = 0, []
+    for z in product([0, 1], repeat=len(weight)):              # all 2^n vectors of 0 and 1
+        items = [j for j, inside in enumerate(z) if inside]
+        if sum(weight[j] for j in items) <= capacity:
+            total = sum(value[j] for j in items)
+            if total > best_value:
+                best_value, best_items = total, items
+    return best_value, best_items
+
+print(knapsack_brute([2, 7, 8, 6], [6, 13, 15, 14], 13))       # (27, [1, 3])
+```
+:::
+
+- `itertools` **streams** the elements: `product` for assignments, `permutations` for orders, `combinations` for subsets of a fixed size. The full script is `python/06-brute-force.py`.
+
+## Summary
+
+- First say what **one element** is, then count, then define **feasible** and **score**.
+- Families: subsets $2^n$, orders $n!$, labels $k^n$, unnamed groups $B_n$. For $n=2$ or $3$, **list them all**.
+- Brute force is always right and soon too slow: in an hour, about 30 things for subsets and 12 for orders.
+- Its lasting job is to be the **oracle** for every fast algorithm in this course.
+
+::: prep
+**Greedy algorithms (Lecture 7).** Read the section linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. A cashier always hands out the largest coin that fits. Invent a coin system that includes a 1-cent coin, and an amount, for which this uses **too many** coins.
+2. You want to attend as many talks as possible, and some overlap. Is it a good idea to pick next the talk that **ends first**? Try three small examples.
+:::

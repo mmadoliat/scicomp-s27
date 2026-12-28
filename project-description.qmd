@@ -1,0 +1,157 @@
+---
+title: "Final Project Guidelines"
+subtitle: "MSSC 6000 — Scientific Computing, Spring 2027"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: false
+---
+
+```{=html}
+<style>
+.red   { color: #b22222; }
+.green { color: #1e7b34; }
+.blue  { color: #1f4e9c; }
+</style>
+```
+
+[**This is the current version of the project guidelines. It may be revised; any changes will be announced in class and on D2L.**]{.red}
+
+# Overview
+
+The goal of the project is to take **one computational problem** from a precise formulation to a tool that somebody else can install, run, and trust. The project is worth **30%** of your course grade. Choose one option:
+
+- **[Option A — Solve a Problem]{.red}:** Choose a problem from your own field or research. Formulate it, solve it with at least two algorithms, and show how good your solutions are.
+- **[Option B — Build a Method]{.red}:** Implement an algorithm that we did not cover in class, explain why it works, and compare it with a method from class.
+
+Neither option is easier or worth more points. You are evaluated on the quality of your reasoning, code, and evidence, not on the size of the project.
+
+# Format and Timeline
+
+- Groups of **2 or 3** students. All members are responsible for understanding the entire project.
+- Work in **one GitHub repository** per group. The commit history shows how the work was shared.
+- Each group also sends **at least one pull request** to the class package [SciComp](https://github.com/mmadoliat/SciComp) before the checkpoint: a missing test, a clearer error message, a better example, or a faster implementation.
+
+| Item | What to submit or do | Deadline |
+|:--|:--|:--|
+| Groups | Send Dr. Maadooliat your **team name and member list**. | **[Friday, Feb 12, 11:59 PM]{.red}** |
+| Proposal | Submit a **one-page PDF** on D2L. | **[Friday, Mar 12, 11:59 PM]{.red}** |
+| Checkpoint | Submit the link to your repository with **a working first algorithm and at least three tests**. | **[Friday, Apr 16, 11:59 PM]{.red}** |
+| Presentation | Present in class; every member speaks. Slides are due before class. | **[Thursday, May 6, in class]{.red}** |
+| Report and repository | Submit the report and the final repository link. | **[Friday, May 7, 11:59 PM]{.red}** |
+
+## Late Penalties
+
+**Unless Dr. Maadooliat has approved an extension, the following penalties apply:**
+
+| Missed deadline | Penalty |
+|:--|:--|
+| Group list, proposal, or checkpoint | **5% of the project grade deducted per student**, for each missed item |
+| Peer evaluation forms (see below) | **5% of the project grade deducted per student** |
+| Report and repository | **0 points for the report and repository parts** if submitted after the deadline |
+
+If you anticipate a problem meeting a deadline, contact Dr. Maadooliat **before the deadline**.
+
+## One-Page Proposal
+
+1. **Title and members**, and whether you chose Option A or B.
+2. **Problem:** what is the input, what is one element of the search space (or one output), what are the constraints, and what is the objective or success criterion?
+3. **Methods:** at least two algorithms you plan to implement or compare, with their expected cost.
+4. **Validation plan:** how will you know that the answers are right? Name at least one exact small case, invariant, residual, or independent method.
+
+You will receive brief feedback before you start the main work.
+
+# Project Requirements
+
+Both options must include all of the following.
+
+1. **Formulation.** State the representation, constraints, and objective precisely enough that another student could write a brute-force solver from your description.
+2. **Two algorithms.** For example an exact method for small instances and a heuristic for large ones, a stable and an unstable formula, or a dense and a sparse implementation. Write the core algorithms yourself; packages are welcome for comparison.
+3. **Cost.** Give the complexity, and support it with an empirical scaling experiment.
+4. **Validation.** Compare with known answers, brute force on small cases, residuals, or an independent method. Say clearly what you did **not** verify.
+5. **Diagnostics.** Include plots that show convergence, scaling, sensitivity, or failure.
+6. **Reusable code.** Organize the code as a small R package or an R project with documented functions and tests (Lectures 2, 3, and 22). One command must reproduce every figure and table.
+
+You may use Python for all or part of the implementation if the same standards are met.
+
+## Possible Topics
+
+- Scheduling or assignment in a lab, hospital, or sports league: exact search versus simulated annealing.
+- Sensor or facility placement: greedy, branch-and-bound, and local search.
+- Sequence or time-series alignment by dynamic programming, with a compiled kernel.
+- PageRank-style ranking of papers, teams, or genes with sparse matrices.
+- Experimental design by exchange algorithms (D-optimal designs).
+- Image segmentation or denoising with a simple network trained from scratch.
+- A numerically careful implementation of a statistical computation, with a study of where the usual formula fails.
+- A reproducibility study: rebuild the computations of a published paper and measure how sensitive the results are.
+
+You may propose another topic. Choose a scope that is manageable in the time available.
+
+# Presentation
+
+Each group has about **15 minutes**, followed by **3–5 minutes for questions**; the exact time depends on the number of groups. Every member must present a meaningful part. A clear presentation usually follows this sequence:
+
+1. **Problem:** what is being computed, and why does it matter?
+2. **Algorithms:** the idea of each method, on a small example that the audience can follow.
+3. **Evidence:** validation, scaling, and diagnostics.
+4. **Conclusion:** what works, what does not, and what you would do next.
+
+Focus on **explaining ideas and evidence**, not on showing large blocks of code. Each group asks at least one question about another group's project, and every student completes a **peer evaluation form** for each other group.
+
+# Report and Repository
+
+- **Length:** **6–10 pages** including figures and tables, excluding references and an optional appendix; 11- or 12-point font.
+- **Sections:** Problem and formulation; Algorithms and cost; Implementation; Validation; Results and diagnostics; Limitations; References; Contributions of each member.
+- **Repository:** README with exact instructions, source code, tests, `renv.lock` (or an equivalent list of package versions), and the script or Quarto document that rebuilds the results.
+- **Citations:** cite papers, books, packages, code, and AI tools that you used, following the course policy in the [syllabus](course-syllabus.html).
+
+# Evaluation
+
+| Part | Weight |
+|:--|--:|
+| Presentation | **40%** |
+| Written report | **30%** |
+| Repository: correctness, tests, documentation, reproducibility | **30%** |
+
+## Presentation (100 Points)
+
+$$\text{Presentation score} = 0.6 \times \text{instructor score} + 0.4 \times \text{average peer score}$$
+
+The highest and lowest peer scores for each group are dropped before averaging.
+
+| Category | Criterion | Points |
+|:--|:--|--:|
+| **Organization (15)** | The type of presentation is appropriate for the topic and the audience. | 5 |
+| | Information is presented in a logical sequence. | 5 |
+| | Data sources, methods, and references are properly cited. | 5 |
+| **Content (45)** | The introduction lays out the problem well and establishes a framework for the rest of the presentation. | 5 |
+| | Technical terms are well defined in language appropriate for the audience. | 5 |
+| | The mathematical and computational content is accurate. | 10 |
+| | The evidence (validation, scaling, diagnostics) supports the claims. | 10 |
+| | An appropriate amount of material is presented, and the emphasis reflects the relative importance of the points. | 10 |
+| | There is a clear conclusion that summarizes the findings and the limitations. | 5 |
+| **Presentation (40)** | Speakers maintain eye contact with the audience and use a clear, audible voice. | 5 |
+| | Delivery is poised, controlled, and smooth. | 5 |
+| | Visual aids are well prepared, readable, and informative (no excessive code or raw output). | 5 |
+| | The presentation stays within the time limit. | 5 |
+| | Information is well communicated, and every member presents a meaningful part. | 10 |
+| | Questions are answered accurately and thoughtfully. | 10 |
+| **Total** | | **100** |
+
+## Report
+
+| Criterion | Weight |
+|:--|--:|
+| Clarity and precision of the formulation | 20% |
+| Understanding and correctness of the algorithms and their cost | 25% |
+| Validation, scaling experiment, and diagnostics | 30% |
+| Interpretation and limitations | 15% |
+| Writing, organization, figures, and citations | 10% |
+| **Total** | **100%** |
+
+## Individual Contributions
+
+Group members ordinarily receive the same score, but individual grades may be adjusted when contributions differ substantially. The commit history, the contribution statement in the report, and the peer evaluation forms inform this decision.
+
+[Dr. Maadooliat may clarify or revise project procedures; any changes will be announced to the class.]{.blue}

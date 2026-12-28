@@ -1,0 +1,822 @@
+---
+title: "Backtracking 👑"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/11-backtracking/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 11: Backtracking
+
+<h2> Build a solution piece by piece, and step back when it fails </h2>
+<h2> Pruning: cut a branch only when nothing below it can work </h2>
+<h2> Drawing search trees and counting their nodes </h2>
+<h2> Queens, sums, and graph coloring with $k$ colors </h2>
+
+::: notes
+- Pacing (one 75-min lecture; Tuesday, so the first 10 minutes are the quiz): quiz ~10 | queens: representation, code, animation ~15 | safe pruning, tree by hand, node counts ~10 | subset sum and the lying rule ~9 | group activity and its check ~15 | coloring, symmetry, order ~10 | wrap-up ~6.
+- If time is short, skip "The Order of the Vertices" and assign it as reading. Next candidate: "Two Rules, Switched On and Off" (explain the two rules on the slide before, then show the bar chart).
+- "Explain It Without a Computer" is homework. Discuss the key in the next class.
+- Definition used in the whole lecture and in the package: a node is a partial solution that passed the checks, including the empty one. One node = one call of the recursive function. Pruned children are not nodes.
+:::
+
+## Eight Queens, and Greedy Is Stuck
+
+:::: {.columns}
+::: {.column width="46%"}
+Put **8 queens** on a chess board. No two may share a row, a column or a diagonal.
+
+- **Greedy:** go row by row and take the first safe column.
+- Five queens are fine. In row 6 **every** square is attacked.
+
+::: question
+Greedy never looks back. What should we do instead, and how far back do we have to go?
+:::
+
+- The same question appears whenever choices **exclude** each other: schedules, layouts, channels, designs.
+:::
+::: {.column width="54%"}
+```{r}
+#| label: stuck
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.98
+#| out-width: 84%
+draw_board <- function(q, n, title = "", next_row = TRUE, cex = 3.4) {
+  par(mar = c(2.2, 2.2, 2.5, 0.3))
+  plot(NULL, xlim = c(0.5, n + 0.5), ylim = c(n + 0.5, 0.5), axes = FALSE, xlab = "", ylab = "", asp = 1, xaxs = "i", yaxs = "i")
+  title(title, cex.main = 1.6)
+  for (r in 1:n) for (k in 1:n) rect(k - .5, r - .5, k + .5, r + .5, col = if ((r + k) %% 2) "#D9E6EE" else "white", border = "grey70")
+  if (length(q)) text(q, seq_along(q), "\u265B", cex = cex, col = "#003366")
+  r <- length(q) + 1
+  if (next_row && r <= n) {
+    bad <- sapply(1:n, function(k) any(q == k | abs(q - k) == r - seq_along(q)))
+    if (any(bad)) points(which(bad), rep(r, sum(bad)), pch = 4, cex = 2.2, lwd = 4, col = "#e36414")
+    if (any(!bad)) points(which(!bad), rep(r, sum(!bad)), pch = 16, cex = 1.6, col = "#7FB8CF")
+  }
+  mtext(1:n, 1, at = 1:n, line = 0.3, cex = 1.3, col = "grey40"); mtext(1:n, 2, at = 1:n, line = 0.3, cex = 1.3, las = 1, col = "grey40")
+}
+draw_board(c(1, 3, 5, 2, 4), 8, "Row 6: every square is attacked (x)")
+```
+:::
+::::
+
+::: notes
+- Let them suggest: remove the last queen, try its next column, and so on. That is the algorithm.
+- For 8 queens the first solution in this order is 1 5 8 6 3 7 2 4. The second queen has to move, so we go back four rows and more.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. choose a **representation** of partial solutions;
+2. state a **branching rule** and a **pruning rule**, and argue that pruning is **safe**;
+3. **draw** a search tree by hand and count its nodes;
+4. compare backtracking with brute force and with greedy;
+5. explain why the **order** of the decisions changes the work but not the answer.
+
+::: alert
+Greedy commits. Brute force tries everything. Backtracking tries everything **that still has a chance**.
+:::
+
+## Representation First
+
+Store **one number per row**: $q_r$ = column of the queen in row $r$. A partial solution is a short vector $(q_1,\dots,q_d)$.
+
+```{r}
+print(c(any_squares = choose(64, 8), one_per_row = 8^8,
+        different_columns = factorial(8)), digits = 10)
+```
+
+- The representation enforces "one queen per row" **for free**, and that removes most of the search space.
+- Two checks remain for a new queen in row $d+1$, column $c$, against every earlier row $r$:
+
+$$q_r\ne c \quad(\text{column}),\qquad |q_r-c|\ne (d+1)-r \quad(\text{diagonal}).$$
+
+```{r}
+is_safe <- function(q, col) !any(q == col | abs(q - col) == length(q) + 1 - seq_along(q))
+c(is_safe(integer(0), 1), is_safe(c(1, 3), 2), is_safe(c(1, 3), 5))
+```
+
+::: notes
+- choose(64, 8) is 4.4 billion, 8^8 is 16.8 million, 8! is 40320.
+- Check c(1, 3), column 2: the queen in row 2 stands in column 3, one row up and one column to the right, so it attacks on the diagonal.
+- We only check the new queen against the old ones. The old ones were checked when they were placed.
+:::
+
+## The Pattern: Choose, Check, Recurse, Go Back
+
+::: algo
+`search(partial solution)`
+
+1. If it is **complete**: report it.
+2. For each possible **next choice** (branching rule):
+    - if the choice **breaks a rule** already, skip it (pruning);
+    - otherwise add it and call `search()` on the longer partial solution.
+3. When all choices are used up: **return**. The caller tries its own next choice.
+:::
+
+- This is a **depth-first** walk through a tree. Only the current path is in memory: $O(\text{depth})$.
+- "Going back" needs no code of its own. It is what happens when a recursive call returns.
+
+::: question
+Which line would you change to find **all** solutions and not only the first one?
+:::
+
+::: notes
+- To find one solution: return TRUE from line 1 and stop the loop as soon as a call returns TRUE. To find all: record it and return as if it had failed.
+- If the partial solution is stored in one shared object that is modified in place, then the undo step must be written explicitly. We pass a new vector c(q, col) to each call, so R undoes it for us.
+:::
+
+## $n$ Queens in Eleven Lines
+
+```{r}
+n_queens <- function(n, all = FALSE) {
+  nodes <- 0; found <- list()
+  place <- function(q) {                         # q[r] = column of the queen in row r
+    nodes <<- nodes + 1
+    if (length(q) == n) { found[[length(found) + 1]] <<- q; return(!all) }
+    for (col in 1:n)
+      if (is_safe(q, col) && place(c(q, col))) return(TRUE)        # TRUE means: stop
+    FALSE                                        # no column works: go back
+  }
+  place(integer(0)); list(solution = do.call(rbind, found), nodes = nodes)
+}
+```
+
+```{r}
+first <- n_queens(8); every <- n_queens(8, all = TRUE)
+c(first$solution)
+c(nodes_first = first$nodes, nodes_all = every$nodes, solutions = nrow(every$solution))
+```
+
+- One **node** = one call of `place()` = one partial solution that passed the checks.
+
+## Watch It Fail, Return, and Succeed
+
+```{r}
+#| label: queens-anim
+#| opts.label: anim
+#| interval: 1.5
+#| fig-asp: 0.45
+#| fig-alt: Backtracking search for six queens, with the board on the left and the growing search tree on the right
+nq <- 6; qs <- list()
+walk <- function(q) {
+  qs[[length(qs) + 1]] <<- q
+  if (length(q) == nq) return(TRUE)
+  for (k in 1:nq) if (is_safe(q, k) && walk(c(q, k))) return(TRUE)
+  FALSE
+}
+invisible(walk(integer(0)))
+key <- sapply(qs, paste, collapse = "-"); dep <- lengths(qs)
+par_id <- sapply(qs, function(q) if (length(q)) match(paste(head(q, -1), collapse = "-"), key) else 0L)
+xt <- numeric(length(qs)); lf <- 0
+for (i in seq_along(qs)) if (!i %in% par_id) { lf <- lf + 1; xt[i] <- lf }
+for (i in rev(seq_along(qs))) if (i %in% par_id) xt[i] <- mean(xt[par_id == i])
+last_desc <- sapply(seq_along(qs), function(i) { j <- i; repeat { ch <- which(par_id == j); if (!length(ch)) return(j); j <- max(ch) } })
+for (s in 3:length(qs)) {
+  q <- qs[[s]]; d <- length(q)
+  safe <- which(sapply(1:nq, function(k) is_safe(q, k)))
+  msg <- if (d == nq) "All rows filled: a solution!" else if (length(safe)) sprintf("Row %d: try column %d", d + 1, safe[1]) else
+    sprintf("Row %d: no safe column. Dead end, go back!", d + 1)
+  layout(matrix(1:2, 1), widths = c(1, 1.45)); par(oma = c(0, 0, 2.6, 0))
+  draw_board(q, nq, cex = 3)
+  par(mar = c(0.5, 0.5, 0.5, 0.5))
+  plot(NULL, xlim = c(0.4, max(xt) + 0.6), ylim = c(-6.35, 0.3), axes = FALSE, xlab = "", ylab = "")
+  up <- seq_len(s); path <- s; while (par_id[path[1]] > 0) path <- c(par_id[path[1]], path)
+  e <- up[par_id[up] > 0]
+  segments(xt[e], -dep[e], xt[par_id[e]], -dep[par_id[e]], lwd = ifelse(e %in% path, 5, 2), col = ifelse(e %in% path, "#003366", "grey70"))
+  dead <- last_desc[up] < s & !(up %in% path) | (up == s & d < nq & !length(safe))
+  points(xt[up], -dep[up], pch = 21, cex = 4.2, lwd = 1.5, col = "grey40",
+         bg = ifelse(up == s & d == nq, "#FFCC00", ifelse(dead, "#F3B08C", "#A7D5E8")))
+  text(xt[up], -dep[up], ifelse(dep[up] == 0, "", sapply(qs[up], function(z) if (length(z)) tail(z, 1) else 0)), cex = 1.35, font = 2)
+  mtext(sprintf("Node %d.  %s", s, msg), 3, outer = TRUE, line = 0.4, cex = 1.75, font = 2)
+}
+```
+
+::: notes
+- The first frame starts with two queens placed (nodes 1 and 2 are the empty board and the first queen).
+- Left: crosses are attacked squares in the next row, dots are safe squares. Right: the number in a circle is the column that was chosen. Pale orange circles are finished subtrees without a solution.
+- Stop when the search returns to the root the first time (node 24, first queen in column 2). Ask what we have proved now: no solution has its first queen in column 1. This is a proof by exhaustion.
+- 32 nodes until the first solution. The full tree for all solutions has 153 nodes.
+:::
+
+## Why Is It Safe to Prune?
+
+::: fact
+A pruning rule is **safe** if no solution lies below a pruned partial solution: whatever we add later, the violation **stays**.
+:::
+
+- Two queens that attack each other today still attack each other when the board is full. So the queens rule is safe.
+- Safe pruning + every other choice is tried = the search is **exact**: it finds a solution, or it **proves** that none exists.
+
+```{r}
+sapply(1:6, function(n) c(n = n, solutions = NROW(n_queens(n, all = TRUE)$solution)))
+```
+
+::: question
+"At least two queens must stand in the left half of the board." Can this rule prune a board with two queens in the right half?
+:::
+
+::: notes
+- The zero solutions for n = 2 and n = 3 are proofs, not failures of the search.
+- The question: not by itself. The violation can still be repaired by later queens. A rule of the type "at least" becomes a pruning rule only with a look-ahead: too few rows are left to reach two.
+- This distinction is what exam graders look for: say why the violation cannot be repaired.
+:::
+
+## Drawing the Search Tree by Hand
+
+Four queens. Number = chosen column. **Cross** = pruned (**c**: same column, **d**: same diagonal).
+
+```{r}
+#| label: tree4
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.36
+#| out-width: 90%
+rows <- list(); add <- function(q, par, ok, why) { rows[[length(rows) + 1]] <<- list(q = q, par = par, ok = ok, why = why); length(rows) }
+grow <- function(q, id) for (k in 1:4) {
+  if (length(q) == 4 || (length(q) == 0 && k > 2)) next
+  ok <- is_safe(q, k); why <- if (ok) "" else if (k %in% q) "c" else "d"
+  j <- add(c(q, k), id, ok, why); if (ok) grow(c(q, k), j)
+}
+root <- add(integer(0), 0, TRUE, ""); grow(integer(0), root)
+pr <- sapply(rows, `[[`, "par"); ok <- sapply(rows, `[[`, "ok"); dp <- sapply(rows, function(z) length(z$q)); wy <- sapply(rows, `[[`, "why")
+lab <- sapply(rows, function(z) if (length(z$q)) tail(z$q, 1) else 0); xx <- numeric(length(rows)); lf <- 0
+for (i in seq_along(rows)) if (!i %in% pr) { lf <- lf + 1; xx[i] <- lf }
+for (i in rev(seq_along(rows))) if (i %in% pr) xx[i] <- mean(xx[pr == i])
+par(mar = c(0, 0, 0, 0)); plot(NULL, xlim = c(0.2, lf + 4.2), ylim = c(-4.45, 0.25), axes = FALSE, xlab = "", ylab = "")
+e <- which(pr > 0); segments(xx[e], -dp[e], xx[pr[e]], -dp[pr[e]], col = "grey60", lwd = 2)
+segments(xx[1], 0, lf + 2.6, -0.93, col = "grey60", lwd = 2, lty = 3); text(lf + 2.4, -1.25, "columns 3, 4:\nmirror image", cex = 1.4, col = "grey40")
+sol <- dp == 4 & ok
+points(xx[ok], -dp[ok], pch = 21, cex = 5.4, bg = ifelse(sol[ok], "#FFCC00", ifelse(dp[ok] == 0, "white", "#A7D5E8")), lwd = 1.5)
+text(xx[ok], -dp[ok], ifelse(dp[ok] == 0, "", lab[ok]), cex = 1.7, font = 2)
+points(xx[!ok], -dp[!ok], pch = 4, cex = 1.6, lwd = 3, col = "#e36414"); text(xx[!ok], -dp[!ok] - 0.32, paste0(lab[!ok], wy[!ok]), cex = 1.2, col = "#e36414")
+text(xx[sol] + 1.5, -4, "solution (2, 4, 1, 3)", pos = 4, cex = 1.5, font = 2)
+```
+
+- 8 nodes in this half, 8 in the mirror image, 1 root: **17 nodes** in total. Remember this number.
+- On paper: write the **choice** at each node and the **reason** at each cross.
+
+## Count the Nodes
+
+:::: {.columns}
+::: {.column width="52%"}
+```{r}
+count <- function(n) {
+  s <- n_queens(n, all = TRUE)
+  c(n = n, boards = n^n,
+    perms = factorial(n), nodes = s$nodes,
+    solutions = nrow(s$solution))
+}
+as.data.frame(t(sapply(4:8, count)))
+```
+
+- **boards**: one queen per row. **perms**: also different columns. **nodes**: backtracking.
+- About 3 to 4 times more nodes per row: much better, but **still exponential** or worse.
+:::
+::: {.column width="48%"}
+```{r}
+#| label: growth
+#| echo: false
+#| fig-width: 7.5
+#| fig-asp: 0.86
+tb <- t(sapply(4:8, count))
+par(mar = c(4.5, 5.8, 0.5, 0.5))
+matplot(tb[, "n"], tb[, c("boards", "perms", "nodes")], log = "y", type = "b", pch = 16, lty = 1, lwd = 5, cex = 1.8, las = 1, yaxt = "n",
+        col = c("#e36414", "#FFCC00", "#003366"), xlab = "n", ylab = "", cex.lab = 1.6, cex.axis = 1.4)
+axis(2, at = 10^(1:7), labels = parse(text = paste0("10^", 1:7)), las = 1, cex.axis = 1.4)
+legend("topleft", c("n^n boards", "n! permutations", "backtracking nodes"), col = c("#e36414", "#FFCC00", "#003366"), lwd = 5, bty = "n", cex = 1.5)
+```
+:::
+::::
+
+::: notes
+- Exact node counts for all solutions: 17, 54, 153, 552, 2057 for n = 4 to 8.
+- For n = 4 the levels have 1, 4, 6, 4, 2 nodes. They should be able to check this from the hand-drawn tree.
+- Fair comparison: brute force over permutations also has to build each permutation and check it, about n work each. The counts are a machine-independent measure of work, as in Lecture 5.
+:::
+
+# Numbers With a Target
+
+## Which Invoices Did This Payment Cover?
+
+The bank statement shows one payment of 116 dollars, but not what it was for. Which of the open invoices add up to it?
+
+```{r}
+set.seed(6000)
+x <- sample(10:99, 14); x
+target <- 116
+```
+
+- **Partial solution:** decisions "in" or "out" for the first $i-1$ invoices, with sum $s$.
+- **Branching:** invoice $i$ is in, or it is out. Without pruning the tree has $2^{15}-1$ nodes.
+
+Because all amounts are **positive**, two rules are safe:
+
+$$\underbrace{s>\text{target}}_{\text{too much: adding more cannot help}}\qquad\qquad \underbrace{s+x_i+x_{i+1}+\dots+x_n<\text{target}}_{\text{too little: even everything that is left is not enough}}$$
+
+::: notes
+- The second rule is a look-ahead rule. It uses the best that can still happen. In Lecture 12 this idea becomes a bound.
+- This is the subset sum problem from the reading. Lecture 10 solves it with a table when the numbers are whole and moderate. Backtracking also works for real amounts.
+:::
+
+## Two Rules, Switched On and Off
+
+```{r}
+subset_sum <- function(x, target, over = TRUE, under = TRUE) {
+  n <- length(x); nodes <- 0; found <- list(); rest <- c(rev(cumsum(rev(x))), 0)
+  alive <- function(i, s) (!over || s <= target) && (!under || s + rest[i] >= target)
+  visit <- function(i, S, s) {                   # invoices before i are decided
+    nodes <<- nodes + 1
+    if (i > n) { if (s == target) found[[length(found) + 1]] <<- x[S]; return() }
+    if (alive(i + 1, s + x[i])) visit(i + 1, c(S, i), s + x[i])
+    if (alive(i + 1, s)) visit(i + 1, S, s)
+  }
+  visit(1, integer(0), 0); list(found = found, nodes = nodes)
+}
+```
+
+- `rest[i]` is the sum of $x_i,\dots,x_n$, computed once with a cumulative sum from the right.
+- With both rules off, the function is plain **brute force** over all $2^n$ subsets.
+
+::: notes
+- The switches are there for the experiment on the next slide and, more important, for testing: rules on and rules off must give the same answers.
+- alive() is asked before the call. So a node is always a partial solution that passed the check, as for the queens.
+:::
+
+## What the Rules and the Order Buy
+
+```{r}
+N <- function(x, ...) subset_sum(x, target, ...)$nodes
+work <- c("no rule" = N(x, FALSE, FALSE), "too much" = N(x, TRUE, FALSE),
+          "both rules" = N(x), "both, small first" = N(sort(x)),
+          "both, big first" = N(sort(x, decreasing = TRUE)))
+length(subset_sum(x, target)$found)              # solutions, the same for every row
+```
+
+```{r}
+#| label: subset-bars
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.28
+#| out-width: 72%
+par(mar = c(4, 11, 0.3, 4))
+b <- barplot(rev(work), horiz = TRUE, log = "x", xlim = c(100, 1e5), las = 1, col = rev(c("#e36414", "#A7D5E8", "#A7D5E8", "#A7D5E8", "#003366")),
+             border = NA, cex.names = 1.5, xaxt = "n", xlab = "nodes visited (log scale)", cex.lab = 1.4)
+axis(1, at = 10^(2:5), labels = c("100", "1,000", "10,000", "100,000"), cex.axis = 1.3)
+text(rev(work), b, format(rev(work), big.mark = ","), pos = 4, cex = 1.5, font = 2)
+```
+
+- **Order matters:** big amounts first hit the limit near the **top**, where a cut removes more.
+- **Seven** sets of invoices match. The search is exact, but the data cannot tell which one was paid.
+
+::: notes
+- The answer is the same for every order. Only the work changes: small first is worse than the given order, big first is best.
+- Principle: put the decisions that fail soon at the top.
+- The last bullet is a statistical point: an exact algorithm does not make a problem identifiable.
+:::
+
+## A Pruning Rule That Lies
+
+A refund is a **negative** amount. Same code, same rules:
+
+```{r}
+y <- c(50, 30, -20, 45)
+length(subset_sum(y, 60)$found)                                  # rules on
+subset_sum(y, 60, over = FALSE, under = FALSE)$found             # rules off
+```
+
+::: danger
+$50+30=80>60$, so the branch was cut. But $50+30-20=60$. A rule that is safe for one kind of data can **silently delete the answer** for another. No error, no warning.
+:::
+
+- A pruning rule is a small **theorem** with assumptions. Write them down, check them in the code, and test the search with the rules **on and off**.
+
+```{r}
+#| eval: false
+stopifnot(all(x > 0))        # one line that prevents the silent error
+```
+
+::: notes
+- Ask how to repair the rules for data with refunds: "too much" compares s plus all remaining negative amounts with the target; "too little" compares s plus all remaining positive amounts.
+:::
+
+## Group Activity: One Machine, Five Samples
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of three (in a pair, share the counting), paper only: **brancher**, **pruner**, **counter**.
+
+Samples A to E run one after another on the same machine. Traces of a sample can spoil the next one. The table lists what may run **directly after** each sample. Find an order of all five.
+
+1. **All (2 min):** what is a partial solution? State the **branching rule** and the **pruning rule**.
+2. **Brancher and pruner (6 min):** draw the **whole** tree. Mark dead ends and give the reason.
+3. **Counter:** count the nodes, with the empty order. How many orders would brute force check?
+4. **All (3 min):** find a rule that sees the failure **earlier**. (Hint: who can run before C?)
+:::
+
+| after | A | B | C | D | E |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| may follow | C, D | D, E | A | E | B, D |
+
+::: notes
+- Unique solution: C A D E B. The full tree has 23 nodes: 1 empty, then 5, 8, 6, 2, 1. Brute force checks 5! = 120 orders.
+- Better rule: C can only follow A, and A can only follow C. So one of them must be first, and all branches that start with B, D or E are hopeless from the beginning. With this rule 11 nodes are left.
+- Common problems: students forget to exclude samples that already ran, or they stop at the first solution and do not draw the rest.
+- The general look-ahead: every sample that has not run needs at least one possible predecessor that is still available.
+:::
+
+## Checking the Activity With Code
+
+```{r}
+after <- list(A = c("C", "D"), B = c("D", "E"), C = "A", D = "E", E = c("B", "D"))
+order_samples <- function(first = names(after)) {
+  nodes <- 0; found <- character(0)
+  run <- function(p) {
+    nodes <<- nodes + 1
+    if (length(p) == length(after)) { found <<- c(found, toString(p)); return() }
+    options <- if (length(p)) after[[tail(p, 1)]] else first
+    for (s in setdiff(options, p)) run(c(p, s))
+  }
+  run(character(0)); list(found = found, nodes = nodes)
+}
+```
+
+```{r}
+rbind(plain = order_samples(), look_ahead = order_samples(first = c("A", "C")))
+```
+
+- Only A can run before C, and only C before A. So one of them must be **first**.
+- Half of the nodes disappear, because a rule at the **root** removes whole subtrees.
+
+# Coloring With $k$ Colors
+
+## Eight Sensors, Few Channels
+
+:::: {.columns}
+::: {.column width="47%"}
+Sensors closer than 1.25 km disturb each other and need **different radio channels**.
+
+```{r}
+#| echo: false
+greedy_color <- function(adj, ord = order(-rowSums(adj))) {       # Lecture 7
+  color <- integer(nrow(adj))
+  for (v in ord) color[v] <- setdiff(1:nrow(adj), color[adj[v, ] == 1])[1]
+  color
+}
+xy <- cbind(c(2.76, .78, 2.69, 2.86, 1.96, .18, 2.98, 1.64), c(.77, .93, 1.97, .29, .78, .13, 1.51, 1.53))
+```
+
+```{r}
+D <- as.matrix(dist(xy))      # xy: km
+adj <- (D < 1.25) * 1
+diag(adj) <- 0
+max(greedy_color(adj))        # Lecture 7
+```
+
+- Greedy is satisfied with **4** channels.
+
+::: question
+Are 3 channels enough? Greedy cannot answer. What would a proof of "no" look like?
+:::
+:::
+::: {.column width="53%"}
+```{r}
+#| label: sensors
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.75
+ch <- c("#003366", "#FFCC00", "#A7D5E8", "#F26BAA")
+draw_net <- function(col, title) {
+  e <- which(adj == 1 & upper.tri(adj), arr.ind = TRUE)
+  par(mar = c(0.2, 0.2, 2.5, 0.2)); plot(xy, asp = 1, axes = FALSE, xlab = "", ylab = "", type = "n", main = title, cex.main = 1.7,
+                                         xlim = range(xy[, 1]) + c(-.12, .12), ylim = range(xy[, 2]) + c(-.12, .12))
+  segments(xy[e[, 1], 1], xy[e[, 1], 2], xy[e[, 2], 1], xy[e[, 2], 2], lwd = 4, col = "grey60")
+  points(xy, pch = 21, cex = 8, bg = ch[col], lwd = 2); text(xy, labels = 1:8, cex = 1.9, font = 2, col = ifelse(col == 1, "white", "black"))
+}
+draw_net(greedy_color(adj), "Greedy coloring: 4 channels")
+```
+:::
+::::
+
+::: notes
+- This is graph coloring from Lecture 7 with a sharper question. Greedy gives an upper bound (4). Only an exact search can show that 2 is impossible and 3 is possible.
+:::
+
+## Color, Check, Go Back
+
+```{r}
+color_backtrack <- function(adj, k, symmetry = TRUE) {
+  nodes <- 0; solution <- NULL
+  paint <- function(col) {                       # vertices 1..length(col) have a color
+    nodes <<- nodes + 1; v <- length(col) + 1
+    if (v > nrow(adj)) { solution <<- col; return() }
+    near <- col[adj[v, seq_along(col)] == 1]                 # colors of the neighbors
+    top  <- if (symmetry) min(k, max(0, col) + 1) else k     # see next slide
+    for (cl in setdiff(seq_len(top), near)) if (is.null(solution)) paint(c(col, cl))
+  }
+  paint(integer(0)); list(solution = solution, nodes = nodes)
+}
+```
+
+```{r}
+str(c(three = color_backtrack(adj, k = 3), two = color_backtrack(adj, k = 2)))
+```
+
+- **3 channels work. 2 are impossible:** `NULL` after a complete search is a proof.
+
+::: notes
+- Branching rule: the next vertex gets one of the k colors. Pruning rule: not the color of a neighbor that is already colored. Safe, because a conflict between two colored vertices never disappears.
+- To find the smallest number of colors, run k = 1, 2, ... until a solution appears. The last failure is the proof that fewer colors do not suffice.
+:::
+
+## Do Not Search the Same Tree Six Times
+
+Channel **names** mean nothing. So let a **new** color be the next unused one, and nothing else.
+
+```{r}
+#| label: color-tree
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.36
+#| out-width: 77%
+tr <- list(); see <- function(col) {
+  tr[[length(tr) + 1]] <<- col; v <- length(col) + 1
+  if (v > 8) return(TRUE)
+  for (cl in seq_len(min(3, max(0, col) + 1))) if (!cl %in% col[adj[v, seq_along(col)] == 1] && see(c(col, cl))) return(TRUE)
+  FALSE
+}
+invisible(see(integer(0)))
+ky <- sapply(tr, paste, collapse = "-"); dd <- lengths(tr); pp <- sapply(tr, function(q) if (length(q)) match(paste(head(q, -1), collapse = "-"), ky) else 0L)
+xx <- numeric(length(tr)); lf <- 0
+for (i in seq_along(tr)) if (!i %in% pp) { lf <- lf + 1; xx[i] <- lf }
+for (i in rev(seq_along(tr))) if (i %in% pp) xx[i] <- mean(xx[pp == i])
+par(mar = c(0, 6, 0, 0)); plot(NULL, xlim = c(0.7, lf + 0.3), ylim = c(-8.4, 0.3), axes = FALSE, xlab = "", ylab = "")
+e <- which(pp > 0); segments(xx[e], -dd[e], xx[pp[e]], -dd[pp[e]], lwd = 3, col = "grey60")
+leaf <- !(seq_along(tr) %in% pp) & dd < 8; points(xx[leaf], -dd[leaf] - 0.62, pch = 4, cex = 1.7, lwd = 4, col = "#e36414")
+cl <- sapply(tr, function(q) if (length(q)) tail(q, 1) else NA)
+points(xx, -dd, pch = 21, cex = 3.7, bg = ifelse(is.na(cl), "white", ch[cl]), lwd = 1.5)
+text(xx[-1], -dd[-1], cl[-1], cex = 1.2, font = 2, col = ifelse(cl[-1] == 1, "white", "black"))
+mtext(paste("sensor", 1:8), 2, at = -(1:8), las = 1, line = 0.2, cex = 1.3)
+```
+
+```{r}
+c(plain = color_backtrack(adj, 3, FALSE)$nodes, symmetry = color_backtrack(adj, 3)$nodes)
+```
+
+- Every plan appears $3!=6$ times in the plain tree. The **symmetry** rule keeps one of each.
+
+::: notes
+- The drawn tree is the one with the symmetry rule. Crosses are dead ends: the next sensor has neighbors in all three colors.
+- The rule is safe for a different reason than before. Solutions are lost, but each lost solution is a renamed copy of one that we keep.
+- The saving is larger when the search must be exhaustive: a proof of impossibility visits the whole tree. Next slide.
+:::
+
+## The Order of the Vertices
+
+30 random graphs with 14 vertices. Prove that one color **fewer** than the minimum is impossible:
+
+```{r}
+random_graph <- function(n, p) {
+  A <- matrix(0, n, n); A[upper.tri(A)] <- rbinom(n * (n - 1) / 2, 1, p); A + t(A)
+}
+```
+
+```{r}
+set.seed(6000)
+nodes <- replicate(30, {
+  A <- random_graph(14, 0.5); most <- order(-rowSums(A)); k <- 1
+  while (is.null(color_backtrack(A[most, most], k + 1)$solution)) k <- k + 1    # k fails
+  N <- function(ord, ...) color_backtrack(A[ord, ord], k, ...)$nodes
+  c(plain = N(1:14, symmetry = FALSE), symmetry = N(1:14),
+    least_connected = N(rev(most)), most_connected = N(most))
+})
+apply(nodes, 1, median)
+```
+
+::: alert
+**Fail early:** decide first what is most constrained. Same answer, much smaller tree.
+:::
+
+::: notes
+- Most connected vertex first: conflicts appear near the root, where a cut removes the most. This is the same principle as "big invoices first".
+- The numbers are medians over the 30 graphs, for the largest k that is not enough.
+- The most-connected-first order was only a heuristic for greedy in Lecture 7. Here it cannot hurt correctness, only speed.
+:::
+
+## Brute Force, Greedy, Backtracking
+
+| | Greedy | Brute force | Backtracking |
+|:-----------|:-----------|:------------|:------------|
+| **Works on** | one partial solution | complete candidates | partial solutions |
+| **Checks rules** | at each step | after everything is chosen | at each step |
+| **Undoes choices** | never | not needed | yes, step by step |
+| **Exact?** | rarely | always | yes, if pruning is **safe** |
+| **Worst case** | fast | exponential | exponential |
+| **"No solution"** | cannot prove it | proof | proof |
+
+::: question
+When does backtracking visit about as many candidates as brute force?
+:::
+
+- Hint: pruning needs information **early**.
+
+::: notes
+- Answer: when the rules can only be checked at the end, or when almost everything is feasible. Then nothing is cut, and the tree has even more nodes than there are complete candidates.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 12 minutes.
+
+::: question
+A DNA **tag** is a string of 6 letters from A, C, G, T. Two neighboring letters must differ, and exactly three of the six letters must be G or C.
+
+1. What does one element of the **search space** look like, and how many are there without the rules?
+2. Define a partial solution and the **branching rule**.
+3. Give **two** pruning rules. One of them must look ahead. Explain why both are safe.
+4. Sketch the first two levels of the tree. Then follow one branch until a rule stops it, and name the rule.
+5. Somebody lists all strings and filters them at the end. What is the same, and what is different?
+:::
+
+::: notes
+- 4^6 = 4096 strings. Partial solution: the first d letters. Branching: append one of the four letters.
+- Rules: (a) the new letter equals the previous one; (b) more than three G/C already; (c) look-ahead: the number of G/C so far plus the number of open positions is less than three.
+- Example: G C G C is stopped by (b), because it already has four letters from {G, C}. A T A T is stopped by (c): two open positions, three letters needed.
+- 424 valid tags. The backtracking tree has 837 nodes, the full tree of all prefixes 5461.
+:::
+
+## Into the Package: `SciComp` 0.0.11
+
+::: checkpoint
+Two functions and their tests move into `R/lec11-backtracking.R`:
+
+- `n_queens(n, all = FALSE)` and `color_backtrack(adj, k)`, both return `list(solution, nodes)`
+- `solution` is `NULL` when the search **proves** that there is none
+:::
+
+```{r}
+#| eval: false
+test_that("color_backtrack agrees with brute force over all colorings", {
+  set.seed(1)
+  for (i in 1:30) for (k in 1:4) {
+    A <- random_graph(6, 0.5); ans <- color_backtrack(A, k)
+    expect_equal(!is.null(ans$solution), colorable_brute(A, k))
+    if (!is.null(ans$solution)) expect_true(valid_coloring(A, ans$solution, k))
+  }
+})
+```
+
+- Known counts are excellent tests: 2, 10, 4, 40, 92 solutions for $n=4,\dots,8$ queens.
+
+## The Same Idea in Python
+
+::: midi
+```python
+def n_queens(n):
+    """Yield every solution; q[r] is the column of the queen in row r."""
+    def place(q):
+        if len(q) == n:
+            yield tuple(q)
+            return
+        for col in range(n):
+            if all(col != c and abs(col - c) != len(q) - r for r, c in enumerate(q)):
+                yield from place(q + [col])
+    yield from place([])
+
+print(next(n_queens(8)))                      # (0, 4, 7, 5, 2, 6, 1, 3): stops at the first
+print(sum(1 for _ in n_queens(8)))            # 92
+```
+:::
+
+- A **generator** (`yield`) pauses the search at each solution. The caller decides whether to continue, so "first" and "all" are the same code.
+- Full script with subset sum and coloring: `python/11-backtracking.py`.
+
+## Summary
+
+- Backtracking = **depth-first search over partial solutions**, with pruning.
+- Prune only when the violation can **never** be repaired. Then the search is exact.
+- Draw the tree: nodes, choices, reasons for the crosses. **Count nodes** to compare methods.
+- **Fail early**: most constrained decisions first, and break symmetries.
+
+::: prep
+**Branch and bound (Lecture 12).** Skim the knapsack example in the branch and bound notes linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. In the balloon problem of Lecture 10 you may now cut an instrument into pieces, and a piece keeps its share of the value. What is the best value for 7 kg?
+2. You already hold a bag worth 25. A partial solution can reach at most 24.5. Do you continue with it? Why?
+:::

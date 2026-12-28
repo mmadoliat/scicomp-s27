@@ -1,0 +1,460 @@
+---
+title: "Weekly preparation"
+toc: true
+toc-depth: 2
+editor: visual
+---
+
+Prepare each lecture **before** class: read what is listed (30 to 60 minutes per week in total) and answer the questions in your own words, on paper. The first two questions are the ones on the last slide of the previous lecture. You do not have to understand everything in the reading. If a question stays open, bring it to class.
+
+Every Tuesday starts with a **10-minute quiz**. It asks about the lectures of the previous week and about the preparation for the day. The questions on this page are the best practice for it: a quiz uses the same ideas, usually with other numbers. If you can answer the questions of the week without looking at your notes, you are ready. There is no quiz on Thursdays, but the Thursday lecture counts for the quiz of the next Tuesday. The two lowest quizzes are dropped (see the [syllabus](course-syllabus.qmd)).
+
+All readings are free online. The times are estimates for a first, attentive reading.
+
+## Week 1: January 19 and 21
+
+*Reading time: about 35 minutes.*
+
+### Lecture 1 (Tuesday): [Scientific Computing with R](slides/01-intro.qmd)
+
+No preparation for the first class. Bring a laptop, paper, and a pen, and start with [HW 0](hw/hw-0.qmd). If your R is rusty, use this before Lecture 2:
+
+-   [*An Introduction to R*](https://cran.r-project.org/doc/manuals/r-release/R-intro.html): the chapters on vectors, matrices, lists, and functions.
+-   [*Advanced R*, "Vectors"](https://adv-r.hadley.nz/vectors-chap.html) and ["Names and values"](https://adv-r.hadley.nz/names-values.html).
+
+**Check yourself:**
+
+1.  `X` is a matrix with 5 rows and 3 columns. What are the dimensions of `X[2, ]` and of `X[2, , drop = FALSE]`?
+2.  What does `c(1, 2, 3, 4) + c(10, 20)` return, and why is there no warning?
+3.  After `b <- a; b[2] <- 10`, has `a` changed? Is the answer the same if `a` is an environment?
+
+### Lecture 2 (Thursday): [Reproducible Projects](slides/02-projects.qmd)
+
+**Read:**
+
+-   [Project-oriented workflow](https://tidyverse.org/blog/2017/12/workflow-vs-script/): why `setwd()` and `rm(list = ls())` do not belong in a script (10 min).
+-   [*R Packages*, "The Whole Game"](https://r-pkgs.org/whole-game.html): one small package from beginning to end. Read it for the list of files and folders, not for the details (15 min).
+-   [Introduction to renv](https://rstudio.github.io/renv/articles/renv.html): the sections "Libraries and repositories" and "Getting started" (10 min).
+
+**Be ready to answer:**
+
+1.  What does `set.seed(1)` guarantee, and what does it **not** guarantee?
+2.  Which files and folders does a minimal R package contain, and what is each one for?
+3.  What is stored in `renv.lock`, and which command uses it on a new computer?
+
+## Week 2: January 26 and 28
+
+*Reading time: about 50 minutes.*
+
+### Lecture 3 (Tuesday): [Reliable Code](slides/03-reliable-code.qmd)
+
+**Quiz 1** covers Lectures 1 and 2 and the preparation for Lecture 3.
+
+**Read:**
+
+-   [*R Packages*, "Testing basics"](https://r-pkgs.org/testing-basics.html): the sections "Test organisation" and "Expectations", in particular "Testing for equality" (15 min).
+-   [R FAQ](https://cran.r-project.org/doc/FAQ/R-FAQ.html), question 7.31 "Why doesn't R think these numbers are equal?" (5 min).
+-   [*Advanced R*, "Debugging"](https://adv-r.hadley.nz/debugging.html): the sections "Overall approach" and "Locating errors" (5 min).
+
+**Be ready to answer:**
+
+1.  Why does `0.1 + 0.2 == 0.3` return `FALSE`, and what should you write instead?
+2.  What happens in `test_that()` when one of its expectations fails?
+3.  What is the difference between `expect_equal()` and `expect_identical()`?
+
+### Lecture 4 (Thursday): [Version Control with Git](slides/04-git.qmd)
+
+**Read:**
+
+-   **Do first:** [install Git](https://happygitwithr.com/install-git) (15 to 30 min, not counted here). This is part of [HW 0](hw/hw-0.qmd).
+-   [*Happy Git*, "Why Git? Why GitHub?"](https://happygitwithr.com/big-picture): the first two sections (5 min).
+-   [*Happy Git*, "Repo, commit, diff, tag"](https://happygitwithr.com/git-basics) and ["Branches"](https://happygitwithr.com/git-branches) (15 min).
+-   [*Pro Git*, "What is Git?"](https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F): the section "The Three States" (5 min). It explains what happens between saving and committing.
+
+**Be ready to answer:**
+
+1.  What is the difference between saving a file, `git add` and `git commit`?
+2.  What does Git create when you make a new **branch**? A copy of all files?
+3.  What does `git status` tell you right after you edited a file that Git already knows?
+
+## Week 3: February 2 and 4
+
+*Reading time: about 40 minutes.*
+
+### Lecture 5 (Tuesday): [Complexity and Empirical Scaling](slides/05-complexity.qmd)
+
+**Quiz 2** covers Lectures 3 and 4 and the preparation for Lecture 5.
+
+**Read:**
+
+-   [Erickson, *Algorithms*](https://jeffe.cs.illinois.edu/teaching/algorithms/book/00-intro.pdf), Section 0.6 "Analyzing Algorithms" (10 min). Big-O notation keeps the fastest growing term and drops its constant factor: $5n+30$ steps are $O(n)$.
+-   [*Advanced R*, "Measuring performance"](https://adv-r.hadley.nz/perf-measure.html): Section 23.3 "Microbenchmarking" (15 min).
+
+**Be ready to answer:**
+
+1.  An algorithm takes $3n^2+100n$ steps. What is its class in big-O notation, and what happens to the work, for large $n$, when $n$ **doubles**?
+2.  A program needs 0.5, 1.0, 2.1 and 4.1 seconds for $n=1000, 2000, 4000, 8000$. Which growth rate do you suspect, and which measurement would you take next?
+3.  You time the same call 100 times. Why do you not get the same number 100 times, and which number would you report?
+
+### Lecture 6 (Thursday): [Brute Force and Search Spaces](slides/06-brute-force.qmd)
+
+**Read:**
+
+-   [Erickson, *Algorithms*](https://jeffe.cs.illinois.edu/teaching/algorithms/book/02-backtracking.pdf), Section 2.3 "Subset Sum" (15 min). Read it for the idea "in or out" for each element. The recursion itself comes back in Lecture 11.
+
+**Be ready to answer:**
+
+1.  Write down **all** subsets of $\{a,b,c\}$. Why does a set with $n$ elements have $2^n$ subsets?
+2.  In how many orders can you visit 4 laboratories? List the orders for 3.
+3.  You choose the best 5 of 20 predictors by trying all possibilities. How many models do you fit?
+
+## Week 4: February 9 and 11
+
+*Reading time: about 40 minutes.*
+
+### Lecture 7 (Tuesday): [Greedy Algorithms](slides/07-greedy.qmd)
+
+**Quiz 3** covers Lectures 5 and 6 and the preparation for Lecture 7.
+
+**Read:**
+
+-   [Erickson, *Algorithms*](https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf), Section 4.2 "Scheduling Classes" and Section 4.3 "General Pattern" (15 min).
+
+**Be ready to answer:**
+
+1.  A cashier always hands out the largest coin that fits. Invent a coin system that includes a 1-cent coin, and an amount, for which this uses **too many** coins.
+2.  You want to attend as many talks as possible, and some overlap. Is it a good idea to pick next the talk that **ends first**? Try three small examples.
+
+### Lecture 8 (Thursday): [Divide and Conquer](slides/08-divide-conquer.qmd)
+
+**Read:**
+
+-   [Erickson, *Algorithms*](https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf), Section 1.4 "Mergesort" and Section 1.7 "Recursion Trees" (25 min). In Section 1.7 the first two pages are enough.
+
+**Be ready to answer:**
+
+1.  How do you merge two sorted vectors of length $n/2$ with fewer than $n$ comparisons?
+2.  If $T(n)=2T(n/2)+n$ and $T(1)=0$, what is $T(8)$?
+3.  You look for a name in a sorted list of 1,000 names. How many names do you have to look at in the worst case?
+
+## Week 5: February 16 and 18
+
+*Reading time: about 40 minutes.*
+
+### Lecture 9 (Tuesday): [Dynamic Programming I: Recursion and Memoization](slides/09-dynamic-programming.qmd)
+
+**Quiz 4** covers Lectures 7 and 8 and the preparation for Lecture 9.
+
+**Read:**
+
+-   [Erickson, *Algorithms*](https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf), Section 3.1, the Fibonacci example from slow recursion to a table, and Section 3.4 "The Pattern: Smart Recursion" (25 min).
+-   *Optional:* [*Advanced R*, "Environments"](https://adv-r.hadley.nz/environments.html), Section 7.2.1. We store results in an environment, because it is modified in place.
+
+**Be ready to answer:**
+
+1.  Draw the call tree of `fib(5)`, where `fib(n) = fib(n-1) + fib(n-2)`. How many times is `fib(2)` computed, and how could you avoid that?
+2.  The coins are 1, 3 and 4. Somebody tells you the fewest coins for the amounts 2, 3 and 5. How do you get the fewest coins for 6 without any further search?
+3.  What is the difference between memoization (top-down) and filling a table (bottom-up)? Name one advantage of each.
+
+### Lecture 10 (Thursday): [Dynamic Programming II: The Knapsack Problem](slides/10-knapsack.qmd)
+
+**Read:**
+
+-   [Erickson, *Algorithms*](https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf), Section 3.8 "Subset Sum" and Section 3.5 "Warning: Greed is Stupid" (15 min). The knapsack table has the same shape as the subset-sum table, with values instead of yes and no.
+
+**Be ready to answer:**
+
+1.  A backpack holds 7 kg. Why is "the best value using items 1 to $i$" **not** enough as a subproblem?
+2.  Three items weigh 1, 3 and 4 kg and each can be packed once. In how many ways can you fill exactly 4 kg?
+3.  The subset-sum table has one row for each item. Which rows do you need in order to fill row $i$?
+
+## Week 6: February 23 and 25
+
+*Reading time: about 35 minutes.*
+
+### Lecture 11 (Tuesday): [Backtracking](slides/11-backtracking.qmd)
+
+**Quiz 5** covers Lectures 9 and 10 and the preparation for Lecture 11.
+
+**Read:**
+
+-   [Erickson, *Algorithms*](https://jeffe.cs.illinois.edu/teaching/algorithms/book/02-backtracking.pdf), Section 2.1 "N Queens" (15 min).
+
+**Be ready to answer:**
+
+1.  Place four queens on a $4\times4$ board so that no two share a row, a column or a diagonal. In which column does your first queen stand, and which first columns are impossible?
+2.  How many ways are there to put one queen in each row of a $4\times 4$ board? How many of them use four different columns?
+3.  A partial solution already breaks a rule. Under which condition may we throw it away without looking at its completions?
+
+### Lecture 12 (Thursday): [Branch and Bound](slides/12-branch-bound.qmd)
+
+**Read:**
+
+-   [MIT OpenCourseWare 15.053, Lecture 12: Branch and Bound](https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/1f26dafa0483e3283ff5a3774f7fc194_MIT15_053S13_lec12.pdf): slide 18 (the knapsack example), slides 24 to 26 (what we get if fractions are allowed), slide 31 (the incumbent), and slides 39 to 53 (the search tree). Skip the rest (15 min).
+-   Our [Lecture 10](slides/10-knapsack.qmd), slide "Best Ratio First Is Not Optimal": the balloon data for question 1 (5 min).
+
+**Be ready to answer:**
+
+1.  In the balloon problem of Lecture 10 you may now cut an instrument into pieces, and a piece keeps its share of the value. What is the best value for 7 kg?
+2.  You already hold a bag worth 25. A partial solution can reach at most 24.5. Do you continue with it? Why?
+3.  The answer to question 1 is not a legal bag. What does it tell you about the best legal bag?
+
+## Week 7: March 2 and 4
+
+*Reading time: about 30 minutes.*
+
+### Lecture 13 (Tuesday): [Local Search and Hill Climbing](slides/13-local-search.qmd)
+
+**Quiz 6** covers Lectures 11 and 12 and the preparation for Lecture 13.
+
+**Read:**
+
+-   [Luke, *Essentials of Metaheuristics*](https://people.cs.gmu.edu/~sean/book/metaheuristics/) (free PDF), Section 2.1 "Hill-Climbing" with "The Meaning of Tweak", from page 17 (15 min). The book **maximizes** quality; we usually minimize a cost.
+
+**Be ready to answer:**
+
+1.  A solution is a **tour** through 6 cities, written as an order such as (3, 1, 6, 2, 5, 4). Describe one small random change (a "tweak") that always gives another legal tour.
+2.  A search accepts a tweak only if the tour gets shorter. When does it stop, and is the result optimal?
+3.  Hill climbing needs three problem-specific ingredients besides the loop. Which ones?
+
+### Lecture 14 (Thursday): [Simulated Annealing](slides/14-annealing.qmd)
+
+**Read:**
+
+-   [Luke, *Essentials of Metaheuristics*](https://people.cs.gmu.edu/~sean/book/metaheuristics/) (free PDF), Section 2.4 "Simulated Annealing", from page 25 (10 min). Take care of the sign when we minimize: a candidate that is worse by $\Delta$ is accepted with probability $e^{-\Delta/T}$.
+-   Look through the midterm checklist at the end of the [Lecture 14 deck](slides/14-annealing.qmd) before class and bring your questions (5 min).
+
+**Be ready to answer:**
+
+1.  A tweak makes the cost worse by 3. With which probability is it accepted at temperature $T=3$?
+2.  What does the algorithm become when $T$ is almost 0? When $T$ is huge?
+3.  Why must the algorithm store the best solution separately from the current one?
+
+## Week 8: March 9 and 11
+
+*Reading time: about 35 minutes.*
+
+### Tuesday: Midterm Exam
+
+In class, closed book, Lectures 1 to 14. Use the checklist at the end of the [Lecture 14 deck](slides/14-annealing.qmd) and the practice questions of the [review deck](slides/99-review.qmd) that belong to Lectures 1 to 14. Solve the slides "Explain It Without a Computer" again on paper, without looking at your notes. No quiz and no reading for this day.
+
+### Lecture 16 (Thursday): [Floating-Point Computation](slides/16-floating-point.qmd)
+
+**Read:**
+
+-   [Goldberg, *What Every Computer Scientist Should Know About Floating-Point Arithmetic*](https://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html), only the section "Rounding Error": the parts on formats, relative error and ulps, and cancellation (25 min). Skip the proofs.
+-   R help pages `?.Machine` (entry `double.eps`) and `?all.equal` (argument `tolerance`) (5 min). A double has 53 significant binary digits.
+-   [The Patriot missile failure](https://www-users.cse.umn.edu/~arnold/disasters/patriot.html): what one rounded number can do (5 min).
+
+**Be ready to answer:**
+
+1.  Why is `0.1 + 0.2 == 0.3` `FALSE` in R?
+2.  How far is the next larger double from 1? And from 1,000,000?
+3.  Compute $1.23457-1.23412$. How many significant digits did the two numbers have, and how many does the difference have?
+
+## Week 9: March 16
+
+*Reading time: about 30 minutes.*
+
+No class on Thursday, March 18 (Spring Break), Tuesday, March 23 (Spring Break), and Thursday, March 25 (Easter Break).
+
+### Lecture 17 (Tuesday): [Conditioning, Stability, Validation](slides/17-conditioning.qmd)
+
+**Quiz 7** covers the ideas of Lectures 13 and 14, Lecture 16, and the preparation for Lecture 17.
+
+**Read:**
+
+-   [Heath, *Scientific Computing*, slides for Chapter 1](https://classpages.cselabs.umn.edu/Fall-2021/csci5304/HeathSlides/chap01.pdf): slides 13 to 23, on forward and backward error, conditioning, and stability (25 min).
+-   R help page `?rcond`, the first paragraphs (5 min).
+
+**Be ready to answer:**
+
+1.  The system $x+y=2,\ \ x+1.01y=2.01$ has the solution $(1,1)$. Change $2.01$ to $2.02$. What is the new solution?
+2.  What is the residual of an approximate solution $\hat{x}$ of $Ax=b$? Do you need the true solution to compute it?
+3.  Two programs solve the same problem and return the same wrong number. Name two possible explanations.
+
+## Week 10: March 30 and April 1
+
+*Reading time: about 55 minutes.*
+
+### Lecture 18 (Tuesday): [Vectorization, Benchmarking and Profiling](slides/18-profiling.qmd)
+
+**Quiz 8** covers Lecture 17 and the preparation for Lecture 18.
+
+**Read:**
+
+-   [*Advanced R*, "Measuring performance"](https://adv-r.hadley.nz/perf-measure.html): Section 23.2 "Profiling"; reread Section 23.3 from Week 3 (20 min).
+-   [*Advanced R*, "Names and values"](https://adv-r.hadley.nz/names-values.html): Section 2.3 "Copy-on-modify" and Section 2.5 "Modify-in-place" (15 min).
+-   Install the packages `bench` and `profvis`.
+
+**Be ready to answer:**
+
+1.  A program spends 60 s in step A and 40 s in step B. You make step A three times faster. What is the new total time, and what is the speedup?
+2.  After `y <- x`, how many copies of the data are in memory? And after `y[1] <- 0`?
+3.  Why is one call of `system.time()` not enough to say which of two functions is faster?
+
+### Lecture 19 (Thursday): [Compiled Code With Rcpp](slides/19-rcpp.qmd)
+
+**Read:**
+
+-   **Do first:** install a compiler (15 to 30 min, not counted here): [Rtools](https://cran.r-project.org/bin/windows/Rtools/) on Windows, in the version that matches your R; `xcode-select --install` in a terminal on a Mac; `r-base-dev` on Linux. Then `install.packages("Rcpp")`.
+-   [*Advanced R*, "Rewriting R code in C++"](https://adv-r.hadley.nz/rcpp.html): Section 25.2 "Getting started with C++", up to and including `sourceCpp` (20 min).
+
+**Be ready to answer:**
+
+1.  Give an example of a loop that cannot be replaced by a vectorized expression, and say why.
+2.  In C++ the first element of a vector `x` with $n$ elements is `x[0]`. What is the last one?
+3.  What is the value of `7 / 2` in C++? And of `7 / 2.0`?
+
+## Week 11: April 6 and 8
+
+*Reading time: about 50 minutes.*
+
+### Lecture 20 (Tuesday): [Sparse Computation and PageRank](slides/20-sparse.qmd)
+
+**Quiz 9** covers Lectures 18 and 19 and the preparation for Lecture 20.
+
+**Read:**
+
+-   [Brin and Page (1998), *The Anatomy of a Large-Scale Hypertextual Web Search Engine*](https://www2.math.upenn.edu/~kazdan/210/LectureNotes/Google/Brin-Page.html): Section 2.1 only (10 min). Their ranks add up to the number of pages; ours add up to 1.
+-   [*Introduction to the Matrix package*](https://cran.r-project.org/web/packages/Matrix/vignettes/Introduction.pdf): the part on sparse matrices, triplets and compressed columns (15 min).
+
+**Be ready to answer:**
+
+1.  A $10{,}000\times 10{,}000$ matrix has 5 nonzero numbers in each row. How much memory does it need as an ordinary matrix? What would you store instead?
+2.  A random surfer follows links on the web forever. What can go wrong at a page **without** links?
+3.  Page B is linked by one very popular page that has 2 links. Page C is linked by 3 unknown pages. Which one should be ranked higher, and what else would you need to know?
+
+### Lecture 21 (Thursday): [Gradient-Based Iteration](slides/21-gradient.qmd)
+
+**Read:**
+
+-   [CS231n notes, "Optimization: Stochastic Gradient Descent"](https://cs231n.github.io/optimization-1/): from "Computing the gradient" to the end (15 min).
+-   [Goh, *Why Momentum Really Works*](https://distill.pub/2017/momentum/): the introduction and "First Steps: Gradient Descent" (10 min). Move the sliders for the step size.
+
+**Be ready to answer:**
+
+1.  For $f(x)=(x-3)^2$ and $x_0=0$, where does one gradient step with step size 0.1 end?
+2.  Which step size would reach the minimum of this $f$ in a single step?
+3.  Why is it a bad idea to compute the gradient of a function of a million variables numerically?
+
+## Week 12: April 13 and 15
+
+*Reading time: about 60 minutes.*
+
+### Lecture 22 (Tuesday): [Reusable Scientific Tools](slides/22-scientific-tools.qmd)
+
+**Quiz 10** covers Lectures 20 and 21 and the preparation for Lecture 22.
+
+**Read:**
+
+-   [*R Packages*, "The Whole Game"](https://r-pkgs.org/whole-game.html), again: this time follow `load_all()`, `document()`, `use_testthat()` and `check()` (15 min).
+-   [*Advanced R*, "S3"](https://adv-r.hadley.nz/s3.html): Section 13.2 "Basics", Section 13.3.1 "Constructors", and Section 13.4.1 "Method dispatch" (20 min).
+
+**Be ready to answer:**
+
+1.  You type the name of a fitted `lm` object and press Enter. Which function is called, and how does R know that the object is a linear model and not a number?
+2.  What are the jobs of `devtools::document()`, `devtools::test()` and `devtools::check()`? One sentence each.
+3.  Take one function that you wrote for homework. Which global variables does it use, and what does it return?
+
+### Lecture 23 (Thursday): [Diagnostic Visualization](slides/23-diagnostics.qmd)
+
+**Read:**
+
+-   [Wilke, "Coordinate systems and axes"](https://clauswilke.com/dataviz/coordinate-systems-axes.html): the section "Nonlinear axes" (5 min).
+-   [Wilke, "Color scales"](https://clauswilke.com/dataviz/color-basics.html): the section "Color to represent data values" (5 min).
+-   [Wilke, "Common pitfalls of color use"](https://clauswilke.com/dataviz/color-pitfalls.html) (10 min).
+-   [Wilke, "The principle of proportional ink"](https://clauswilke.com/dataviz/proportional-ink.html): the section "Visualizations along linear axes" (5 min).
+
+**Be ready to answer:**
+
+1.  An error is divided by 10 in every iteration. What does its trace look like on a linear and on a logarithmic axis?
+2.  Why is a rainbow color scale a poor choice for a heat map?
+3.  A bar chart compares 0.93 and 0.94 on an axis from 0.92 to 0.95. What is wrong, and which plot would you draw instead?
+
+## Week 13: April 20 and 22
+
+*Reading time: about 60 minutes.*
+
+### Lecture 24 (Tuesday): [Neural Networks, Forward Propagation](slides/24-nn-forward.qmd)
+
+**Quiz 11** covers Lectures 22 and 23 and the preparation for Lecture 24.
+
+**Read:**
+
+-   [CS231n notes, "Neural Networks Part 1: Setting up the Architecture"](https://cs231n.github.io/neural-networks-1/): "Single neuron as a linear classifier", "Commonly used activation functions", and "Neural Network architectures" (20 min).
+-   [*Dive into Deep Learning*, "Multilayer Perceptrons"](https://d2l.ai/chapter_multilayer-perceptrons/mlp.html): "Limits of Linear Models: The XOR Problem" and "Hidden Layers" (10 min). As in our course, each row of $X$ is one case.
+
+**Be ready to answer:**
+
+1.  A neuron has weights $w=(2,-1)$, bias $-1$ and the activation $\max(0,z)$. What is its output for $x=(3,1)$ and for $x=(1,2)$?
+2.  $X$ is a $50\times4$ matrix (50 cases) and $W$ is $4\times3$. What is the shape of $XW$, and what does one row of it belong to?
+3.  In logistic regression, which part is the "weighted sum" and which part is the "activation"?
+
+### Lecture 25 (Thursday): [Loss Functions and Graphs](slides/25-loss-graphs.qmd)
+
+**Read:**
+
+-   [CS231n notes, "Linear classification"](https://cs231n.github.io/linear-classify/): only the section "Softmax classifier", with the paragraph on numeric stability (10 min).
+-   [CS231n notes, "Backpropagation, Intuitions"](https://cs231n.github.io/optimization-2/): from the beginning to "Patterns in backward flow" (20 min).
+
+**Be ready to answer:**
+
+1.  A model gives the true class probability 0.5, another model 0.05. What are the two cross-entropy losses, $-\log p$?
+2.  Let $L=(3w-1)^2$. Write it as a chain of two steps and compute $dL/dw$ at $w=1$ with the chain rule.
+3.  What does R return for `exp(1000) / exp(1000)`, and why?
+
+## Week 14: April 27 and 29
+
+*Reading time: about 55 minutes.*
+
+### Lecture 26 (Tuesday): [Backpropagation](slides/26-backprop.qmd)
+
+**Quiz 12** covers Lectures 24 and 25 and the preparation for Lecture 26.
+
+**Read:**
+
+-   [CS231n notes, "Backpropagation, Intuitions"](https://cs231n.github.io/optimization-2/): the section "Gradients for vectorized operations" (5 min).
+-   [*Dive into Deep Learning*, "Backpropagation"](https://d2l.ai/chapter_multilayer-perceptrons/backprop.html): "Local Rules for Matrices", "The Backward Pass", and "A Worked Example" (20 min). Skip the Python code.
+
+**Be ready to answer:**
+
+1.  $\mathbf{A}$ is $n\times 4$, $\mathbf{W}$ is $4\times 3$, and $\mathbf{Z}=\mathbf{A}\mathbf{W}$. What is the shape of $\partial L/\partial\mathbf{W}$, and which product of $\mathbf{A}$ and $\partial L/\partial\mathbf{Z}$ has that shape?
+2.  In $L=(\mathrm{relu}(wx+b)-y)^2$, when is $\partial L/\partial w=0$ although the prediction is wrong?
+3.  Why does the backward pass need values from the forward pass? Name two of them.
+
+### Lecture 27 (Thursday): [Checking and Training](slides/27-gradient-check.qmd)
+
+**Read:**
+
+-   [CS231n notes, "Neural Networks Part 3: Learning and Evaluation"](https://cs231n.github.io/neural-networks-3/): "Gradient checks", "Sanity checks", and "Annealing the learning rate" (20 min).
+-   [*Dive into Deep Learning*, "Stochastic and Minibatch Gradient Descent"](https://d2l.ai/chapter_optimization/minibatch-sgd.html): only "Gradient Variance and Batch Size" (10 min).
+
+**Be ready to answer:**
+
+1.  Approximate the derivative of $f(x)=x^3$ at $x=1$ by $\big(f(1+h)-f(1-h)\big)/(2h)$ with $h=0.1$. How large is the error?
+2.  You have 1,000 training cases and use batches of 50. How many updates does one pass over the data give?
+3.  The standard error of a mean of 100 observations is 0.4. What is it for 400 observations?
+
+## Week 15: May 4 and 6
+
+*Reading time: about 30 minutes.*
+
+### Lecture 28 (Tuesday): [Validation, Imbalance and Scientific Usefulness](slides/28-validation.qmd)
+
+**Quiz 13** covers Lectures 26 and 27 and the preparation for Lecture 28.
+
+**Read:**
+
+-   [CS231n notes, "Image Classification"](https://cs231n.github.io/classification/): the section "Validation sets for Hyperparameter tuning" (10 min).
+-   [scikit-learn user guide, "Common pitfalls and recommended practices"](https://scikit-learn.org/stable/common_pitfalls.html): "Inconsistent preprocessing" and "Data leakage" (20 min). The examples are in Python; read the text and the results.
+
+**Be ready to answer:**
+
+1.  In a sample of 1,000 cases, 10 are positive. A model always says "negative". What is its accuracy, and what share of the positives does it find?
+2.  Why must the cases used to judge a model be different from the cases used to train it?
+3.  You standardize all columns of a data set and then split it into training and test parts. Which information has leaked, and how do you fix it?
+
+### Thursday: Project Presentations
+
+No reading. See the [project guidelines](project-description.qmd) for your presentation and for the peer evaluation. For the final exam on Monday, May 10, start with the [review deck](slides/99-review.qmd).

@@ -1,0 +1,906 @@
+---
+title: "Floating-Point Computation 🔢"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/16-floating-point/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 16: Floating-Point Computation
+
+<h2> Real numbers on a finite machine: bits, gaps and rounding </h2>
+<h2> Cancellation: where digits disappear, how to rewrite </h2>
+<h2> Summing carefully: Kahan and Welford </h2>
+<h2> Comparing computed numbers without fooling yourself </h2>
+
+::: notes
+- Pacing (75 min, Thursday, no quiz; first class after the midterm): opening ~5 | bits, toy computer, spacing ~17 | integers, incidents, comparing ~9 | overflow and log-sum-exp ~6 | cancellation and rewriting ~10 | group activity + check ~13 | Kahan and Welford ~11 | wrap-up ~4.
+- If time is short, skip "Integers Have Limits Too" and "Two Real Incidents" (both read well alone).
+- Return the midterms at the end of class, not at the beginning.
+:::
+
+## A Standard Deviation of NaN
+
+A detector logs 12 events. The clock counts **seconds since 1970**, so every reading is near $1.8\times 10^9$.
+
+```{r}
+#| label: clock-plot
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.17
+#| out-width: 80%
+set.seed(6009)
+clock <- 1.8e9 + cumsum(rexp(12, 5))
+par(mar = c(4.2, 1, 0.5, 1))
+plot(clock - 1.8e9, rep(1, 12), pch = "|", cex = 3, col = "#003366", yaxt = "n", ylab = "", bty = "n",
+     xlab = "seconds after 1,800,000,000", xlim = c(0, max(clock - 1.8e9) * 1.05), cex.lab = 1.5, cex.axis = 1.4)
+abline(h = 1, col = "grey70")
+```
+
+The variance, with the formula from every introductory statistics book, $\;s^2=\dfrac{\sum x_i^2-n\bar x^2}{n-1}$:
+
+```{r}
+textbook_var <- function(x) { n <- length(x); (sum(x^2) - n * mean(x)^2) / (n - 1) }
+v <- textbook_var(clock)
+c(variance = v, sd = sqrt(v), R_says = var(clock))
+```
+
+::: question
+The algebra is correct and the code is a faithful copy of the formula. How can a sum of squares be **negative**?
+:::
+
+::: notes
+- One minute alone, one minute with a neighbor. Collect hypotheses: "a bug", "too large numbers", "rounding". Do not resolve it; we come back twice.
+- Other seeds give 0, about +745 or about -745, almost never the right value. The next slides explain why the errors come in such large steps.
+- The warning about sqrt of a negative number is silenced on the slide; in class, run it in the console so that students see it.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. explain what a double stores, and why $0.1$ is not one of the stored numbers;
+2. predict the **gap** between neighboring doubles at any magnitude, and the size of one rounding error;
+3. recognize **catastrophic cancellation** and rewrite a formula to avoid it;
+4. explain how **compensated summation** recovers what rounding throws away;
+5. compare computed numbers with a sensible **tolerance**.
+
+::: alert
+Rounding errors are not random accidents. They follow simple rules, so you can **predict** them, **measure** them and **design around** them.
+:::
+
+# Numbers in 64 Bits
+
+## Fractions in Binary
+
+$$0.625=\tfrac12+\tfrac18=(0.101)_2$$
+
+To get the binary digits of a fraction, double it again and again and keep the integer parts:
+
+```{r}
+frac_bits <- function(x, k) {
+  bits <- integer(k)
+  for (i in 1:k) { x <- 2 * x; bits[i] <- floor(x); x <- x - bits[i] }
+  paste(bits, collapse = "")
+}
+c(frac_bits(0.625, 24), frac_bits(0.1, 24))
+```
+
+- $0.625$ stops after three digits. $0.1$ repeats `0011` forever, like $1/3 = 0.333\ldots$ in decimal.
+
+::: fact
+A fraction $p/q$ in lowest terms has a finite binary expansion only if $q$ is a power of 2.
+:::
+
+::: question
+Which of these can be stored exactly: $\;0.5,\quad 0.2,\quad 0.75,\quad 1/3,\quad 3/1024\;$?
+:::
+
+::: notes
+- Exact: 0.5, 0.75, 3/1024. Not exact: 0.2 = 1/5 and 1/3.
+- Do 0.375 by hand on the board: 0.75, 1.5, 1.0, so the digits are 0, 1, 1 and 0.375 = 1/4 + 1/8.
+:::
+
+## Sign, Exponent, Fraction
+
+$$x=(-1)^{s}\times(1.f_1f_2\cdots f_{52})_2\times 2^{\,E-1023}$$
+
+```{r}
+float_bits <- function(x) {
+  b <- paste(as.integer(rev(numToBits(x))), collapse = "")
+  c(sign = substr(b, 1, 1), exponent = substr(b, 2, 12), fraction = substr(b, 13, 64))
+}
+```
+
+```{r}
+#| label: bits-plot
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.155
+#| out-width: 88%
+draw_bits <- function(x, y, lab) {
+  b <- as.integer(strsplit(paste(float_bits(x), collapse = ""), "")[[1]])
+  col <- c("#e36414", rep("#FFCC00", 11), rep("#A7D5E8", 52))
+  rect(0:63, y - .38, 1:64, y + .38, col = col, border = "white", lwd = 2)
+  text(0:63 + .5, y, b, cex = 1.35, font = 2)
+  text(-0.5, y, lab, pos = 2, cex = 1.6, xpd = NA)
+}
+par(mar = c(0, 5, 1.5, 0))
+plot(NULL, xlim = c(0, 64), ylim = c(0.5, 2.6), axes = FALSE, xlab = "", ylab = "")
+draw_bits(-6.25, 2, "-6.25"); draw_bits(0.1, 1, "0.1")
+text(c(-0.5, 6.8, 38), 2.62, c("sign", "exponent E (11 bits)", "fraction (52 bits)"), cex = 1.4, font = 2, xpd = NA)
+```
+
+- $-6.25=-(110.01)_2=-(1.1001)_2\times 2^2$, so $E=2+1023=1025$.
+- $0.1=1.6\times 2^{-4}$, so $E=1019$. The fraction $0.6$ repeats `1001` and is finally rounded.
+- The leading 1 is not stored: we get **53 significant bits**, about **16 decimal digits**.
+
+::: notes
+- Walk through -6.25 on the board first, then show the picture. Students should be able to do this by hand for small numbers.
+- The last bits of 0.1 are 1010, not 1001: the infinite expansion was rounded up.
+- The exponents 0 and 2047 are reserved: zero and very small (subnormal) numbers, and Inf / NaN.
+:::
+
+## A Toy Computer With Three Significant Bits
+
+Keep only $(1.b_1b_2)_2\times 2^e$. These are **all** the numbers between 0.5 and 16:
+
+```{r}
+#| label: toy-line
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.2
+toy <- c(outer(c(1, 1.25, 1.5, 1.75), 2^(-1:3)), 16)
+toy_axis <- function(ylim = c(0.7, 1.5), main = "") {
+  par(mar = c(3.5, 1, 2.5, 1))
+  plot(NULL, xlim = c(0, 16), ylim = ylim, axes = FALSE, xlab = "", ylab = "", main = main, cex.main = 1.6)
+  abline(h = 1, col = "grey60", lwd = 2)
+  segments(toy, 0.92, toy, 1.08, lwd = 3, col = "#003366")
+  axis(1, at = c(0, 2^(0:4)), cex.axis = 1.6, lwd = 0)
+  axis(1, at = 0.5, labels = "0.5", cex.axis = 1.6, lwd = 0)
+}
+toy_axis()
+pw <- 2^(-1:3)
+text(pw * 1.5, 1.35, sprintf("gap %s", pw / 4), cex = ifelse(pw < 1, 0.0001, 1.4), col = "#e36414", font = 2)
+arrows(pw[-1], 1.22, 2 * pw[-1], 1.22, code = 3, length = 0.08, col = "#e36414", lwd = 2)
+```
+
+- Every interval $[2^e, 2^{e+1})$ contains the **same number** of representable values, so the gap **doubles** at each power of two.
+- A result that falls between two ticks is **rounded to the nearest** one (ties go to the neighbor whose last bit is 0).
+
+::: question
+On this machine, what is $4 + 0.5$? And $8 + 0.75$?
+:::
+
+::: notes
+- 4 + 0.5 = 4.5 is a tie between 4 = 1.00 x 2^2 and 5 = 1.01 x 2^2. Last bit 0 wins: 4. So adding 0.5 to 4 does nothing.
+- 8 + 0.75 = 8.75, the neighbors are 8 and 10, so the result is 8.
+- A double has the same structure, with 2^52 values per interval instead of 4.
+:::
+
+## Adding on the Toy Computer, Step by Step
+
+```{r}
+#| label: toy-anim
+#| opts.label: anim
+#| interval: 1.6
+#| fig-asp: 0.4
+#| fig-alt: Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8
+round_toy <- function(x, p = 3) { gap <- 2^(floor(log2(x)) - p + 1); round(x / gap) * gap }
+s <- 0
+for (k in 0:15) {
+  exact_step <- s + 0.625
+  new <- round_toy(exact_step)
+  what <- if (k == 0) "Add 0.625 again and again. Orange: exact total. Blue: the toy computer." else
+    sprintf("Step %d: %g + 0.625 = %g%s", k, s, exact_step,
+            if (new == exact_step) ", representable, no error" else
+              if (new == s) sprintf(", rounded back to %g. Stuck!", new) else sprintf(", rounded to %g", new))
+  toy_axis(ylim = c(0.55, 1.6), main = what)
+  if (k > 0) {
+    arrows(s, 1.12, exact_step, 1.3, length = 0.12, lwd = 3, col = "grey50")
+    if (new != exact_step) arrows(exact_step + 0.04, 1.3, if (new == s) new + 0.28 else new, 1.12, length = 0.12, lwd = 3, lty = 2, col = "#e36414")
+    s <- new
+  }
+  if (s > 0) points(s, 1, pch = 19, cex = 4, col = "#003366")
+  points(k * 0.625, 0.72, pch = 18, cex = 4, col = "#e36414")
+  text(16, c(1.5, 0.66), c(sprintf("computed %g", s), sprintf("exact %g", k * 0.625)), pos = 2, cex = 1.6,
+       col = c("#003366", "#e36414"), font = 2)
+}
+```
+
+::: notes
+- Step by hand. Before each click ask: which two ticks are the neighbors, and which one wins?
+- Two effects to notice. First, the error goes up and down while the gaps are small. Second, once the gap is more than twice the increment, the sum stops moving, no matter how many terms we add. This is called stagnation.
+- The same thing happens with doubles: 1e16 + 1 == 1e16.
+:::
+
+## Spacing and Machine Epsilon
+
+:::: {.columns}
+::: {.column width="52%"}
+**Gap** between $x$ and the next double:
+$$\text{gap}(x)=2^{\lfloor\log_2|x|\rfloor-52}$$
+
+**Machine epsilon** is the gap at 1:
+$$\epsilon = 2^{-52}\approx 2.2\times10^{-16}$$
+
+Rounding moves a number by at most half a gap:
+$$\mathrm{fl}(x)=x(1+\delta),\quad |\delta|\le u=\epsilon/2$$
+
+The same bound holds for **one** operation $+,-,\times,/$ and $\sqrt{\ }$.
+:::
+::: {.column width="48%"}
+```{r}
+gap <- function(x) {
+  2^(floor(log2(abs(x))) - 52)
+}
+x <- c(1, 1000, 1e6, 1.8e9, 1e16)
+data.frame(x, gap = gap(x))
+c(1e16 + 1 == 1e16,
+  gap(1) == .Machine$double.eps)
+gap(sum(clock^2))
+```
+:::
+::::
+
+::: alert
+In the opening, $\sum x_i^2\approx 3.9\times 10^{19}$: doubles there are **8192** apart. We wanted a variance below 1.
+:::
+
+::: notes
+- This resolves the opening question: both terms are known only to within thousands, and we subtract them. The error after dividing by n - 1 = 11 is a multiple of 8192 / 11, about 745.
+- Relative error is constant (about 1e-16), absolute error grows with the magnitude. That one sentence is the summary of the first half.
+- The bound ignores overflow and underflow.
+:::
+
+## Integers Have Limits Too
+
+```{r}
+.Machine$integer.max                          # R integers use 32 bits
+.Machine$integer.max + 1L                     # overflow: NA, with a warning
+2^53 + 1 == 2^53                              # doubles count exactly only up to 2^53
+sprintf("%.0f", 12345678901234567)            # a 17-digit ID, read as a number
+```
+
+- R turns an integer overflow into `NA`. **C++ does not**: the result is undefined and usually wraps to a negative number (Lecture 19).
+- Whole numbers stored as doubles are exact up to $2^{53}\approx 9\times 10^{15}$. After that the gap is 2, then 4.
+
+::: tip
+Read identifiers (accounts, specimens) as **text**, with `colClasses` in `read.csv()`.
+:::
+
+## Two Real Incidents
+
+:::: {.columns}
+::: {.column width="50%"}
+**Patriot missile battery, Dhahran, 1991**
+
+- The clock counted tenths of a second and multiplied by a **chopped 24-bit** version of $1/10$.
+
+```{r}
+tenth <- floor(0.1 * 2^23) / 2^23
+err   <- 0.1 - tenth
+ticks <- 100 * 3600 * 10    # 100 hours
+c(per_tick = err, drift = err * ticks)
+```
+
+- In a third of a second a Scud missile flies more than 500 meters. The interception failed and 28 soldiers were killed.
+:::
+::: {.column width="50%"}
+**Ariane 5, first flight, 1996**
+
+- A 64-bit floating-point value, related to the horizontal velocity, was converted to a **16-bit signed integer**: at most $2^{15}-1=32767$.
+- The value was larger, the conversion raised an unhandled error, and the guidance system shut down.
+- The code came from Ariane 4, whose trajectory never produced such values. The rocket was lost about 40 seconds after launch.
+:::
+::::
+
+::: alert
+Neither was a typing error. Both programs ran **outside the range** for which they had been checked.
+:::
+
+::: notes
+- Patriot source: U.S. General Accounting Office report IMTEC-92-26 (1992). Ariane source: the inquiry board report, July 1996.
+- Ask: what test would have caught each one? Patriot: run the clock for 100 hours. Ariane: replay the software with the new trajectory.
+:::
+
+## Comparing Computed Numbers
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+sprintf("%.17f", 0.1 + 0.2)
+0.1 + 0.2 == 0.3
+isTRUE(all.equal(0.1 + 0.2, 0.3))
+```
+
+::: danger
+This loop never stops when we start at 0:
+
+`while (x != 1) x <- x + 0.1`
+:::
+:::
+::: {.column width="50%"}
+```{r}
+is_close <- function(a, b, rtol = 1e-8,
+                     atol = 1e-12) {
+  size <- pmax(abs(a), abs(b))
+  abs(a - b) <= pmax(atol, rtol * size)
+}
+is_close(1e10, 1e10 + 1)
+is_close(1e-10, 2e-10)
+is_close(0, 1e-15)
+```
+:::
+::::
+
+- A **relative** tolerance asks for the same number of digits at every scale. An **absolute** tolerance is needed when the target is 0.
+- `all.equal()` uses a relative tolerance of about $1.5\times 10^{-8}$ and returns text when it fails: always wrap it in `isTRUE()`.
+- Choose the tolerance from the **problem** (how many digits matter?), not to make a test pass.
+
+::: notes
+- Ask why is_close(0, x) can never be TRUE with a relative tolerance only: the relative difference is always 1.
+- In iterative algorithms (Lectures 20 and 21) the stopping rule is exactly this comparison, applied to two successive iterates.
+:::
+
+## Underflow: Probabilities That Vanish
+
+Three models, equal prior probabilities. Posterior probability of model $j$: $\;p_j = e^{\ell_j}\big/\sum_k e^{\ell_k}$, with log-likelihoods $\ell_j$.
+
+```{r}
+loglik <- c(-1210, -1212, -1215)
+exp(loglik) / sum(exp(loglik))
+c(exp(-745), exp(-746), exp(709), exp(710))
+```
+
+- Doubles cover about $10^{-308}$ to $10^{308}$, and down to $5\times 10^{-324}$ with fewer and fewer digits. Smaller results **underflow** to 0, larger ones **overflow** to `Inf`.
+- Here every likelihood becomes 0, and $0/0$ is `NaN`. The posterior probabilities themselves are perfectly ordinary numbers.
+
+::: question
+The answer depends only on the **differences** of the $\ell_j$. How can you use that?
+:::
+
+::: notes
+- Underflow is gradual: between about 1e-308 and 5e-324 numbers are stored with fewer and fewer digits (subnormal numbers). That is why exp(-745) is not yet zero.
+- Expected answer: subtract the maximum first. The largest term becomes exp(0) = 1.
+:::
+
+## The Log-Sum-Exp Trick
+
+With $m=\max_k \ell_k$, factor out $e^m$:
+
+$$\log\sum_k e^{\ell_k} \;=\; m+\log\sum_k e^{\ell_k-m}$$
+
+```{r}
+log_sum_exp <- function(l) { m <- max(l); m + log(sum(exp(l - m))) }
+round(exp(loglik - log_sum_exp(loglik)), 4)
+```
+
+- The largest term is now $e^0=1$: no overflow, and the sum cannot be 0. Tiny terms may still underflow, but they do not matter.
+- The same trick is used in the **softmax** function (Lecture 25), in mixture models and in hidden Markov models.
+
+::: tip
+Keep products of many probabilities on the **log scale** from beginning to end: `dnorm(x, log = TRUE)`, `pnorm(x, log.p = TRUE)`, `lgamma()`, `lchoose()`.
+:::
+
+# Cancellation
+
+## Digits That Disappear
+
+Store two close numbers with six significant digits, then subtract.
+
+```{r}
+a <- 1.2345681; b <- 1.2341174
+a6 <- signif(a, 6); b6 <- signif(b, 6)
+data.frame(exact = c(a, a - b), stored = c(a6, a6 - b6), row.names = c("a", "a - b"),
+           rel_error = c(abs(a6 / a - 1), abs((a6 - b6) / (a - b) - 1)))
+```
+
+- The leading digits `1.234` cancel. Two digits are left, and the last one is a rounded digit.
+
+$$\left|\frac{\mathrm{fl}(a)-\mathrm{fl}(b)}{a-b}-1\right|\;\le\; u\,\frac{|a|+|b|}{|a-b|}$$
+
+::: alert
+The subtraction is innocent: for $b/2\le a\le 2b$ it is computed **without any error**. It only **reveals** the rounding errors that were already in $a$ and $b$.
+:::
+
+::: notes
+- Write 1.23457 - 1.23412 = 0.00045 on the board and cross out the leading digits.
+- The factor (|a| + |b|) / |a - b| is the amplification. On Tuesday we will call it a condition number.
+- The exact-subtraction fact is Sterbenz's lemma. The name is not needed for the exam, the idea is.
+:::
+
+## A Positive Number That Becomes Zero
+
+:::: {.columns}
+::: {.column width="46%"}
+$$\sqrt{x+1}-\sqrt{x}$$
+
+Multiply and divide by the sum of the roots:
+
+$$=\frac{1}{\sqrt{x+1}+\sqrt{x}}$$
+
+```{r}
+f1 <- function(x) sqrt(x + 1) - sqrt(x)
+f2 <- function(x) {
+  1 / (sqrt(x + 1) + sqrt(x))
+}
+c(f1(1e16), f2(1e16))
+```
+
+- Same function in algebra, two different functions on a computer.
+:::
+::: {.column width="54%"}
+```{r}
+#| label: cancel-plot
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.8
+xx <- 10^seq(0, 17, by = 0.05)
+re <- abs(f1(xx) / f2(xx) - 1)
+par(mar = c(5, 5, 3, 1))
+plot(xx, pmax(re, 1e-17), log = "xy", pch = 19, cex = 0.8, col = "#e36414", xlab = "x", yaxt = "n",
+     ylab = "relative error of the subtraction", main = "One digit is lost for each factor of 10 in x",
+     cex.lab = 1.6, cex.axis = 1.5, cex.main = 1.5)
+axis(2, at = 10^c(-16, -12, -8, -4, 0), labels = expression(10^-16, 10^-12, 10^-8, 10^-4, 1), cex.axis = 1.4)
+lines(xx, pmin(2^-53 * 4 * xx, 1), col = "#003366", lwd = 3, lty = 2)
+legend("bottomright", c("measured", "amplification x u"), col = c("#e36414", "#003366"), pch = c(19, NA),
+       lty = c(NA, 2), lwd = 3, cex = 1.5, bty = "n")
+```
+:::
+::::
+
+::: notes
+- The reference is the rewritten formula: it only adds positive numbers and divides, so its relative error is a few times 1e-16.
+- Amplification: (|a| + |b|) / |a - b| = 2 sqrt(x) times 2 sqrt(x) = 4x. The dashed line is 4x times u.
+- After x of about 1e16 the gap is 2, so x + 1 rounds to x and the difference is exactly 0: relative error 1.
+:::
+
+## Rewrite Before You Compute
+
+::: midi
+```{r}
+#| label: rewrite-table
+#| echo: false
+#| tbl-colwidths: [12, 22, 15, 14, 24, 13]
+x <- 1e-8; y <- 1e-12
+tab <- data.frame(
+  Goal    = c("$1-\\cos x$", "$\\log(1+x)$", "$e^x-1$", "$\\mathrm{P}(Z>z)$", "$x^2-y^2$"),
+  At      = c("$x=10^{-8}$", "$x=10^{-12}$", "$x=10^{-12}$", "$z=9$", "$x=10^8+1,\\; y=10^8$"),
+  Direct  = c("`1 - cos(x)`", "`log(1 + x)`", "`exp(x) - 1`", "`1 - pnorm(z)`", "`x^2 - y^2`"),
+  r1      = c(format(1 - cos(x), digits = 7), format(log(1 + y), digits = 7), format(exp(y) - 1, digits = 7),
+              format(1 - pnorm(9), digits = 4), format((1e8 + 1)^2 - 1e8^2, scientific = FALSE)),
+  Better  = c("`2 * sin(x / 2)^2`", "`log1p(x)`", "`expm1(x)`", "`pnorm(-z)`", "`(x - y) * (x + y)`"),
+  r2      = c(format(2 * sin(x / 2)^2, digits = 7), format(log1p(y), digits = 7), format(expm1(y), digits = 7),
+              format(pnorm(9, lower.tail = FALSE), digits = 4), format((1e8 + 1 - 1e8) * (2e8 + 1), digits = 10)))
+names(tab) <- c("Goal", "At", "Direct", "Result", "Better", "Result")
+kable(tab, align = "llllll")
+```
+:::
+
+Three ways to avoid a subtraction of close numbers:
+
+1. **Algebra:** factor, rationalize, use a trigonometric identity or a symmetry.
+2. **A library function** written for the difficult case: `log1p()`, `expm1()`, `lower.tail = FALSE`.
+3. **Shift the data first:** subtract a common offset **before** squaring, not after.
+
+::: question
+Which of the three would you use for the opening variance?
+:::
+
+::: notes
+- For the variance: number 3. sum((x - mean(x))^2) subtracts first and squares later. This is the usual two-pass formula.
+- Common wrong idea: "use more digits". It postpones the problem, and it does not work in the activity on the next slide.
+:::
+
+## Group Activity: You Are the Computer
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: **computer A**, **computer B** and an **auditor** (or pairs). You own a decimal computer: after **every single** operation, round to **3 significant digits**. No calculators.
+
+1. **(5 min)** Data: $x = (10.1,\ 10.2,\ 10.3)$. A computes $s^2=\dfrac{\sum x_i^2-n\bar x^2}{n-1}$. B computes $s^2=\dfrac{\sum (x_i-\bar x)^2}{n-1}$. The auditor finds the exact answer and checks every rounding.
+2. **(2 min)** Everybody: compute $\dfrac{1}{56}-\dfrac{1}{57}$ using $\dfrac1{56}\to 0.0179$ and $\dfrac1{57}\to 0.0175$.
+3. **(3 min)** Find a formula for $\dfrac1x-\dfrac1{x+1}$ that keeps three correct digits on your computer, and use it for $x=56$ (note that $1/3190\to 0.000313$).
+
+**Deliver:** a table with exact value, computed value and relative error for each formula, and **one sentence** that explains which operation lost the digits.
+:::
+
+::: notes
+- In a pair there is no auditor: A and B check each other's roundings.
+- Part 1, A: squares 102, 104, 106; sum 206, then 312; mean: 20.3, 30.6, 10.2; mean squared 104; times 3 is 312; difference 0; variance 0. Relative error 100 percent.
+- Part 1, B: deviations -0.1, 0, 0.1; squares 0.01, 0, 0.01; sum 0.02; divided by 2 is 0.01, which is exact.
+- Part 2: 0.0179 - 0.0175 = 0.0004. The exact value is 0.000313, so the error is about 28 percent.
+- Part 3: 1 / (x (x + 1)); 56 times 57 is 3192, rounded to 3190; 1/3190 gives 0.000313.
+- Typical mistakes: rounding only at the end; rounding to 3 decimals instead of 3 significant digits.
+:::
+
+## Checking the Activity With Code
+
+```{r}
+r3 <- function(x) signif(x, 3)          # our computer: round after each operation
+add_all <- function(v) Reduce(function(a, b) r3(a + b), v)
+x <- c(10.1, 10.2, 10.3); n <- 3
+m <- r3(add_all(x) / n)
+A <- r3(r3(add_all(r3(x^2)) - r3(n * r3(m^2))) / (n - 1))
+B <- r3(add_all(r3(r3(x - m)^2)) / (n - 1))
+c(A = A, B = B, exact = var(x))
+```
+
+```{r}
+x <- 56; exact <- 1 / x - 1 / (x + 1)
+v <- c(direct = r3(r3(1 / x) - r3(1 / (x + 1))), better = r3(1 / r3(x * (x + 1))))
+rbind(value = v, rel_error = abs(v / exact - 1))
+```
+
+- R has 16 digits instead of 3. The **mechanism** is the same; it only takes larger numbers to see it.
+
+# Summing Carefully
+
+## The Order of Additions Matters
+
+```{r}
+c((1e16 + 1) - 1e16, (1e16 - 1e16) + 1)     # addition is not associative
+sum_loop <- function(x) { s <- 0; for (v in x) s <- s + v; s }
+x <- 1 / (1:1e6)^2
+c(large_first = sum_loop(x), small_first = sum_loop(rev(x))) - sum(x)
+```
+
+- Adding the **small** terms first lets them grow before they meet a large partial sum.
+- Each of the $n-1$ additions makes a relative error of at most $u$, so to first order
+$$|\text{error}|\;\le\;(n-1)\,u\sum_i|x_i| .$$
+
+::: fact
+On Intel and AMD machines `sum()` keeps its running total in 80 bits (long double). We write a loop only to **see** the error; in your analyses use `sum()`.
+:::
+
+::: notes
+- If a student has an Apple Silicon laptop: there long double is the same as double, so sum() is no more accurate than the loop. Check with .Machine$sizeof.longdouble.
+- The bound is pessimistic. Rounding errors have both signs, so the typical error grows more like sqrt(n).
+:::
+
+## Kahan's Idea: Keep the Change
+
+A small number added to a large sum loses its last digits. **Compute what fell off** and add it next time.
+
+```{r}
+sum_kahan <- function(x) {
+  s <- 0; lost <- 0
+  for (v in x) {
+    y    <- v + lost          # the new term plus the change from last time
+    t    <- s + y             # large + small: the low digits of y are rounded away
+    lost <- y - (t - s)       # t - s is what was really added
+    s    <- t
+  }
+  s
+}
+```
+
+- In exact arithmetic `lost` is always 0. The algorithm only makes sense **because** of rounding.
+- 4 additions per term instead of 1. The error bound drops from about $n\,u\sum|x_i|$ to $2u\sum|x_i|$.
+
+::: danger
+A compiler that is allowed to use algebra (`-ffast-math`) simplifies `lost` to 0 and deletes the algorithm.
+:::
+
+::: notes
+- The usual textbook version stores the correction with the opposite sign. Same algorithm.
+- Ask: why is t - s computed without error? s and t are close, so the subtraction is exact (cancellation used as a tool).
+:::
+
+## Kahan Summation, Step by Step
+
+```{r}
+#| label: kahan-anim
+#| opts.label: anim
+#| interval: 2.2
+#| fig-asp: 0.43
+#| fig-alt: Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation
+draw_kahan <- function(tab, naive, exact, s, exact_t = NA, title = "") {
+  par(mar = c(3.5, 1, 3, 1))
+  plot(NULL, xlim = c(99, 103), ylim = c(0, 3.6), axes = FALSE, xlab = "", ylab = "", main = title, cex.main = 1.6)
+  axis(1, at = 100:103, cex.axis = 1.7, lwd = 3, col = "#003366", line = 0)
+  abline(v = 100:103, col = "grey85", lwd = 2)
+  y <- c(2.9, 2.0, 1.1); col <- c("#e36414", "#8a8a8a", "#003366"); val <- c(exact, naive, s)
+  segments(99.95, y, 103, y, col = "grey85"); points(val, y, pch = c(18, 19, 19), cex = c(5, 4.5, 4.5), col = col)
+  text(99.85, y, c(sprintf("exact %.1f", exact), sprintf("ordinary %g", naive), sprintf("Kahan %g", s)),
+       pos = 2, cex = 1.7, font = 2, col = col)
+  if (!is.na(exact_t)) { arrows(exact_t, 1.55, s, 1.25, lwd = 3, length = 0.12, col = "#003366")
+                         text(exact_t, 1.68, sprintf("%.1f", exact_t), cex = 1.5, col = "#003366") }
+  text(101.5, 0.35, tab, cex = 1.75, family = "mono")
+}
+r3 <- function(x) signif(x, 3)
+s <- 100; lost <- 0; naive <- 100; exact <- 100
+draw_kahan("s = 100    lost = 0", naive, exact, s, title = "Three-digit decimal computer: start at 100 and add 0.4 five times")
+for (k in 1:5) {
+  y <- r3(0.4 + lost); full <- s + y; tt <- r3(full); exact <- exact + 0.4; naive <- r3(naive + 0.4)
+  draw_kahan(sprintf("y = v + lost = 0.4 + (%g) = %g", lost, y), naive, exact, s,
+             title = sprintf("Term %d: add the change from last time to the new term", k))
+  new_lost <- r3(y - r3(tt - s))
+  draw_kahan(sprintf("s + y = %.1f -> %g      lost = %g - (%g) = %g", full, tt, y, tt - s, new_lost), naive, exact, tt,
+             exact_t = full, title = if (abs(full - tt) < 1e-9) sprintf("Term %d: %g fits, so nothing is lost", k, tt) else
+               sprintf("Term %d: %.1f is rounded to %g, and we remember the difference", k, full, tt))
+  s <- tt; lost <- new_lost
+}
+```
+
+::: notes
+- The ordinary sum never moves: 100.4 always rounds back to 100.
+- Kahan: after two terms the change (0.8) is large enough to move the sum. Sometimes the sum moves too far and the change becomes negative: -0.2 means "you owe me 0.2".
+- The final answer 102 is exact.
+:::
+
+## Ten Million Additions
+
+Add $n$ copies of $0.1$ and compare with $n\times 0.1$, a single rounded operation.
+
+```{r}
+#| label: ten-million
+n <- 10^(3:7)
+err <- sapply(n, function(m) {
+  x <- rep(0.1, m)
+  c(loop = sum_loop(x), kahan = sum_kahan(x), sum = sum(x)) - m * 0.1
+})
+colnames(err) <- format(n, scientific = TRUE)
+signif(err, 2)
+```
+
+- Loop: 10 times more terms, about 100 times the error, 10 times the sum: **one more digit** lost.
+- Kahan is correct to the last bit. `sum()` is in between: 11 extra bits, the same kind of growth.
+
+::: question
+You add ten million payments of 10 cents. Is an error of `r format(abs(err["loop", 5]), digits = 1, scientific = FALSE)` dollars a problem? What if the numbers are stored in **single** precision, with 24 significant bits?
+:::
+
+::: notes
+- In double precision nobody cares. In single precision the unit roundoff is about 6e-8, and the relative error can reach whole percents: the running sum reaches 1e6, where the gap between single-precision numbers is 0.0625, more than half of 0.1.
+- Neural networks are trained in single or half precision, so this is not a historical curiosity.
+:::
+
+## Welford: The Variance in One Pass
+
+Keep a running **mean** $m_k$ and a running **sum of squared deviations** $S_k$: $\;s^2=S_n/(n-1)$ with
+
+$$m_k=m_{k-1}+\frac{x_k-m_{k-1}}{k},\qquad S_k=S_{k-1}+(x_k-m_{k-1})(x_k-m_k)$$
+
+```{r}
+var_welford <- function(x) {
+  m <- 0; S <- 0; k <- 0
+  for (v in x) {
+    k <- k + 1; d <- v - m     # deviation from the old mean
+    m <- m + d / k; S <- S + d * (v - m)
+  }
+  S / (k - 1)
+}
+c(textbook = textbook_var(clock), welford = var_welford(clock), R = var(clock))
+```
+
+- It never squares the large raw numbers, and every term added to $S$ is $\ge 0$.
+- One pass, three numbers of memory: it works for data that arrive as a **stream**.
+
+::: notes
+- Why nonnegative: x_k - m_k = (1 - 1/k)(x_k - m_{k-1}), so the product is a square times a positive factor.
+- Deriving the S update is a good homework problem.
+:::
+
+## Which Variance Can You Trust?
+
+1000 whole numbers plus a common offset. The exact variance does **not** depend on the offset.
+
+```{r}
+#| label: offset-plot
+#| echo: false
+#| fig-width: 13
+#| fig-asp: 0.42
+#| out-width: 73%
+z <- as.numeric(1:1000 %% 7); vz <- var(z)
+two_pass <- function(x) sum((x - mean(x))^2) / (length(x) - 1)
+offs <- 10^seq(0, 12, by = 0.25)
+E <- sapply(offs, function(o) { x <- z + round(o)
+  abs(c(textbook_var(x), var_welford(x), two_pass(x)) / vz - 1) })
+E <- pmax(E, 1e-16); E <- pmin(E, 1e4)
+par(mar = c(5, 7, 1, 1))
+matplot(offs, t(E), log = "xy", type = "b", pch = 19, lty = 1, lwd = 3, col = c("#e36414", "#003366", "#F26BAA"),
+        xlab = "offset added to every observation", ylab = "", xaxt = "n", yaxt = "n", cex.lab = 1.6)
+axis(1, at = 10^seq(0, 12, 3), labels = expression(1, 10^3, 10^6, 10^9, 10^12), cex.axis = 1.5)
+axis(2, at = 10^c(-16, -12, -8, -4, 0, 4), labels = expression(10^-16, 10^-12, 10^-8, 10^-4, 1, 10^4), las = 1, cex.axis = 1.4)
+abline(h = 1, lty = 2, col = "grey50"); mtext("relative error", side = 2, line = 4.8, cex = 1.6)
+legend("topleft", c("textbook formula", "Welford", "two passes"), col = c("#e36414", "#003366", "#F26BAA"),
+       lwd = 4, pch = 19, cex = 1.6, bty = "n")
+```
+
+- The textbook formula squares first: it loses **two digits for each factor of 10** in the offset.
+- Two passes are the most accurate. Welford needs one pass and still has about 8 digits at $10^9$.
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+A pocket computer stores numbers with **4 significant decimal digits** and rounds after every operation.
+
+1. What is the gap between neighboring numbers near 1? Near 5000? Which number does it return for $5000+0.4+0.4+0.4$, added from left to right? How would you get a better answer?
+2. The function $g(x)=\dfrac{1-\cos x}{x^2}$ is close to $\tfrac12$ for small $x$, but the computer returns 0 for $x=0.01$. Which operation is responsible? Rewrite $g$.
+3. A student stops an iteration with `if (error == 0) break`, and the program never stops. Explain why, and propose a better rule.
+:::
+
+::: notes
+- 1. Gaps 0.001 and 1. The sum stays at 5000. Add the small numbers first: 1.2, then 5001; or use compensated summation.
+- 2. cos(0.01) = 0.9999500004 rounds to 1.000, so 1 - cos x = 0: the subtraction reveals the rounding of the cosine. Rewrite: 1 - cos x = 2 sin^2(x/2), so g(x) = 2 (sin(x/2) / x)^2, which gives 0.5.
+- 3. The iterates may alternate between neighboring doubles and never hit the exact value. Stop when the change is below atol + rtol times the size of the iterate, and always add a maximum number of iterations.
+:::
+
+## Into the Package: `SciComp` 0.0.16
+
+::: checkpoint
+Three functions and their tests move from today's slides into `R/lec16-floating.R`:
+
+- `float_bits(x)`: sign, exponent and fraction bits of one number
+- `sum_kahan(x)`: compensated summation
+- `var_welford(x)`: one-pass variance
+:::
+
+```{r}
+#| eval: false
+test_that("the variance does not change when the data are shifted", {
+  z <- as.numeric(1:1000 %% 7)                    # whole numbers: the shift is exact
+  for (offset in c(0, 1e3, 1e6, 1e9)) {
+    expect_equal(var_welford(z + offset), var(z), tolerance = 1e-7)
+  }
+})
+```
+
+- We test an **invariant**: shifting the data must not change the variance. More of this on Tuesday.
+- `expect_equal()` compares with a tolerance, `expect_identical()` compares bits.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import math
+
+def sum_kahan(x):
+    """Compensated summation: carry the rounding error to the next term."""
+    s, lost = 0.0, 0.0
+    for v in x:
+        y = v + lost
+        t = s + y
+        lost = y - (t - s)
+        s = t
+    return s
+
+x = [0.1] * 10**6
+print(sum_kahan(x) - math.fsum(x))          # 0.0
+```
+:::
+
+- `math.fsum()` returns the correctly rounded sum: a ready-made oracle for the test.
+- Python's own `sum()` has used compensated summation for floats since version 3.12.
+- The full script, with Welford and the bits of a double, is `python/16-floating-point.py`.
+
+## Summary
+
+- A double has 53 significant bits: relative error at most $u\approx 1.1\times 10^{-16}$ per operation, and **gaps that grow with the magnitude**.
+- **Cancellation** reveals old rounding errors. Rewrite the formula, or shift the data, **before** you subtract.
+- **Kahan** remembers what was rounded away. **Welford** never squares the large numbers.
+- Work on the **log scale** when probabilities multiply; compare with **tolerances**.
+
+::: prep
+**Conditioning, stability and validation (Lecture 17, with a quiz).** Use the reading on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. The system $x+y=2,\ \ x+1.01y=2.01$ has the solution $(1,1)$. Change $2.01$ to $2.02$. What is the new solution?
+2. What is the residual of an approximate solution $\hat{x}$ of $Ax=b$? Do you need the true solution to compute it?
+:::

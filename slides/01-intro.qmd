@@ -1,0 +1,888 @@
+---
+title: "Scientific Computing with R 🧭"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/01-intro/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 1: Scientific Computing with R
+
+<h2> From a question to an answer you can defend </h2>
+<h2> How this course runs </h2>
+<h2> One problem, three implementations: nearest center </h2>
+<h2> A shortcut that passes every test, until it does not </h2>
+
+::: notes
+- Pacing (75 min, first day, no quiz): opening farm problem ~5 | pipeline and goals ~5 | course tour and rules ~11 | nearest center by hand, representation, loop ~14 | recycling shortcut ~8 | animation and matrix version ~9 | validation and timing ~5 | group activity with code check ~15 | wrap-up ~3.
+- This plan leaves out "Same Function, Different Problem" and "Right Code, Wrong Question" (assign them as reading; the second one helps with the on-paper question). "Explain It Without a Computer" is homework, to be discussed at the start of Lecture 2.
+:::
+
+## Which Station Should This Farm Trust?
+
+```{r}
+#| echo: false
+centers <- rbind(A = c(0, 0), B = c(4, 4), C = c(1, 8))
+x <- c(2, 5)
+st_col <- c(A = "#003366", B = "#e36414", C = "#F26BAA", D = "#FFCC00")
+st_txt <- c("white", "white", "white", "black")
+draw_map <- function(X, centers, label = rep(NA, nrow(X)), title = "", now = NULL, link = NULL,
+                     farm_text = seq_len(nrow(X))) {
+  par(mar = c(4.2, 4.2, 2.6, 0.8))
+  plot(NULL, xlim = c(-0.7, 7.7), ylim = c(-0.7, 8.7), asp = 1, xlab = "km east", ylab = "km north",
+       main = title, cex.lab = 1.4, cex.axis = 1.3, cex.main = 1.4, bty = "n")
+  abline(h = 0:8, v = 0:8, col = "grey92")
+  if (!is.null(link)) segments(X[link[, 1], 1], X[link[, 1], 2], centers[link[, 2], 1], centers[link[, 2], 2],
+                               col = st_col[link[, 2]], lwd = 2, lty = 2)
+  bg <- ifelse(is.na(label), "white", st_col[label])
+  points(X, pch = 21, cex = 4.6, bg = bg, lwd = if (is.null(now)) 2 else ifelse(seq_len(nrow(X)) == now, 5, 2))
+  text(X, labels = farm_text, cex = 1.3, font = 2, col = ifelse(is.na(label), "black", st_txt[label]))
+  points(centers, pch = 22, cex = 5.2, bg = st_col[seq_len(nrow(centers))], col = "white")
+  text(centers, labels = rownames(centers), cex = 1.5, font = 2, col = st_txt[seq_len(nrow(centers))])
+}
+```
+
+:::: {.columns}
+::: {.column width="46%"}
+- A farm at $(2, 5)$ has **no thermometer**.
+- Weather stations stand at $(0,0)$, $(4,4)$ and $(1,8)$.
+- Rule: use the reading of the **nearest** station.
+
+::: question
+Which station? Write down the **steps** you followed, so that somebody who cannot see the map could repeat them.
+:::
+
+- Tomorrow: 20,000 farms and 50 stations. Would your steps still work?
+:::
+::: {.column width="54%"}
+```{r}
+#| label: farm-map
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.86
+#| out-width: 92%
+draw_map(rbind(x), centers, title = "One farm (circle), three stations (squares)", farm_text = "?")
+```
+:::
+::::
+
+::: notes
+- One minute of silent work, then ask two students to read their steps aloud. Most will say "I looked at the map". A computer cannot look, so ask: what did your eyes compute?
+- Station B wins: squared distances 29, 5, 10. Do not show the numbers yet.
+- Keep this example in mind. We use the same four numbers to fool ourselves later in the lecture.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. name the five stages from a **problem** to a **validated answer**;
+2. choose an R **representation** (vector, matrix, list, environment) and state its dimensions;
+3. turn a formula into a **loop**, and the loop into a **matrix computation**;
+4. predict what R does when shapes do not match (**recycling**);
+5. **validate** one implementation with another, on inputs that can really expose an error.
+
+::: alert
+No earlier Python or C++ is assumed. If your R is rusty, today is the refresher: every R idea appears inside one real problem.
+:::
+
+## What Is Scientific Computing?
+
+```{r}
+#| label: pipeline
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.085
+par(mar = c(0, 0, 0, 0))
+stage <- c("Problem", "Representation", "Algorithm", "Implementation", "Validation")
+plot(NULL, xlim = c(0.7, 5.3), ylim = c(0.5, 1.5), axes = FALSE, xlab = "", ylab = "")
+rect(1:5 - 0.42, 0.55, 1:5 + 0.42, 1.45, border = NA, col = c("#003366", "#003366", "#003366", "#003366", "#e36414"))
+text(1:5, 1, stage, col = "white", cex = 2, font = 2)
+arrows(1:4 + 0.44, 1, 2:5 - 0.44, 1, lwd = 4, length = 0.1, col = "grey40")
+```
+
+::: midi
+| Stage | For the farm | What goes wrong here |
+|:-----|:------------|:-------------|
+| **Problem** | "nearest" = smallest straight-line distance | a mountain range between farm and station |
+| **Representation** | coordinates as numbers in a matrix | rows and columns swapped, km and miles mixed |
+| **Algorithm** | compute all distances, keep the smallest | what if two stations tie? |
+| **Implementation** | an R function | an index is off by one, a vector is recycled |
+| **Validation** | compare with a second method and with a hand result | the test cannot see the error |
+:::
+
+::: alert
+Code that runs is stage four of five. Scientific computing means producing a number **and** the evidence that it is right.
+:::
+
+::: notes
+- Keep coming back to these five words. They are also the skeleton of a good exam answer: represent, describe the algorithm, justify, validate.
+- Ask which stage fails most often in their own experience. Usually nobody says "problem", although that is the most expensive one.
+:::
+
+# How This Course Runs
+
+## A Week in MSSC 6000
+
+:::: {.columns}
+::: {.column width="52%"}
+- **Before each lecture:** a short reading and a few questions on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html).
+- **Tuesday:** a **10-minute quiz** on last week and on the reading, then the lecture.
+- **Every lecture:** one step-by-step **animation**, one **group activity**, one question to answer **without a computer**.
+- **During the semester:** six homework sets and one **group project**.
+
+::: tip
+The quizzes are short and frequent on purpose. They tell both of us, early, what is not yet clear.
+:::
+:::
+::: {.column width="48%"}
+```{r}
+#| label: grading
+#| echo: false
+#| fig-width: 8
+#| fig-asp: 0.72
+grade <- c("Homework" = 10, "Final (in class)" = 15, "Midterm" = 15, "Group project" = 30, "Weekly quizzes" = 30)
+stopifnot(sum(grade) == 100)
+par(mar = c(3, 11, 3, 3))
+b <- barplot(grade, horiz = TRUE, las = 1, col = c("#A7D5E8", "#003366", "#003366", "#FFCC00", "#e36414"),
+             border = NA, xlim = c(0, 36), cex.names = 1.5, cex.axis = 1.3, main = "Percent of the grade", cex.main = 1.6)
+text(grade, b, paste0(grade, "%"), cex = 1.5, font = 2, pos = 4)
+```
+:::
+::::
+
+::: notes
+- Say why paper: the comprehensive exam is on paper too, and it asks you to describe algorithms, not to remember syntax.
+- The dates and the rules are on the next slide.
+:::
+
+## Times, Dates, and Rules
+
+::: midi
+| | |
+|:------------|:-------------------------------------------------|
+| **Class** | Tuesday and Thursday, 2:00 - 3:15 pm, Cudahy Hall 208 |
+| **Office hours** | Tuesday 12:20 - 1:50 pm and Thursday 9:30 - 11:00 am, CU 351, or by e-mail |
+| **Quizzes** (30%) | 13 Tuesdays, the first one next week (January 26); the lowest two are dropped, no make-ups |
+| **Homework** (10%) | six sets, individual work |
+| **Midterm** (15%) | Tuesday, March 9, in class, closed book |
+| **Final** (15%) | Monday, May 10, 10:30 am - 12:30 pm, in class, closed book |
+| **Group project** (30%) | groups of 2 or 3; send me your group by February 12, present on May 6, report by May 7 |
+:::
+
+- No class on March 18, 23, and 25 (spring and Easter break).
+- Everything else, including the rules for AI tools and for citing code, is in the [syllabus](https://mmadoliat.github.io/scicomp-s27/course-syllabus.html).
+
+::: question
+Before Tuesday: install R, RStudio, and Git, and create a GitHub account. The list is [Homework 0](https://mmadoliat.github.io/scicomp-s27/hw/hw-0.html).
+:::
+
+::: notes
+- Homework 0 is not graded, but Lecture 3 needs a working R and Lecture 4 needs Git and a GitHub account.
+- The project proposal is due on March 12 and the checkpoint on April 16; both are on the project page.
+- Ask who has used R, who has used Python, who has written a package. It helps to form mixed groups today.
+:::
+
+## A Map of the Semester
+
+```{r}
+#| label: semester-map
+#| echo: false
+#| fig-width: 15
+#| fig-asp: 0.31
+#| out-width: 96%
+blk <- data.frame(from = c(1, 6, 13, 15, 16, 21, 24, 29), to = c(5, 12, 14, 15, 20, 23, 28, 29),
+  col = c("#003366", "#e36414", "#F26BAA", "grey35", "#003366", "#FFCC00", "#e36414", "grey35"),
+  top = c("Working habits", "Exact algorithms", "Heuristics", "", "Numbers and speed", "Tools", "Neural networks", ""),
+  sub = c("projects, tests,\nGit, complexity", "brute force, greedy,\ndynamic programming,\nbacktracking, bounds",
+          "local\nsearch,\nannealing", "Midterm\nMarch 9", "floating point,\nstability, Rcpp,\nsparse matrices", "gradients,\nclasses,\ndiagnostics",
+          "forward, loss,\nbackpropagation,\ntraining, validation", "Projects\nMay 6"),
+  low = c(0, 0, 0, 1, 0, 0, 0, 1))
+par(mar = c(0, 0, 0, 0))
+plot(NULL, xlim = c(0.3, 29.8), ylim = c(-2.9, 1.9), axes = FALSE, xlab = "", ylab = "")
+rect(blk$from - 0.45, 0, blk$to + 0.45, 1, col = blk$col, border = NA)
+text(1:29, 0.5, 1:29, col = ifelse(1:29 %in% 21:23, "black", "white"), cex = 1.4, font = 2)
+mid <- (blk$from + blk$to) / 2
+text(mid, 1.5, blk$top, cex = 1.55, font = 2, col = ifelse(blk$col == "#FFCC00", "black", blk$col))
+segments(mid, 0, mid, -1.75 * blk$low, lwd = 2, col = "grey35")
+text(mid, -0.25 - 1.6 * blk$low, blk$sub, cex = 1.35, adj = c(0.5, 1), font = 1 + blk$low)
+```
+
+- **One thread:** every lecture proposes a method, attacks it, and then **validates** it.
+- The first half answers "how do I search among many candidates?", the second "how do I trust and speed up the numbers?".
+
+## We Build a Package Together
+
+::: checkpoint
+`SciComp` starts today with one function and reaches version 0.0.28 with the last lecture. Each lecture adds a few functions **with documentation and tests**.
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+**What you will be able to do**
+
+- install what the class wrote:
+
+```{r}
+#| eval: false
+remotes::install_github(
+  "mmadoliat/SciComp")
+```
+
+- read the source of every function;
+- send your own improvement (Lecture 4).
+:::
+::: {.column width="50%"}
+**How it connects to the exams**
+
+- Exams are **closed book, on paper**: describe a search space, design a rule, explain one step, say how you would validate it.
+- Each lecture ends with one such question: *Explain It Without a Computer*.
+- Building the function first makes the paper answer easy.
+:::
+::::
+
+::: notes
+- Show the GitHub page of the package live if the connection allows it.
+- The group project (30%) extends the package or applies it; details are on the project page.
+- Form groups of 2 or 3 for today by counting off. Permanent project groups come later.
+:::
+
+# Nearest Center: From Math to Code
+
+## State the Problem, Then Solve It by Hand
+
+**Input:** a point $\bx\in\R^p$ and centers $\mathbf{c}_1,\dots,\mathbf{c}_K\in\R^p$. **Output:** the label of the closest center,
+
+$$\text{label}(\bx)=\argmin_{j=1,\dots,K}\; d_j^2,\qquad d_j^2=\sum_{k=1}^{p}(x_k-c_{jk})^2 .$$
+
+For the farm, $\bx=(2,5)$:
+
+$$\begin{aligned}
+d_A^2&=(2-0)^2+(5-0)^2=29\\
+d_B^2&=(2-4)^2+(5-4)^2=\mathbf{5}\\
+d_C^2&=(2-1)^2+(5-8)^2=10
+\end{aligned}$$
+
+- The square root is not needed: it is increasing, so it does not change which distance is smallest.
+- Three numbers on paper are now our **known answer**. Every program we write today must reproduce 29, 5, 10.
+
+::: notes
+- Ask: why may we drop the square root for the argmin, but not for an average distance?
+- Insist on the habit: solve one tiny case by hand before opening the editor.
+:::
+
+## Representation: One Row per Object
+
+```{r}
+centers <- rbind(A = c(0, 0), B = c(4, 4), C = c(1, 8))     # K x p matrix
+x <- c(2, 5)                                                # vector of length p
+centers
+c(K = nrow(centers), p = ncol(centers), length_x = length(x))
+```
+
+- **Convention for the whole course:** rows are cases, columns are variables. Many points form an $n\times p$ matrix $\bX$.
+- `centers["B", ]` is one center (a vector of length $p$); `centers[, 1]` is one coordinate of all centers.
+
+::: question
+What is `centers[2, 1]`? And what are the dimensions of `centers[2, ]`, according to `dim()`?
+:::
+
+::: notes
+- centers[2, 1] is 4. dim(centers[2, ]) is NULL: a single row is dropped to a plain vector. Use centers[2, , drop = FALSE] to keep a 1 x 2 matrix. This bites everybody once.
+:::
+
+## R Refresh: Four Containers
+
+::: midi
+| Container | Holds | Use it for | Access |
+|:--|:--|:--|:--|
+| **vector** | one type, ordered | one point, one column | `x[2]` |
+| **matrix** | one type, two dimensions | $n$ points in $\R^p$ | `X[i, k]` |
+| **list** | anything, ordered, by name | several results of one function | `res$label` |
+| **environment** | anything, by name, **no order** | fast lookup, shared state | `env[["Milwaukee"]]` |
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+a <- list(count = 1); b <- a
+b$count <- 99
+a$count                # a copy: safe
+```
+:::
+::: {.column width="50%"}
+```{r}
+e <- new.env(); g <- e
+g$count <- 99
+e$count                # shared: changed!
+```
+:::
+::::
+
+- An environment is a **hash table**: finding a name takes about the same time among 10 or 10 million names.
+- Lists, vectors and matrices behave like values. Environments behave like **places**.
+
+::: notes
+- Ask for predictions before showing the output of the two chunks (in the rendered deck, cover it by asking first on the previous slide).
+- A list is also searched by name, but from left to right, so a lookup costs O(n). We return to that difference in Lecture 5.
+- Data frames are lists of columns with equal length.
+:::
+
+## A Loop That Mirrors the Formula
+
+:::: {.columns}
+::: {.column width="58%"}
+```{r}
+nearest_one <- function(x, centers) {
+  best <- NA; best_d2 <- Inf
+  for (j in 1:nrow(centers)) {
+    d2 <- 0
+    for (k in 1:length(x))
+      d2 <- d2 + (x[k] - centers[[j, k]])^2
+    if (d2 < best_d2) { best <- j; best_d2 <- d2 }
+  }
+  list(label = best, d2 = best_d2)
+}
+```
+:::
+::: {.column width="42%"}
+```{r}
+str(nearest_one(x, centers))
+```
+
+- The inner loop **is** the sum over $k$; the outer loop **is** the $\argmin$ over $j$.
+- The function returns a **list**: two results with names.
+
+::: question
+Two stations tie. Which one does this code return? Is that written anywhere?
+:::
+:::
+::::
+
+::: notes
+- The strict inequality keeps the first of the tied stations. The choice is arbitrary, but it must be documented, because a second implementation may choose differently and then a test will "fail".
+- centers[[j, k]] is one number without its row name; centers[j, k] would carry the name "B" along.
+- best_d2 starts at Inf, not at 0. Ask what happens with 0 (nothing is ever smaller, the label stays NA).
+:::
+
+## R Refresh: Recycling
+
+When two vectors have different lengths, R **repeats the shorter one**, silently if the lengths divide.
+
+```{r}
+c(10, 20, 30, 40, 50, 60) - c(1, 2)
+```
+
+A matrix is stored as one long vector, **column after column**, so the same rule applies:
+
+```{r}
+M <- matrix(0, nrow = 3, ncol = 2)
+M + c(1, 2)                      # the vector runs DOWN the columns
+```
+
+::: question
+We want `centers - x` to subtract $x_1$ from column 1 and $x_2$ from column 2. Is that what R will do?
+:::
+
+::: notes
+- Let them vote. About half the class will say yes. The next slide seems to prove them right.
+:::
+
+## A Tempting One-Liner
+
+No loops at all: subtract, square, add up the rows.
+
+```{r}
+d2_short <- function(x, centers) rowSums((centers - x)^2)
+d2_short(x, centers)
+```
+
+It reproduces 29, 5, 10. Maybe this farm was lucky, so let us try 1000 random farms:
+
+```{r}
+d2_loop <- function(x, centers)               # slow, but clearly the formula
+  apply(centers, 1, function(ctr) sum((x - ctr)^2))
+
+set.seed(6000)
+gap <- replicate(1000, {
+  farm <- runif(2, 0, 8)
+  max(abs(d2_short(farm, centers) - d2_loop(farm, centers)))
+})
+max(gap)                                      # largest disagreement
+```
+
+- The hand-computed case and 1000 random farms: no disagreement. **Would you ship it?**
+
+::: notes
+- Take a vote again. This is the key moment of the lecture: strong-looking evidence for a wrong function.
+- Do not explain yet. Ask what we did not vary.
+:::
+
+## Then Somebody Builds a Fourth Station
+
+```{r}
+centers4 <- rbind(centers, D = c(6, 1)); farm <- c(5, 1)
+rbind(short = d2_short(farm, centers4), truth = d2_loop(farm, centers4))
+```
+
+The farm is 1 km from D, and the shortcut sends it to **B**. This is what R really subtracted, next to what we wanted:
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+matrix(farm, 4, 2)              # recycled
+```
+:::
+::: {.column width="50%"}
+```{r}
+matrix(farm, 4, 2, byrow = TRUE)
+```
+:::
+::::
+
+::: danger
+With three stations, rows 1 and 3 came out right **by accident**, and in row 2 the coordinates were swapped, which is invisible because $B=(4,4)$ is symmetric. We tested 1000 farms and only **one** map of stations.
+:::
+
+::: notes
+- With K = 3 the recycled vector alternates x1, x2, x1 in column 1 and x2, x1, x2 in column 2. Rows 1 and 3 are correct. Row 2 is swapped, and (4,4) does not care.
+- With an even K every row gets the same coordinate twice.
+- The moral: random tests only explore what you randomize. Vary every input, also the ones that feel "fixed".
+:::
+
+## Say Which Dimension You Mean
+
+`sweep(M, 2, v)` subtracts `v[k]` from **column** `k`. No guessing about recycling.
+
+```{r}
+rowSums(sweep(centers4, 2, farm)^2)
+```
+
+For many farms, use the same idea with the roles exchanged: **one center, all points at once**.
+
+```{r}
+nearest_matrix <- function(X, centers) {
+  D <- matrix(0, nrow(X), nrow(centers))            # n x K squared distances
+  for (j in 1:nrow(centers))
+    D[, j] <- rowSums(sweep(X, 2, centers[j, ])^2)  # one column at a time
+  max.col(-D, ties.method = "first")                # position of the row minimum
+}
+```
+
+- One short loop over the $K$ centers replaces three nested loops over $n$, $K$ and $p$.
+- `max.col(-D)` finds the largest entry of $-\bD$ in each row, which is the smallest entry of $\bD$.
+
+## Filling the Distance Table
+
+```{r}
+#| label: fill-anim
+#| opts.label: anim
+#| interval: 1.6
+#| fig-asp: 0.46
+#| fig-alt: The distance matrix between eight farms and four stations is filled column by column, then each row picks its minimum
+X8 <- rbind(c(2, 5), c(5, 1), c(1.5, 1), c(3, 2.5), c(0, 7), c(5.5, 5), c(3, 8), c(7, 3))
+D8 <- sapply(1:4, function(j) rowSums(sweep(X8, 2, centers4[j, ])^2))
+lab8 <- nearest_matrix(X8, centers4)
+draw_fill <- function(cols, rows, title, now_col = 0, now_row = 0) {
+  layout(matrix(1:2, 1), widths = c(1, 1.05)); par(oma = c(0, 0, 2.4, 0))
+  lab <- rep(NA, 8); lab[seq_len(rows)] <- lab8[seq_len(rows)]
+  link <- if (now_col > 0) cbind(1:8, now_col) else if (now_row > 0) cbind(now_row, lab8[now_row]) else NULL
+  draw_map(X8, centers4, lab, now = if (now_row > 0) now_row, link = link)
+  par(mar = c(1, 5, 3, 1))
+  plot(NULL, xlim = c(0.5, 4.5), ylim = c(8.5, 0.5), axes = FALSE, xlab = "", ylab = "")
+  for (j in 1:4) for (i in 1:8) {
+    win <- i <= rows && lab8[i] == j
+    rect(j - .48, i - .46, j + .48, i + .46, border = "white",
+         col = if (win) st_col[j] else if (j == now_col) "#A7D5E8" else if (i == now_row) "#D9EEF6" else "#F0F0F0")
+    if (j <= cols) text(j, i, format(D8[i, j]), cex = 1.5, font = if (win) 2 else 1, col = if (win) st_txt[j] else "black")
+  }
+  text(1:4, 0.15, rownames(centers4), xpd = NA, cex = 1.7, font = 2, col = c(st_col[1:3], "#B38F00"))
+  text(0.35, 1:8, paste("farm", 1:8), xpd = NA, cex = 1.35, adj = 1)
+  mtext(title, side = 3, outer = TRUE, line = 0.4, cex = 1.7, font = 2, col = "#003366")
+}
+draw_fill(0, 0, "Eight farms, four stations, an empty 8 x 4 table")
+for (j in 1:4) draw_fill(j, 0, sprintf("Column %s: all 8 farms against one station, in one vector operation", rownames(centers4)[j]), now_col = j)
+for (i in 1:8) draw_fill(4, i, sprintf("Row %d: the smallest entry is %s, so farm %d uses station %s", i, format(min(D8[i, ])), i,
+                                       rownames(centers4)[lab8[i]]), now_row = i)
+draw_fill(4, 8, "Done: 4 vector operations for 32 distances, then 8 row minima")
+```
+
+::: notes
+- The point: the loop version fills this table entry by entry (row by row, inner loop over coordinates). The matrix version fills it column by column. Same table, same minimum, different order of work.
+- Before each row step ask the class for the winner.
+- Ask how large the table is for 20,000 farms and 50 stations: one million numbers, 8 MB. Memory is the price of this version.
+:::
+
+## Validate: Vary Everything
+
+The trusted loop against the fast version, with random $n$, $K$ **and** $p$:
+
+```{r}
+nearest_loop <- function(X, centers)
+  apply(X, 1, function(x) nearest_one(x, centers)$label)
+set.seed(6001)
+agree <- replicate(300, {
+  n <- sample(1:30, 1); K <- sample(1:8, 1); p <- sample(1:5, 1)
+  X <- matrix(rnorm(n * p), n); ctr <- matrix(rnorm(K * p), K)
+  identical(nearest_loop(X, ctr), nearest_matrix(X, ctr))
+})
+table(agree)
+```
+
+- The tests include $n=1$, $K=1$ and $p=1$: small sizes are where matrix code breaks.
+
+::: question
+Suppose the two versions disagreed. Would you know which one is wrong? What would you do next?
+:::
+
+::: notes
+- Next step after a disagreement: find the smallest disagreeing case and solve it by hand. Lecture 3 automates the shrinking.
+:::
+
+## Is It Worth the Trouble?
+
+20,000 farms and 50 stations, one million distances:
+
+```{r}
+set.seed(6002)
+X   <- matrix(runif(40000, 0, 100), ncol = 2)
+ctr <- matrix(runif(100, 0, 100), ncol = 2)
+t_loop   <- system.time(a <- nearest_loop(X, ctr))[["elapsed"]]
+t_matrix <- system.time(b <- nearest_matrix(X, ctr))[["elapsed"]]
+c(loop = t_loop, matrix = t_matrix, ratio = t_loop / t_matrix)
+identical(a, b)
+```
+
+- Both do about $nKp$ squared differences. The **amount of work is the same**, the time is not: in `rowSums()` and in vector arithmetic such as `x^2`, R runs the loop in compiled C code.
+- The loop was not wasted. It is the reference that lets us trust the fast version.
+
+::: alert
+First make it right, then make it fast, and keep the slow version as a test.
+:::
+
+::: notes
+- The exact ratio changes with the machine. The order of magnitude does not. We measure properly in Lecture 5 and Lecture 18.
+:::
+
+## Same Function, Different Problem
+
+A picture is a matrix too: one row per **pixel**, columns red, green, blue. Paint it with only five colors.
+
+```{r}
+#| echo: false
+set.seed(6003)
+h <- 150; wd <- 260
+yy <- matrix(rep(seq(1, 0, length.out = h), wd), h); xx <- matrix(rep(seq(0, 1.73, length.out = wd), each = h), h)
+sun  <- pmax(0, 1 - sqrt((xx - 1.15)^2 + (yy - 0.52)^2) / 0.9)
+disc <- (xx - 1.15)^2 + (yy - 0.52)^2 < 0.13^2
+img <- array(0, c(h, wd, 3))
+img[, , 1] <- 0.12 + 0.85 * sun; img[, , 2] <- 0.22 + 0.45 * sun^1.5; img[, , 3] <- 0.42 + 0.15 * (1 - sun)
+for (k in 1:3) { L <- img[, , k]; L[disc] <- c(1, 0.86, 0.25)[k]; img[, , k] <- L }
+sea <- yy < 0.36 + 0.012 * sin(25 * xx)
+glint <- exp(-((xx - 1.15) / (0.10 + 0.5 * (0.36 - yy)))^2) * (sin(150 * yy + 6 * xx) > 0)
+for (k in 1:3) { L <- img[, , k]; L[sea] <- (c(0.03, 0.13, 0.26)[k] + c(0.85, 0.55, 0.15)[k] * glint)[sea]; img[, , k] <- L }
+img[] <- pmin(1, pmax(0, img + rnorm(length(img), 0, 0.025)))
+```
+
+```{r}
+pixels  <- cbind(red = c(img[, , 1]), green = c(img[, , 2]), blue = c(img[, , 3]))
+paints  <- t(col2rgb(c("#0b2545", "#3d4a80", "#9c5a6e", "#e58a3c", "#ffd94a"))) / 255
+label   <- nearest_matrix(pixels, paints)
+painted <- array(paints[label, ], dim(img))
+dim(pixels)
+```
+
+```{r}
+#| label: sunset
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.27
+#| out-width: 74%
+par(mfrow = c(1, 2), mar = c(0.5, 0.5, 2.5, 0.5))
+for (k in 1:2) {
+  plot(NULL, xlim = c(0, wd), ylim = c(0, h), asp = 1, axes = FALSE, xlab = "", ylab = "", cex.main = 1.8,
+       main = c("Original", "Every pixel takes its nearest paint")[k])
+  rasterImage(list(img, painted)[[k]], 0, 0, wd, h, interpolate = FALSE)
+}
+```
+
+- Farms became pixels, stations became paints, $p=2$ became $p=3$. The function did not change.
+
+::: notes
+- This is why representation deserves its own stage: once two problems have the same representation, one algorithm solves both.
+- Question for the curious: who chooses the five paints? That is clustering (k-means alternates this step with averaging).
+:::
+
+## Right Code, Wrong Question
+
+The farm at $(2,5)$ again, but the north coordinate is now stored in **units of 10 km**:
+
+```{r}
+scaled <- centers; scaled[, 2] <- scaled[, 2] / 10
+farm10 <- matrix(c(2, 0.5), nrow = 1)
+c(km = rownames(centers)[nearest_matrix(matrix(x, 1), centers)],
+  mixed = rownames(centers)[nearest_matrix(farm10, scaled)])
+```
+
+- Same farm, same stations, same **correct** code, different answer. The north direction hardly counts any more.
+- The program cannot know that this is nonsense. No test of `nearest_matrix()` will ever catch it.
+
+::: danger
+Distances add up **units**. Age in years plus income in dollars is a legal computation and a meaningless one. Put variables on comparable scales **before** you compute distances, and say how you did it.
+:::
+
+## Group Activity: The Literal Robot
+
+::: activity
+[ ]{.timer minutes="12"} &nbsp; Groups of 2 or 3. Tear a sheet into **seven cards**.
+
+**Task:** seven numbers lie face down in a row. Report the **second-smallest** number. The robot can only: turn a card over and back, remember **two** numbers in boxes named P and Q, compare two numbers, go to the next card.
+
+1. **Write (4 min):** numbered instructions on paper. Somebody who has never seen the task must be able to follow them.
+2. **Swap and run (4 min):** pass your text to the next group. They choose the seven numbers, as nasty as possible, and execute your text **literally**. No repairs, no guessing what you meant.
+3. **Report (4 min):** did it work? How many comparisons? Which sentence was ambiguous?
+:::
+
+::: question
+**Hand in one sheet:** your instructions, the nastiest input you received, and one corrected sentence.
+:::
+
+::: notes
+- With 8 students: groups of 3, 3 and 2, and the sheets go around in a circle.
+- Typical failures: P and Q are never given starting values; Q is updated only when a new minimum appears, so an input with the minimum first breaks it; ties (2, 2, 5: is the answer 2 or 5?) are not specified.
+- Ask one group with a tie problem to report first. It is not a bug in the algorithm, it is a hole in the problem statement: stage one of the pipeline.
+- One pass needs at most 1 + 2 * 5 = 11 comparisons for seven cards if the first two cards are ordered first.
+:::
+
+## Checking the Activity With Code
+
+:::: {.columns}
+::: {.column width="50%"}
+```{r}
+draft <- function(x) {
+  P <- x[1]; Q <- Inf
+  for (v in x[-1]) {
+    if (v < P) { Q <- P; P <- v }
+  }
+  Q
+}
+```
+:::
+::: {.column width="50%"}
+```{r}
+fixed <- function(x) {
+  P <- x[1]; Q <- Inf
+  for (v in x[-1]) {
+    if (v < P) { Q <- P; P <- v }
+    else if (v < Q) Q <- v
+  }
+  Q
+}
+```
+:::
+::::
+
+```{r}
+set.seed(6004)
+trials <- replicate(1000, sample(1:20, 7, replace = TRUE))  # one input per column
+truth  <- apply(trials, 2, function(x) sort(x)[2])          # an independent referee
+sapply(list(draft = draft, fixed = fixed),
+       function(f) mean(apply(trials, 2, f) == truth))      # share of correct answers
+```
+
+- It fails when the smallest card comes **before** the second smallest: `draft(c(1, 5, 3))` is `r as.character(draft(c(1, 5, 3)))`.
+- On `r round(100 * mean(apply(trials, 2, draft) == truth))`% of these inputs it is right, so one friendly example may "confirm" it.
+
+::: notes
+- With ties, sort(x)[2] says that the second smallest of 2, 2, 5 is 2. That is a decision about the problem, and the code of fixed() agrees with it. Another decision (second smallest distinct value) needs another test.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+A clinic measures $p=3$ blood markers for each of $n$ patients and has $K=4$ reference profiles. Each patient must be matched with the closest profile.
+
+1. Give the **representation** of the input and of the output, with all dimensions.
+2. Describe the **algorithm** in words. How many squared differences does it compute?
+3. For half of the patients one marker was recorded in other units. Which **stage** of the pipeline fails? Will the program stop with an error?
+4. Describe **two checks** that would convince a skeptical doctor that the program is correct.
+:::
+
+::: notes
+- Inputs: X is n x 3, profiles is 4 x 3. Output: n labels in 1..4 (plus a rule for ties).
+- Work: n * K * p = 12 n squared differences.
+- Units: the representation (or the problem) stage. No error: the numbers are legal.
+- Checks: a patient that equals a profile must get that label; a small case by hand; agreement of two independent implementations on random inputs with varying n, K, p; changing the order of the patients must only reorder the labels.
+:::
+
+## Into the Package: `SciComp` 0.0.1
+
+::: checkpoint
+The first function of the class package, `nearest_center(X, centers)` in `R/lec01-centers.R`: today's matrix version plus a check that both arguments are numeric matrices with the same number of columns.
+:::
+
+```{r}
+#| eval: false
+test_that("nearest_center matches a transparent double loop", {
+  set.seed(1)
+  for (i in 1:30) {
+    X   <- matrix(rnorm(20), 10)
+    ctr <- matrix(rnorm(8), 4)
+    ref <- apply(X, 1, function(x) which.min(apply(ctr, 1, function(m) sum((x - m)^2))))
+    expect_equal(nearest_center(X, ctr), ref)
+  }
+})
+```
+
+- The slow loop does not disappear. It moves into the **tests** and keeps watching the fast version.
+
+## The Same Idea in Python
+
+::: midi
+```python
+import numpy as np
+
+def nearest_center(X, centers):
+    """Label (0-based) of the nearest center for every row of X."""
+    diff = X[:, None, :] - centers[None, :, :]     # n x K x p differences
+    return (diff ** 2).sum(axis=2).argmin(axis=1)
+
+X = np.array([[2, 5], [5, 1]])
+centers = np.array([[0, 0], [4, 4], [1, 8], [6, 1]])
+print(nearest_center(X, centers))                  # [1 3], that is B and D
+```
+:::
+
+- NumPy has its own version of recycling, called **broadcasting**. It aligns the **last** dimension, so `centers - x` is correct here, and a mismatch such as $3\times2$ minus length 3 is an error instead of a silent accident.
+- Python counts from 0. The full script, with the loop version and the checks, is `python/01-intro.py`.
+
+## Summary
+
+- **Problem, representation, algorithm, implementation, validation:** name the stage where you are.
+- Rows are cases, columns are variables. State the dimensions before you write code.
+- **Recycling** runs down the columns. Use `sweep()` to say which dimension you mean.
+- Matrix code does the same work as loops, in another order and in compiled code.
+- Tests only see what they vary. Keep a slow, simple **referee**.
+
+::: prep
+**Reproducible projects (Lecture 2).** Read the pages linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+
+1. What does `set.seed(1)` guarantee, and what does it **not** guarantee?
+2. Which files and folders does a minimal R package contain, and what is each one for?
+:::

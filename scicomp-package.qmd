@@ -1,0 +1,71 @@
+---
+title: "The SciComp package"
+---
+
+**SciComp** is an R package that we build together during the semester. It starts almost empty. After each lecture, the functions from the slides move into the package with input checks, documentation, and tests. By May it contains the main algorithms of the course.
+
+Source code: <https://github.com/mmadoliat/SciComp>
+
+## Install or update
+
+Run this after each class to get the current version:
+
+```{r}
+#| eval: false
+# install.packages("remotes")
+remotes::install_github("mmadoliat/SciComp")
+library(SciComp)
+packageVersion("SciComp")            # 0.0.7 means: up to date with Lecture 7
+```
+
+From Lecture 19 on, the package contains C++ code. Windows users need [Rtools](https://cran.r-project.org/bin/windows/Rtools/) and macOS users need the Xcode command line tools to install it from GitHub.
+
+## What is inside
+
+The version number tells you the lecture: version 0.0.*N* contains everything up to Lecture *N*.
+
+| Lecture | Topic | Functions |
+|:-:|:--|:--|
+| 1 | Scientific computing with R | `nearest_center()` |
+| 2 | Reproducible projects | `create_analysis()`, `run_info()` |
+| 3 | Reliable code | `rmse()` |
+| 5 | Complexity and scaling | `time_scaling()`, `scaling_exponent()` |
+| 6 | Brute force | `all_subsets()`, `permutations()`, `knapsack_brute()`, `assignment_brute()` |
+| 7 | Greedy algorithms | `interval_schedule()`, `greedy_color()` |
+| 8 | Divide and conquer | `merge_sort()`, `count_inversions()`, `closest_pair()` |
+| 9 | Dynamic programming I | `min_coins()`, `edit_distance()` |
+| 10 | Dynamic programming II | `knapsack_dp()` |
+| 11 | Backtracking | `n_queens()`, `color_backtrack()` |
+| 12 | Branch and bound | `knapsack_bb()` |
+| 13 | Local search | `hill_climb()`, `random_restart()`, `tour_length()`, `two_opt_move()` |
+| 14 | Simulated annealing | `simulated_anneal()` |
+| 16 | Floating-point computation | `float_bits()`, `sum_kahan()`, `var_welford()` |
+| 17 | Conditioning and stability | `quadratic_roots()`, `solve_report()` |
+| 18 | Vectorization and profiling | `pairwise_dist()` |
+| 19 | Compiled code | `edit_distance_cpp()`, `pairwise_dist(method = "cpp")` |
+| 20 | Sparse computation | `google_matrix()`, `pagerank()` |
+| 21 | Gradient-based iteration | `num_grad()`, `grad_descent()` |
+| 22 | Reusable tools | `new_scicomp_result()` |
+| 23 | Diagnostic visualization | `plot_convergence()`, `launch_app()` |
+| 24 | Forward propagation | `relu()`, `sigmoid()`, `nn_init()`, `nn_forward()` |
+| 25 | Loss functions | `softmax()`, `cross_entropy()`, `mse_loss()` |
+| 26 | Backpropagation | `nn_backprop()` |
+| 27 | Gradient checking and training | `grad_check()`, `nn_train()`, `nn_predict()` |
+| 28 | Validation | `stratified_split()`, `confusion()`, `class_metrics()`, `pr_curve()` |
+
+This is the plan for the whole semester. The package on GitHub contains only the lectures that we have covered so far.
+
+## How the package grows
+
+1.  The slide **"Into the Package"** at the end of each lecture lists the new functions.
+2.  Each lecture has one file in `R/` and one in `tests/testthat/`, for example `R/lec07-greedy.R` and `tests/testthat/test-lec07.R`.
+3.  `NEWS.md` says what changed in each version.
+
+## How to contribute
+
+From Lecture 4 on, you can improve the package through a pull request:
+
+1.  Fork the repository and create a branch with a short, descriptive name.
+2.  Change one thing: a clearer error message, a missing test, a better example, or a faster implementation.
+3.  Run `devtools::document()`, `devtools::test()`, and `devtools::check()`.
+4.  Open a pull request that says what changed and why. If you make a function faster, include a benchmark.

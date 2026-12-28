@@ -1,0 +1,5 @@
+---
+title: "About Sci-Comp" 
+---
+
+This site holds the materials for MSSC 6000 - Scientific Computing at Marquette University, Spring 2027.

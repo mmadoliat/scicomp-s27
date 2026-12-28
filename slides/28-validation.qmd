@@ -1,0 +1,935 @@
+---
+title: "Validation and Imbalance 🎯"
+subtitle: "MSSC 6000 Scientific Computing"
+format: 
+  revealjs:
+    code-line-numbers: false
+    html-math-method:
+      method: mathjax
+      url: "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
+    highlight-style: arrow
+    code-block-bg: true
+    self-contained: false
+    slide-number: c/t    
+    incremental: false
+    width: 1800
+    height: 1000
+    margin: 0.05
+    logo: "logo.png"
+    footer: "[mmadoliat.github.io/scicomp-s27](https://mmadoliat.github.io/scicomp-s27/)"
+    theme: ["simple", "slides.scss"]
+    multiplex: false
+    code-link: true
+    fig-cap-location: bottom
+    fig-align: center
+    transition: none ## fade slide convex concave zoom
+    title-slide-attributes:
+      data-background-image: mu-bg.png
+      data-background-size: stretch
+      data-slide-number: none
+editor: source
+execute:
+  freeze: auto
+  echo: true
+  purl: true
+---
+
+#  {visibility="hidden"}
+
+\def\bx{\mathbf{x}}
+\def\by{\mathbf{y}}
+\def\bz{\mathbf{z}}
+\def\bu{\mathbf{u}}
+\def\bv{\mathbf{v}}
+\def\bw{\mathbf{w}}
+\def\bX{\mathbf{X}}
+\def\bY{\mathbf{Y}}
+\def\bZ{\mathbf{Z}}
+\def\bU{\mathbf{U}}
+\def\bV{\mathbf{V}}
+\def\bW{\mathbf{W}}
+\def\bI{\mathbf{I}}
+\def\bH{\mathbf{H}}
+\def\bS{\mathbf{S}}
+\def\bD{\mathbf{D}}
+\def\bbeta{\boldsymbol \beta}
+\def\btheta{\boldsymbol \theta}
+\def\bmu{\boldsymbol \mu}
+\def\bSigma{\boldsymbol \Sigma}
+\def\bLambda{\boldsymbol \Lambda}
+\def\beps{\boldsymbol \epsilon}
+\def\T{\text{T}}
+\def\E{\mathrm{E}}
+\def\var{\mathrm{Var}}
+\def\cov{\mathrm{Cov}}
+\def\cor{\mathrm{Corr}}
+\def\se{\mathrm{se}}
+\def\bias{\mathrm{bias}}
+\def\mse{\mathrm{MSE}}
+\def\R{\mathbb{R}}
+\def\P{\mathrm{P}}
+\def\iid{\stackrel{\text{iid}}{\sim}}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+```{r}
+#| label: setup
+#| include: false
+#| eval: true
+library(knitr)
+library(ggplot2)
+knitr::opts_chunk$set(
+    fig.asp = 0.618,
+    fig.align = "center",
+    out.width = "100%",
+    fig.retina = 3,
+    fig.path = "./images/28-validation/",
+    message = FALSE,
+    warning = FALSE,
+    global.par = TRUE
+)
+options(
+  htmltools.dir.version = FALSE,
+  dplyr.print_min = 6, 
+  dplyr.print_max = 6,
+  tibble.width = 80,
+  width = 80,
+  digits = 4
+  )
+hook_output <- knitr::knit_hooks$get("output")
+knitr::knit_hooks$set(output = function(x, options) {
+  lines <- options$output.lines
+  if (is.null(lines)) {
+    return(hook_output(x, options))  # pass to default hook
+  }
+  x <- unlist(strsplit(x, "\n"))
+  more <- "..."
+  if (length(lines)==1) {        # first n lines
+    if (length(x) > lines) {
+      # truncate the output, but add ....
+      x <- c(head(x, lines), more)
+    }
+  } else {
+    x <- c(more, x[lines], more)
+  }
+  # paste these lines together
+  x <- paste(c(x, ""), collapse = "\n")
+  hook_output(x, options)
+})
+ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
+source("R/stepper.R")          # step-by-step animations (opts.label: anim)
+```
+
+# Lecture 28: Validation, Imbalance and Scientific Usefulness
+
+<h2> Honest splits, and how information leaks across them </h2>
+<h2> Rare events: when 99% accuracy is worth nothing </h2>
+<h2> From scores to decisions: thresholds and costs </h2>
+<h2> What to report, and with how much confidence </h2>
+
+::: notes
+- Pacing (one 75-min lecture; Tuesday, so the first 10 minutes are the quiz): quiz ~10 | the 99% alarm ~7 | splits and leakage ~13 | confusion matrix and base rates ~9 | PR curve, animation, costs ~11 | group activity and check ~12 | weights, calibration, uncertainty ~8 | wrap-up and final logistics ~5.
+- This is a full lecture for 65 minutes. Skip first "ROC Hides the Base Rate", then "Weights Break Calibration" (say its first bullet aloud) and "How Sure Are We?". "Explain It Without a Computer" is for home.
+- This is the last regular lecture. Keep the last three minutes for questions about the presentations and the final.
+:::
+
+## An Alarm That Is Right 99% of the Time
+
+```{r}
+#| label: simulate-pumps
+#| echo: false
+set.seed(6028)
+n <- 20000
+pumps <- data.frame(vibration = rgamma(n, 9, 3), temp = rnorm(n, 60, 8),
+                    load = rnorm(n, 100, 15), age = runif(n, 0, 12))
+risk <- with(pumps, 1.4 * vibration + 0.08 * temp + 0.1 * age + 0.004 * (load - 100)^2)
+latent <- risk + rlogis(n)                               # a logistic model for failure ...
+pumps$fail <- as.integer(rank(latent) > n - 200)         # ... cut so that 200 pumps fail
+```
+
+:::: {.columns}
+::: {.column width="46%"}
+- A company services **20,000 irrigation pumps**, one row per pump.
+- Inputs: vibration, oil temperature, load (% of design flow), age.
+- `fail = 1` if the pump broke down in the next 30 days.
+- A vendor offers an alarm with **99% accuracy**.
+
+::: question
+Would you buy it? What is the first number you would ask for?
+:::
+:::
+::: {.column width="54%"}
+```{r}
+#| label: pumps-plot
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.75
+par(mar = c(4.5, 4.8, 2.5, 0.5))
+with(pumps, plot(load, vibration, pch = 16, cex = 0.4, col = "#A7D5E8", cex.lab = 1.5, cex.axis = 1.3,
+  xlab = "load (% of design flow)", ylab = "vibration (mm/s)", main = "200 failures among 20,000 pumps", cex.main = 1.5))
+with(pumps[pumps$fail == 1, ], points(load, vibration, pch = 21, bg = "#e36414", cex = 1.3))
+legend("topright", c("ran on", "failed"), pch = c(16, 21), col = c("#A7D5E8", "black"),
+       pt.bg = "#e36414", pt.cex = 1.5, cex = 1.3, bg = "white")
+```
+:::
+::::
+
+::: notes
+- Collect answers before saying anything. Good first questions from students: how many failures are there, how many did the alarm catch, how was the 99% measured.
+- Look at the picture together: failures sit at high vibration, but also far from the design load on both sides. A model that is linear in load cannot see that. We come back to it.
+- The data are simulated (the code is in the source of this deck), so we know the truth.
+:::
+
+## Today's Goals
+
+By the end of the lecture you should be able to
+
+1. say what **training, validation and test** data are for, and spot **leakage**;
+2. compute **recall, precision and specificity** from a confusion matrix, and explain low precision with **Bayes' rule**;
+3. draw and read a **precision-recall curve**;
+4. choose a **threshold from costs** and defend it;
+5. explain what a **weighted loss** changes, and what it breaks;
+6. attach an **interval** to a reported metric.
+
+::: alert
+Lectures 24 to 27 were about making the loss small. Today is about whether the result is of any use to the person who has to act on it.
+:::
+
+## The Accuracy of Doing Nothing
+
+```{r}
+never <- rep(0, nrow(pumps))                   # the vendor's secret: never alarm
+c(accuracy = mean(never == pumps$fail), found = sum(never[pumps$fail == 1]))
+```
+
+- If a share $\pi$ of the cases is positive, "always negative" has accuracy $1-\pi$. Here $\pi=0.01$.
+- Any accuracy must be compared with this **baseline**, not with 50%.
+- Accuracy also treats a missed failure and an unnecessary visit as **the same mistake**.
+
+::: danger
+The network from Lecture 27 minimizes an **average** loss. With 1% positives, 99% of the terms in that average come from healthy pumps, so a small loss is no evidence that failures are found.
+:::
+
+::: notes
+- Ask: what is the baseline accuracy if 30% of the cases are positive? (70%.) And if there are four classes with shares 97, 1, 1, 1 percent? (97%.)
+:::
+
+# Honest Splits
+
+## Three Data Sets, Three Jobs
+
+| Set | What it decides | How often we look | Here |
+|:-----|:----------------|:----------|---:|
+| **Training** | weights and biases, scaling constants | at every step | 12,000 |
+| **Validation** | model, step size, epochs, **threshold** | once per candidate | 4,000 |
+| **Test** | nothing: it only **measures** the final recipe | once, at the end | 4,000 |
+
+::: alert
+A data set that was used to make a decision is no longer an honest judge of that decision.
+:::
+
+::: question
+You train 30 networks and report the validation recall of the best one. Is that number too high, too low, or fair? What would you report instead?
+:::
+
+::: notes
+- Too high on average: it is the maximum of 30 noisy numbers. Report the recall of the chosen network on the test set.
+- Common wrong answer: "fair, because the networks never trained on the validation set". The choice did use it.
+- With little data, cross-validation replaces the fixed validation set, but the test set stays separate.
+:::
+
+## Stratified Splitting
+
+```{r}
+stratified_split <- function(y, prop = 0.8, seed = NULL) {
+  if (!is.null(seed)) set.seed(seed)
+  rows <- split(seq_along(y), y)                 # row numbers of each class
+  keep <- lapply(rows, function(i) i[sample.int(length(i), round(prop * length(i)))])
+  sort(unlist(keep, use.names = FALSE))
+}
+in_dev <- stratified_split(pumps$fail, 0.8, seed = 6028)
+dev    <- pumps[in_dev, ]; test <- pumps[-in_dev, ]
+in_tr  <- stratified_split(dev$fail, 0.75)
+train  <- dev[in_tr, ];    valid <- dev[-in_tr, ]
+sapply(list(train = train, valid = valid, test = test), function(d) table(d$fail))
+```
+
+How many failures would a **purely random** test set of 4,000 pumps contain?
+
+```{r}
+range(replicate(2000, sum(sample(pumps$fail, 4000))))
+```
+
+::: notes
+- With 200 failures the count in a random test set changes by a factor of about two from split to split, and so does the precision of every estimate. Stratifying removes this source of noise.
+- Stratifying keeps the natural 1%. It does not balance the classes. Students mix these two up.
+:::
+
+## Leakage: A Signal in Pure Noise
+
+80 patients, 2,000 genes, a coin flip for a label. **There is nothing to learn.**
+
+```{r}
+noise_study <- function(screen_all, n = 80, p = 2000, k = 10) {
+  X     <- matrix(rnorm(n * p), n); y <- rep(0:1, n / 2)
+  train <- stratified_split(y, 0.5)
+  seen  <- if (screen_all) 1:n else train          # the only difference
+  best  <- order(-abs(cor(X[seen, ], y[seen])))[1:k]  # keep the 10 "best" genes
+  fit   <- lm.fit(cbind(1, X[train, best]), y[train])
+  pred  <- cbind(1, X[-train, best]) %*% fit$coefficients > 0.5
+  mean(pred == y[-train])                             # accuracy on the test half
+}
+set.seed(6028)
+rowMeans(replicate(50, c(leaky = noise_study(TRUE), honest = noise_study(FALSE))))
+```
+
+::: danger
+The fit never used the test rows, but the **screening step** saw their labels. Every step that learns from data belongs **after** the split, inside the training set.
+:::
+
+::: notes
+- Ask before showing the output: what should the accuracy be? One half, whatever the method.
+- Other steps that learn from data: centering and scaling, imputation, PCA, choosing the number of epochs, removing "outliers", oversampling the rare class (copies of the same row end up on both sides).
+- Scaling constants leak much less than label-based screening, but the rule is the same and costs nothing.
+:::
+
+## Leakage: The Same Pump on Both Sides
+
+60 pumps, 20 weekly readings each. Every pump has its own **fingerprint**, unrelated to its label.
+
+```{r}
+#| label: group-data
+#| echo: false
+set.seed(6028)
+id   <- rep(1:60, each = 20)
+y    <- rep(0:1, 30)[id]                               # the label belongs to the pump
+X    <- matrix(rnorm(60 * 5), 60)[id, ] + matrix(rnorm(1200 * 5, sd = 0.4), 1200)
+nearest_neighbor <- function(train, test) {            # accuracy of 1-nearest-neighbor
+  D <- outer(rowSums(X[test, ]^2), rowSums(X[train, ]^2), "+") - 2 * X[test, ] %*% t(X[train, ])
+  mean(y[train][max.col(-D)] == y[test])
+}
+```
+
+:::: {.columns}
+::: {.column width="52%"}
+```{r}
+split_rows <- function()
+  stratified_split(y, 0.8)
+split_pumps <- function()
+  which(id %in%
+          stratified_split(rep(0:1, 30), 0.8))
+accuracy <- function(tr)
+  nearest_neighbor(tr, setdiff(1:1200, tr))
+rowMeans(replicate(50, c(
+  by_row  = accuracy(split_rows()),
+  by_pump = accuracy(split_pumps()))))
+```
+
+- By **row**, the model recognizes the **pump**.
+- Split by the unit you will **predict for**: a new pump, a new patient, next month.
+:::
+::: {.column width="48%"}
+```{r}
+#| label: group-split-plot
+#| echo: false
+#| fig-width: 7.5
+#| fig-asp: 0.9
+set.seed(24)                                           # 12 test tiles, at least one per pump
+par(mfrow = c(2, 1), mar = c(2.8, 5.5, 2.5, 0.5), mgp = c(1.4, 0.4, 0))
+tiles <- function(is_test, main) {
+  plot(NULL, xlim = c(0.5, 12.5), ylim = c(0.5, 5.5), xlab = "week", ylab = "", axes = FALSE, main = main, cex.main = 1.5, cex.lab = 1.4)
+  axis(2, 1:5, paste("pump", 5:1), las = 1, tick = FALSE, cex.axis = 1.3)
+  rect(col(is_test) - 0.46, 6 - row(is_test) - 0.42, col(is_test) + 0.46, 6 - row(is_test) + 0.42,
+       col = ifelse(is_test, "#e36414", "#A7D5E8"), border = NA)
+}
+tiles(matrix(runif(60) < 0.2, 5), "Split by row: every pump on both sides")
+tiles(matrix(rep(1:5 == 4, 12), 5), "Split by pump: test pumps are new (orange)")
+```
+:::
+::::
+
+::: notes
+- The label is random across pumps, so 50% is the honest answer. Splitting by row reports about 80%.
+- Ask for the unit in other studies: several images of one patient, several transactions of one customer, spatial neighbors, consecutive days.
+- For time-ordered data the honest split is "train on the past, test on the future".
+:::
+
+# From Scores to Decisions
+
+## Two Small Classifiers
+
+```{r}
+#| label: train-net
+#| echo: false
+# One hidden ReLU layer, sigmoid output, mini-batch gradient descent (Lecture 27),
+# with an optional weight w[i] for every row. Returns a prediction function.
+train_net <- function(X, y, w = rep(1, length(y)), hidden = 8, step = 0.2,
+                      epochs = 40, batch = 100, seed = 1) {
+  set.seed(seed)
+  W1 <- matrix(rnorm(ncol(X) * hidden, sd = 0.5), ncol(X)); b1 <- rnorm(hidden, sd = 0.5)
+  W2 <- rnorm(hidden, sd = 0.5); b2 <- qlogis(weighted.mean(y, w)); w <- w / mean(w)
+  for (e in seq_len(epochs)) {
+    perm <- sample.int(nrow(X))
+    for (first in seq(1, nrow(X), by = batch)) {
+      i <- perm[first:min(first + batch - 1, nrow(X))]
+      Z <- sweep(X[i, ] %*% W1, 2, b1, "+"); A <- pmax(Z, 0)
+      d <- w[i] * (plogis(drop(A %*% W2) + b2) - y[i]) / length(i)
+      G <- outer(d, W2) * (Z > 0)
+      W2 <- W2 - step * drop(crossprod(A, d)); b2 <- b2 - step * sum(d)
+      W1 <- W1 - step * crossprod(X[i, ], G);  b1 <- b1 - step * colSums(G)
+    }
+  }
+  function(X) plogis(drop(pmax(sweep(X %*% W1, 2, b1, "+"), 0) %*% W2) + b2)
+}
+```
+
+```{r}
+mu    <- colMeans(train[1:4]); sds <- apply(train[1:4], 2, sd)  # training rows only
+std   <- function(d) scale(as.matrix(d[1:4]), center = mu, scale = sds)
+fit   <- glm(fail ~ vibration + temp + load + age, family = binomial, data = train)
+net   <- train_net(std(train), train$fail, hidden = 8, seed = 6028)
+p_glm <- predict(fit, valid, type = "response")
+p_net <- net(std(valid))
+c(never = mean(valid$fail == 0), glm = mean((p_glm > 0.5) == valid$fail),
+  net = mean((p_net > 0.5) == valid$fail))
+```
+
+- `train_net()` is the mini-batch loop of Lecture 27: one hidden layer of 8 ReLU units and a sigmoid output (its code is in the source of this deck).
+- Both models return a **score** $\hat p(\bx)\in(0,1)$. An **alarm** needs a second ingredient, a threshold $t$: alarm if $\hat p(\bx)\ge t$.
+
+::: question
+Three accuracies, almost the same. Are the three methods equally good?
+:::
+
+## Four Outcomes, Four Rates
+
+:::: {.columns}
+::: {.column width="45%"}
+| | alarm | silence |
+|:--|:--:|:--:|
+| **fails** | TP | FN |
+| **runs on** | FP | TN |
+
+- Rows: the truth. Columns: what we said.
+- Say which class is **positive**: always the one you are looking for.
+- The two mistakes are different: FN is a dry field, FP is a wasted visit.
+:::
+::: {.column width="55%"}
+| Rate | Question it answers |
+|:--|:--|
+| $\text{recall}=\dfrac{TP}{TP+FN}$ | Of the real failures, how many did we catch? |
+| $\text{precision}=\dfrac{TP}{TP+FP}$ | Of our alarms, how many were real? |
+| $\text{specificity}=\dfrac{TN}{TN+FP}$ | Of the healthy pumps, how many did we leave alone? |
+| $\text{accuracy}=\dfrac{TP+TN}{n}$ | How often were we right, all mixed together? |
+:::
+::::
+
+::: alert
+Recall and specificity divide by a **row** total (the truth). Precision divides by a **column** total (our alarms), so it depends on how common failures are.
+:::
+
+::: notes
+- Quick check at the board: TP = 8, FN = 2, FP = 32, TN = 958. Recall 0.8, precision 0.2, specificity 958/990 = 0.968, accuracy 0.966, which is worse than doing nothing (0.99).
+- Other names: recall = sensitivity = true positive rate; precision = positive predictive value; 1 - specificity = false positive rate.
+:::
+
+## The Same Rates in Code
+
+```{r}
+confusion <- function(truth, pred) {
+  lev <- sort(unique(c(0, 1, truth, pred)))        # keep empty classes in the table
+  table(truth = factor(truth, lev), pred = factor(pred, lev))
+}
+class_metrics <- function(truth, pred) {
+  m <- confusion(truth, pred)
+  c(accuracy = sum(diag(m)) / sum(m), recall = m[2, 2] / sum(m[2, ]),
+    specificity = m[1, 1] / sum(m[1, ]), precision = m[2, 2] / sum(m[, 2]))
+}
+confusion(valid$fail, p_net >= 0.05)
+```
+
+::: question
+Compute the recall and the precision of this alarm by hand before we go on.
+:::
+
+- Why `factor(..., lev)`? Without it, `table(valid$fail, rep(0, 4000))` has only **one** column, and `m[2, 2]` is an error exactly when the classifier is the useless one.
+
+::: notes
+- Recall 34/40 = 0.85; precision 34/164 = 0.21.
+- The second bullet is a real bug that many of them will meet in their projects.
+:::
+
+## The Useful Model Has the Lowest Accuracy
+
+```{r}
+rbind(never = class_metrics(valid$fail, rep(0, 4000)),
+      glm   = class_metrics(valid$fail, p_glm >= 0.05),
+      net   = class_metrics(valid$fail, p_net >= 0.05))
+```
+
+- With the threshold at 0.05 the network finds 85% of the failures. It pays with false alarms, and its accuracy drops **below** the accuracy of doing nothing.
+- `NaN` is the right answer for "never": without alarms, the share of correct alarms is $0/0$.
+
+::: question
+Only one alarm in five from the network is real. Is that a bad classifier? Decide **before** the next slide.
+:::
+
+::: notes
+- Let them argue. The point of the next slide is that one in five is twenty times better than the base rate of one in a hundred.
+- The two missing facts are the base rate and the costs. The next slides bring them in, one at a time.
+:::
+
+## Why Are Most Alarms False?
+
+A sensor with recall $r=0.90$ and specificity $s=0.95$ looks excellent. **Bayes' rule** gives its precision:
+
+$$\P(\text{fails}\mid\text{alarm})=\frac{r\,\pi}{r\,\pi+(1-s)(1-\pi)}$$
+
+```{r}
+prevalence <- c(0.5, 0.1, 0.01, 0.001)
+real  <- 0.90 * prevalence                       # share of pumps: true alarms
+false <- (1 - 0.95) * (1 - prevalence)           # share of pumps: false alarms
+rbind(prevalence, precision = real / (real + false))
+```
+
+- **Count:** 90 of 100 failing pumps alarm, and so do 495 of 9,900 healthy ones. 90 of 585 are real.
+- Recall and specificity describe the **sensor**. Precision describes the sensor **and the population**.
+
+::: danger
+Precision from a **balanced** test set says nothing about the field. Test at the natural prevalence.
+:::
+
+::: notes
+- Ask for a guess first. Most people say about 90%.
+- 90/585 = 0.154, which matches the third column.
+- This is the slide to remember for medical screening, fraud, spam and particle physics.
+:::
+
+## The Precision-Recall Curve in One Pass
+
+```{r}
+pr_curve <- function(score, truth) {
+  ord  <- order(score, decreasing = TRUE)          # lower the threshold case by case
+  tp   <- cumsum(truth[ord] == 1); fp <- cumsum(truth[ord] == 0)
+  last <- !duplicated(score[ord], fromLast = TRUE) # tied scores cross it together
+  data.frame(threshold = score[ord], recall = tp / sum(truth == 1),
+             precision = tp / (tp + fp))[last, ]
+}
+average_precision <- function(p)                   # area under the curve
+  with(pr_curve(p, valid$fail), sum(diff(c(0, recall)) * precision))
+p_expert <- predict(update(fit, . ~ . + I((load - 100)^2)), valid, type = "response")
+sapply(list(glm = p_glm, net = p_net, expert = p_expert), average_precision)
+```
+
+- One sort and one pass, $O(n\log n)$, not a new confusion matrix for each of $n$ thresholds.
+- Recall can only go **up** as $t$ falls. Precision usually falls, but it rises with every hit.
+- No skill: precision $\pi$ at every recall, so an area of 0.01.
+- `expert` knows that low **and** high loads are bad: one squared term does as well as the network.
+
+::: notes
+- The last line is worth a minute: talking to the scientist who owns the data gave the simple model everything the network had to discover.
+- "As well as": the two areas differ by less than the noise from 40 failures. Do not claim that the expert model is better.
+- Draw a tiny example on the board: scores 0.9, 0.8, 0.8, 0.3, 0.1 with truth 1, 0, 1, 1, 0. The Python slide has the result.
+:::
+
+## Lowering the Threshold, Step by Step
+
+```{r}
+#| label: threshold-anim
+#| opts.label: anim
+#| interval: 1.6
+#| fig-asp: 0.43
+#| out-width: 96%
+#| fig-alt: The threshold falls from 1 to 0; the confusion matrix, precision and recall change and the precision-recall curve is drawn
+set.seed(28); pr_net <- pr_curve(p_net, valid$fail)
+xs <- pmin(pmax(qlogis(p_net), qlogis(1e-4)), qlogis(0.98)); ys <- runif(length(xs), -0.38, 0.38) + valid$fail
+ticks <- c(0.0001, 0.001, 0.01, 0.1, 0.5, 0.9)
+draw_threshold <- function(t, title) {
+  a <- p_net >= t; f <- valid$fail == 1
+  k <- c(TP = sum(a & f), FN = sum(!a & f), FP = sum(a & !f), TN = sum(!a & !f))
+  layout(matrix(1:3, 1), widths = c(4.3, 3.1, 4)); par(oma = c(0, 0, 3, 0))
+  par(mar = c(5, 5.5, 2.5, 1))
+  plot(NULL, xlim = c(qlogis(1e-4), qlogis(0.99)), ylim = c(-0.5, 1.5), axes = FALSE, xlab = "score (logit scale)", ylab = "", cex.lab = 1.9)
+  if (t < 1) rect(max(qlogis(t), qlogis(1e-4)), -0.5, qlogis(0.99), 1.5, col = "#FFCC0055", border = NA)
+  axis(1, qlogis(ticks), c("0.0001", "0.001", "0.01", "0.1", "0.5", "0.9"), cex.axis = 1.5); axis(2, 0:1, c("runs", "fails"), tick = FALSE, cex.axis = 1.9)
+  points(xs, ys, pch = 16, cex = ifelse(f, 1.9, 0.7), col = ifelse(f, "#e36414", "#7fb3ca"))
+  abline(v = if (t >= 1) qlogis(0.99) else max(qlogis(t), qlogis(1e-4)), lwd = 4, col = "#003366")
+  par(mar = c(5, 4.5, 2.5, 0))
+  plot(NULL, xlim = c(0, 2), ylim = c(-0.35, 2), axes = FALSE, xlab = "", ylab = "")
+  rect(c(0, 1, 0, 1), c(1, 1, 0, 0), c(1, 2, 1, 2), c(2, 2, 1, 1), col = c("#003366", "#e36414", "#FFCC00", "#E0E0E0"), border = "white", lwd = 6)
+  text(c(0.5, 1.5, 0.5, 1.5), c(1.6, 1.6, 0.6, 0.6), k, cex = 3, font = 2, col = c("white", "white", "black", "black"))
+  text(c(0.5, 1.5, 0.5, 1.5), c(1.22, 1.22, 0.22, 0.22), names(k), cex = 1.7, col = c("white", "white", "black", "black"))
+  mtext(c("alarm", "silence"), 3, 0.2, at = c(0.5, 1.5), cex = 1.3); mtext(c("runs", "fails"), 2, 0.4, at = c(0.5, 1.5), cex = 1.3)
+  prec <- k[["TP"]] / (k[["TP"]] + k[["FP"]])
+  text(1, -0.22, sprintf("recall %.2f    precision %s", k[["TP"]] / sum(f), if (is.nan(prec)) "0/0" else sprintf("%.2f", prec)), cex = 2, font = 2, xpd = NA)
+  par(mar = c(5, 7, 2.5, 1))
+  plot(NULL, xlim = 0:1, ylim = 0:1, xlab = "recall", ylab = "", cex.lab = 1.9, cex.axis = 1.6, las = 1); mtext("precision", 2, 4, cex = 1.3)
+  abline(h = mean(f), lty = 2, col = "grey50"); now <- pr_net[pr_net$threshold >= t, ]
+  lines(now$recall, now$precision, lwd = 4, col = "#003366")
+  if (nrow(now)) points(tail(now$recall, 1), tail(now$precision, 1), pch = 21, bg = "#e36414", cex = 3)
+  mtext(title, 3, 0.6, outer = TRUE, cex = 1.6, font = 2)
+}
+steps <- c(1, 0.6, 0.4, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.0005, 0)
+found <- sapply(steps, function(t) sum(p_net >= t & valid$fail == 1)); wrong <- sapply(steps, function(t) sum(p_net >= t & valid$fail == 0))
+for (i in seq_along(steps)) {
+  ti <- if (i == 1) "t = 1: no alarm at all. This is the 99% accurate vendor." else if (steps[i] == 0) "t = 0: an alarm for every pump. Recall 1, precision equal to the base rate." else
+    sprintf("t = %s: %d more failure%s found, at the price of %d more false alarms", format(steps[i], scientific = FALSE), found[i] - found[i - 1], if (found[i] - found[i - 1] == 1) "" else "s", wrong[i] - wrong[i - 1])
+  draw_threshold(steps[i], ti)
+}
+```
+
+::: notes
+- Step by hand. Before each click ask: which of the four numbers can still go up? (Only TP and FP. FN and TN can only go down.)
+- The scores never move. The model is finished; only the decision changes.
+- Read the exchange rate in the title: early on, one extra failure costs a few false alarms; near the end it costs hundreds. Where to stop depends on what a failure and a visit cost.
+:::
+
+## ROC Hides the Base Rate
+
+ROC plots recall against the **false positive rate** $1-\text{specificity}$. Same scores, two populations: all the healthy pumps, or one in ten of them.
+
+```{r}
+#| label: roc-pr
+#| echo: false
+#| fig-width: 14
+#| fig-asp: 0.4
+#| out-width: 68%
+set.seed(28)
+healthy <- which(valid$fail == 0); sub <- c(which(valid$fail == 1), sample(healthy, length(healthy) / 10))
+roc <- function(p, y) { o <- order(-p); cbind(cumsum(y[o] == 0) / sum(y == 0), cumsum(y[o] == 1) / sum(y)) }
+pr_sub <- pr_curve(p_net[sub], valid$fail[sub])
+prev <- 100 * c(mean(valid$fail), mean(valid$fail[sub]))
+par(mfrow = c(1, 2), mar = c(4.5, 5, 2.5, 1))
+plot(roc(p_net, valid$fail), type = "l", lwd = 5, col = "#003366", xlab = "false positive rate", ylab = "recall", main = "ROC: the same curve", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6)
+lines(roc(p_net[sub], valid$fail[sub]), lwd = 4, col = "#e36414", lty = 2); abline(0, 1, col = "grey60")
+legend("bottomright", sprintf("%.0f%% failures", prev), col = c("#003366", "#e36414"), lwd = 4, lty = 1:2, cex = 1.5, bty = "n")
+plot(pr_net$recall, pr_net$precision, type = "l", lwd = 5, col = "#003366", xlim = 0:1, ylim = 0:1, xlab = "recall", ylab = "precision", main = "PR: a different story", cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6)
+lines(pr_sub$recall, pr_sub$precision, lwd = 4, col = "#e36414", lty = 2)
+```
+
+- Both ROC axes are **row** rates, so the prevalence cancels. Fine for comparing sensors, not for planning.
+- 3,960 healthy pumps at a false positive rate of 5% are **198** wasted visits for at most 40 failures.
+
+## Let the Costs Choose the Threshold
+
+A missed failure costs $c_{FN}=\$5000$, a needless visit $c_{FP}=\$100$. With failure probability $p$, go when
+
+$$(1-p)\,c_{FP} < p\,c_{FN}\quad\Longleftrightarrow\quad p > t^*=\frac{c_{FP}}{c_{FP}+c_{FN}}$$
+
+```{r}
+c_fn <- 5000; c_fp <- 100; y <- valid$fail
+cost  <- function(t) c_fn * sum(p_net < t & y == 1) + c_fp * sum(p_net >= t & y == 0)
+grid  <- sort(unique(p_net))
+t_hat <- grid[which.min(sapply(grid, cost))]       # chosen on validation data
+c(theory = c_fp / (c_fp + c_fn), validation = t_hat)
+c(never = cost(1), half = cost(0.5), chosen = cost(t_hat), always = cost(0))
+```
+
+- $t=0.5$ is right only when both mistakes cost **the same**.
+- The formula needs scores that are real **probabilities**. The search over the validation set does not.
+
+::: notes
+- Left side: expected cost of a visit to a pump that would have run on. Right side: expected cost of silence.
+- "Never" costs 40 x 5000. "Always" costs 3960 x 100. Both baselines belong in the report.
+:::
+
+## Group Activity: Defend Your Operating Point
+
+::: activity
+[ ]{.timer minutes="10"} &nbsp; Groups of three: an **analyst**, an **advocate** and a **skeptic** (a pair shares the roles).
+
+A blood bank screens 10,000 donations; **50** are infected. A missed infection costs **200** units, a false alarm costs **2** (a second test).
+:::
+
+:::: {.columns}
+::: {.column width="50%"}
+::: midi
+1. **Analyst (4 min, everybody helps):** for the marked points compute $TP$, $FP$, $FN$ and the cost. Hint: $FP = TP\,(1-\text{prec})/\text{prec}$.
+2. **Advocate (3 min):** choose one model and one point. State it as "we expect ... alarms, of which ... are real, and we miss ...".
+3. **Skeptic (3 min):** "Most of your alarms are false. Why should I trust this?" The advocate answers in two sentences. Then ask: what if we can do only **200** second tests?
+:::
+:::
+::: {.column width="50%"}
+```{r}
+#| label: activity-pr
+#| echo: false
+#| fig-width: 8.5
+#| fig-asp: 0.6
+A <- data.frame(recall = c(0.4, 0.6, 0.8, 0.9), precision = c(0.8, 0.6, 0.1, 0.04))
+B <- data.frame(recall = c(0.4, 0.6, 0.8, 0.9, 0.96), precision = c(0.5, 0.4, 0.25, 0.12, 0.04))
+par(mar = c(4.5, 5, 0.5, 0.5))
+plot(NULL, xlim = c(0.35, 1.08), ylim = c(-0.02, 0.92), xlab = "recall", ylab = "precision", cex.lab = 1.6, cex.axis = 1.4, las = 1)
+abline(h = seq(0, 0.8, 0.2), col = "grey92")
+lines(A, lwd = 4, col = "#e36414"); points(A, pch = 21, bg = "#e36414", cex = 2.2)
+lines(B, lwd = 4, col = "#003366"); points(B, pch = 21, bg = "#003366", cex = 2.2)
+lab <- function(d, pos, col) text(d$recall, d$precision, sprintf("(%.2f, %.2f)", d$recall, d$precision), pos = pos, cex = 1.35, col = col, offset = 0.9, xpd = NA)
+lab(A, c(4, 4, 2, 2), "#b34700"); lab(B[1:3, ], c(1, 1, 4), "#003366"); lab(B[5, ], 4, "#003366")
+text(0.905, 0.155, "(0.90, 0.12)", pos = 4, cex = 1.35, col = "#003366", offset = 0.5)
+text(c(0.50, 0.37), c(0.88, 0.58), c("model A", "model B"), cex = 1.7, font = 2, col = c("#e36414", "#003366"), pos = 4)
+```
+:::
+::::
+
+::: notes
+- Nine points in four minutes works if the three of them split the points. Two groups that skip the hopeless points (recall 0.4) and say why have understood the problem.
+- Costs: model B at recall 0.90 is cheapest: TP 45, FP 330, FN 5, cost 5 x 200 + 330 x 2 = 1660. Next: B at 0.80 with 2240.
+- Answer to the skeptic (88% of the alarms at that point are false): the alarm is not a diagnosis, it is a request for a second test. 330 cheap second tests (660 units) find 15 more infections than model A at recall 0.6 (45 against 30), worth 3000 units.
+- With at most 200 second tests: B at recall 0.80 sends 160 alarms (40 real). Model A at 0.6 sends only 50 but misses 20.
+- Common mistake: choosing model A because "its precision is higher". That is true only on the left half of the plot, where we do not want to be.
+:::
+
+## Checking the Activity With Code
+
+```{r}
+pts <- rbind(cbind(model = "A", A), cbind(model = "B", B))
+pts <- transform(pts, TP = 50 * recall)
+pts <- transform(pts, FP = TP * (1 - precision) / precision)
+pts <- transform(pts, alarms = TP + FP, cost = 200 * (50 - TP) + 2 * FP)
+pts[order(pts$cost), ][1:3, ]
+```
+
+How sensitive is the choice to the cost ratio $c_{FN}/c_{FP}$?
+
+```{r}
+ratio <- c(1, 5, 9, 20, 40, 50, 100, 300)
+best  <- sapply(ratio, function(r) which.min(r * (50 - pts$TP) + pts$FP))
+setNames(paste(pts$model, pts$recall)[best], ratio)
+```
+
+- Model A wins only when a missed infection is worth **fewer than 10** false alarms.
+- B at recall 0.9 is best for every ratio from 42 to 274, so a rough cost estimate is good enough.
+
+::: notes
+- Exact switching points: A(0.6) to B(0.8) at ratio 10, B(0.8) to B(0.9) at 42, B(0.9) to B(0.96) at 274.
+- This is the sensitivity analysis that convinces a skeptic more than any single number.
+:::
+
+# Training and Reporting
+
+## Weighted Loss and Balanced Batches
+
+:::: {.columns}
+::: {.column width="50%"}
+**Weighted loss:** a failure counts $w$ times,
+
+$$L=\frac1n\sum_{i=1}^n w^{\,y_i}\,\ell(\hat p_i, y_i)$$
+:::
+::: {.column width="50%"}
+**Balanced batches:** half of every mini-batch is drawn from the failures. On average this equals
+
+$$w=(1-\pi)/\pi \quad(=99 \text{ here})$$
+:::
+::::
+
+```{r}
+w     <- ifelse(train$fail == 1, 50, 1)                       # 50 = c_fn / c_fp
+net_w <- train_net(std(train), train$fail, w = w, step = 0.05, seed = 6028)
+p_w   <- net_w(std(valid))
+rbind(plain_0.5    = class_metrics(valid$fail, p_net >= 0.5),
+      weighted_0.5 = class_metrics(valid$fail, p_w >= 0.5),
+      plain_low_t  = class_metrics(valid$fail, p_net >= 1 / 51))
+```
+
+- Weight $w$, threshold $1/2$ $\approx$ **no weights**, threshold $1/(1+w)$: same decision for `r round(100 * mean((p_w >= 0.5) == (p_net >= 1 / 51)))`% of the pumps.
+- Weights help the **optimizer** see the rare class. They add no information about it.
+
+::: notes
+- Balanced batches equal the weight 99 up to a constant factor, which only rescales the step size.
+- A common misunderstanding is that oversampling creates more data. It repeats the same 120 failures.
+- Resample only the training set, after splitting. Otherwise copies of one failure appear on both sides.
+:::
+
+## Weights Break Calibration
+
+**Calibrated:** among the pumps with score 0.2, about 20% really fail. Weighting multiplies the **odds** by $w$, and this can be undone:
+
+$$\frac{q}{1-q}=w\,\frac{p}{1-p}\quad\Longrightarrow\quad p=\frac{q}{q+w\,(1-q)}$$
+
+:::: {.columns}
+::: {.column width="46%"}
+```{r}
+p_fix <- p_w / (p_w + 50 * (1 - p_w))
+c(truth     = mean(valid$fail),
+  plain     = mean(p_net),
+  weighted  = mean(p_w),
+  corrected = mean(p_fix))
+```
+
+- The weighted scores **rank** the pumps well, but they are not probabilities.
+- Report them as "risk scores", or correct them first.
+:::
+::: {.column width="54%"}
+```{r}
+#| label: calibration
+#| echo: false
+#| fig-width: 9
+#| fig-asp: 0.55
+brk <- c(0, 0.005, 0.02, 0.06, 0.15, 0.4, 1)
+rel <- function(p) { g <- cut(p, brk, include.lowest = TRUE); cbind(tapply(p, g, mean), tapply(valid$fail, g, mean)) }
+par(mar = c(4.5, 5, 0.5, 0.5))
+plot(NULL, xlim = 0:1, ylim = 0:1, xlab = "mean score in the bin", ylab = "share that failed", cex.lab = 1.5, cex.axis = 1.3, las = 1)
+abline(0, 1, lwd = 2, col = "grey60", lty = 2)
+sets <- list(plain = p_net, weighted = p_w, corrected = p_fix); cols <- c("#003366", "#e36414", "#F26BAA")
+for (k in 1:3) { r1 <- rel(sets[[k]]); lines(r1, lwd = 4, col = cols[k]); points(r1, pch = 16, cex = 1.8, col = cols[k]) }
+legend("topleft", names(sets), col = cols, lwd = 4, pch = 16, cex = 1.4, bty = "n")
+```
+:::
+::::
+
+## Open the Test Set Once
+
+The recipe is frozen: plain network, threshold `t_hat` from the validation set.
+
+```{r}
+p_test <- net(std(test)); y_test <- test$fail
+confusion(y_test, p_test >= t_hat)
+class_metrics(y_test, p_test >= t_hat)
+```
+
+Recall is a proportion of only **40** failures. Its exact 95% binomial interval:
+
+```{r}
+round(binom.test(sum(p_test >= t_hat & y_test == 1), sum(y_test))$conf.int[1:2], 2)
+```
+
+::: danger
+If the result disappoints, you may not change the threshold and test again. A test set that is used twice is a validation set.
+:::
+
+::: notes
+- Before showing the output, ask for a guess: will the test recall be higher or lower than on validation? The threshold was tuned on validation data, so usually a little lower, as here (0.95 after 0.975).
+- The interval covers the sampling of test pumps only. It does not cover a different training sample, another region or next year's pumps. Say so in the report.
+:::
+
+## How Sure Are We?
+
+Precision has a random denominator, so **resample the test rows** and recompute it:
+
+```{r}
+set.seed(6028); boot <- replicate(2000, {
+  i <- sample.int(4000, replace = TRUE)
+  class_metrics(y_test[i], p_test[i] >= t_hat)[c("recall", "precision")]
+})
+round(apply(boot, 1, quantile, c(0.025, 0.975)), 2)
+```
+
+Length of the exact interval for a recall of 0.9, with 10, 40, 160 or 640 failures in the test set:
+
+```{r}
+sapply(c("10" = 10, "40" = 40, "160" = 160, "640" = 640), function(k)
+  round(diff(binom.test(0.9 * k, k)$conf.int[1:2]), 2))
+```
+
+- **Positives** set the length, not the 4,000 rows. Half the length takes four times as many.
+- With only two misses the bootstrap interval for recall is too optimistic. Prefer the exact one.
+
+## Reporting Checklist
+
+::: midi
+| Report | Because |
+|:--|:--|
+| Prevalence, and the accuracy of the trivial rule | it is the baseline every reader needs |
+| Unit of the split (row, pump, patient, time) and what was fitted before it | leakage is invisible in the results |
+| The four counts $TP, FP, FN, TN$, not only rates | every other metric can be recomputed |
+| PR curve with the operating point marked | the threshold is a choice, so show the alternatives |
+| How the threshold was chosen, on which data, with which costs | the reader may have other costs |
+| Interval for recall and precision, and the number of positives | 0.90 from 10 cases is not 0.90 from 640 |
+| Where the model was **not** tested | scientific usefulness ends there |
+| Seed, code, package versions | Lectures 2 to 4 |
+:::
+
+- **More than two classes?** Alarm when the probabilities of the classes that need action **add up** to at least $t$, and report the recall of each class separately.
+
+::: alert
+**Useful** means that somebody makes a better decision with the model than without it. Compare with what they do today, not only with other models.
+:::
+
+## Explain It Without a Computer
+
+Practice for the exams: **closed book, no code**, about 10 minutes.
+
+::: question
+An ultrasonic car records short segments of railway track. About 1 segment in 500 has a crack. A company trains a network on random segments from 40 railway lines and reports "99.7% accuracy on held-out segments".
+
+1. Why does the 99.7% tell you almost nothing? Which numbers do you ask for?
+2. Held-out segments come from the same 40 lines as the training segments. What can go wrong, and how would you split?
+3. At recall 0.9 and specificity 0.99, how many of 100 alarms are real, roughly?
+4. Inspecting a good segment costs 1 unit, a missed crack 400 units. The scores are correct probabilities. From which score on do you send an inspector?
+5. In the next version every crack counts **50 times** in the training loss. What happens to the scores, and what do you do with the threshold of item 4?
+:::
+
+::: notes
+- 1: always saying "no crack" has accuracy 99.8%. Ask for recall, precision (or the four counts), the number of cracks and an interval.
+- 2: neighboring segments and the same line share rail type, noise and even the same crack. Split by line, or by time.
+- 3: of 50,000 segments, 100 are cracked and 90 found; 1% of 49,900 is 499 false alarms; 90 / 589 is about 15%.
+- 4: inspect when (1 - p) x 1 < p x 400, so p > 1/401, about 0.0025. A threshold of 0.5 would be far too high.
+- 5: the scores rise, the odds are multiplied by about 50, and they are no longer probabilities. Either undo it, p = q / (q + 50 (1 - q)), or move the threshold: odds 1/400 become 50/400 = 1/8, so q > 1/9. With the old threshold there would be far too many alarms: 1/401 for the new scores corresponds to a probability of about 1 in 20,000.
+:::
+
+## Into the Package: `SciComp` 0.0.28
+
+::: checkpoint
+The last four functions of the semester go into `R/lec28-validation.R`:
+
+- `stratified_split(y, prop, seed)` &nbsp; row numbers of the training part
+- `confusion(truth, pred)` and `class_metrics(truth, pred)`
+- `pr_curve(score, truth)`
+:::
+
+```{r}
+#| eval: false
+test_that("pr_curve agrees with class_metrics at every threshold", {
+  set.seed(1)
+  score <- round(runif(60), 1); truth <- rbinom(60, 1, 0.3)     # many ties on purpose
+  pr <- pr_curve(score, truth)
+  for (i in seq_len(nrow(pr))) {
+    m <- class_metrics(truth, as.integer(score >= pr$threshold[i]))
+    expect_equal(c(pr$recall[i], pr$precision[i]), unname(m[c("recall", "precision")]))
+  }
+})
+```
+
+- The fast one-pass version is tested against the slow definition, the same habit as in Lecture 7.
+
+## The Same Idea in Python
+
+::: midi
+```python
+def pr_curve(score, truth):
+    """Precision and recall at every distinct threshold, highest first."""
+    score, truth = np.asarray(score, float), np.asarray(truth, int)
+    order = np.argsort(-score, kind="stable")
+    s, y = score[order], truth[order]
+    tp, fp = np.cumsum(y == 1), np.cumsum(y == 0)
+    last = np.append(s[1:] != s[:-1], True)        # tied scores cross together
+    return s[last], tp[last] / y.sum(), tp[last] / (tp + fp)[last]
+
+threshold, recall, precision = pr_curve([0.9, 0.8, 0.8, 0.3, 0.1], [1, 0, 1, 1, 0])
+print(recall.round(2))       # [0.33 0.67 1.   1.  ]
+print(precision.round(2))    # [1.   0.67 0.75 0.6 ]
+```
+:::
+
+- `np.cumsum` is `cumsum`; the boolean mask `last` replaces `!duplicated(..., fromLast = TRUE)`. The full script, with the leakage experiment, is `python/28-validation.py`.
+
+## Summary
+
+- **Split first**, by the unit you will predict for. Whatever learns from data stays in the training set.
+- With rare events, accuracy rewards **doing nothing**. Report recall, precision and the four counts.
+- Precision depends on the **base rate**; the threshold depends on the **costs**.
+- Weights and balanced batches help training and **break calibration**.
+- Few positives mean **wide intervals**, however large the test set is.
+
+::: prep
+**Project presentations:** Thursday, May 6, in class (2:00 to 3:15 pm, Cudahy Hall 208). Include one slide on **how you validated** your result. The report and the repository are due on Friday, May 7.
+
+**Final exam:** Monday, May 10, 10:30 am to 12:30 pm, in class, closed book. Work through the [review deck](99-review.html) and answer its practice questions **on paper**. Start with these two:
+
+1. Which algorithm would you propose for the ship-loading problem, and what does it guarantee?
+2. Can you describe one training step in five sentences?
+:::
+
+::: notes
+- Presentation reminders: every member speaks, show the oracle or baseline you compared with, and say what does not work.
+- The review deck contains a one-page map of the course, a fully worked design problem and exam-style practice questions.
+:::

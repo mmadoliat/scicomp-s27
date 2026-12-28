@@ -1,0 +1,86 @@
+---
+title: "Scientific Computing - HW 5"
+subtitle: "Due Friday, April 23, 11:59 pm on D2L"
+editor: visual
+---
+
+**Covers** Lectures 20 to 23; Problem 1 (e) uses the first ideas of Lecture 24. **Package:** SciComp 0.0.23 or later ([how to update](../scicomp-package.html)). **Total:** 100 points, about 3 to 4 hours.
+
+**Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures, and in its first line the link to your GitHub homework repository with the functions in `R/` and the tests in `tests/`.
+
+**Rules:** Homework is individual work; discuss ideas, do not share code, cite every source and AI tool, and write the text yourself, see the [syllabus](../course-syllabus.html#academic-honesty).
+
+## Problem 1. On Paper: Three Runs, One Function (35 points)
+
+*Solve this problem without a computer, as in an exam. Include a readable photo or scan, or type your answer.*
+
+Three students ran gradient descent with a fixed step size on the **same** function $f(x_1,x_2)=\frac12\,(a_1x_1^2+a_2x_2^2)$, with unknown $a_1,a_2>0$ and the same start. These are their first iterates $(x_1,x_2)$:
+
+| iteration | run A | run B | run C |
+|:---------:|:------------:|:------------:|:-----------------:|
+| 0 | (10, 10) | (10, 10) | (10, 10) |
+| 1 | (9, 1) | (8, −8) | (7.5, −12.5) |
+| 2 | (8.1, 0.1) | (6.4, 6.4) | (5.625, 15.625) |
+
+Run A used the step size $s=0.1$. Useful: $\log_{10}0.8\approx-0.097$, $\log_{10}0.9\approx-0.046$, $\log_{10}1.25\approx0.097$.
+
+a.  (8 points) Find $a_1$ and $a_2$, and the step sizes of runs B and C. Check your answer with the other coordinate.
+
+b.  (7 points) Describe in one sentence each what happens to the three runs in 100 iterations. Sketch the three traces of $f$ in one plot with a logarithmic vertical axis, and give the slope of each line for large $k$ in decades per iteration.
+
+c.  (6 points) After how many iterations are the coordinates of run B smaller than $10^{-6}$ times their starting values? Is there a fixed step size that is faster for this function? Give a reason.
+
+d.  (4 points) A fourth student measures the second variable in other units, $u=3x_2$, and runs gradient descent in $(x_1,u)$. What is the condition number now, and which step size would you choose? What does this tell you about preparing the data for a regression?
+
+e.  (10 points) A different function: a household pays 2 dollars per m³ for the first 10 m³ of water, 3 dollars per m³ for the next 20 m³, and 5 dollars per m³ for everything above 30 m³.
+
+    1.  Write the bill $f(x)$ for $x\ge0$ as a sum of terms $c\cdot\mathrm{relu}(x-t)$.
+    2.  Write it as a neural network with one hidden ReLU layer: give $W^{(1)},\mathbf b^{(1)},W^{(2)},b^{(2)}$ with their shapes.
+    3.  Compute the bill for $x=40$ with a forward pass, and check it directly.
+    4.  Why can the same network without the ReLU not compute this bill?
+
+## Problem 2. Implementation: Pages Like This One (35 points)
+
+PageRank gives the same ranking to every visitor. Now a visitor likes certain pages and wants to find related ones. Change the random surfer: the surfer follows a link with probability $d$ and otherwise jumps back to one of the **start pages**, chosen at random, not to any page of the web. From a page without links the surfer always jumps to a start page.
+
+a.  (5 points) Write the equation that the long-run ranks satisfy. Say what each term means. For which choice of start pages do you get the ordinary PageRank?
+
+b.  (12 points) Write `pagerank_from(A, start, damping = 0.85, tol = 1e-10, max_iter = 1000)`. As in `pagerank()`, column $j$ of the sparse matrix `A` contains the links **from** page $j$. `start` contains page numbers or column names. The function must never build a dense $n\times n$ matrix, and it returns a `scicomp_result` with a trace, built with `new_scicomp_result()`.
+
+c.  (5 points) Give the result the additional class `page_ranking`, and write a `print` method that shows the five best pages and then continues with the method of `scicomp_result`. Which methods do `summary()` and `plot()` use?
+
+d.  (8 points) Write tests: a special case in which `pagerank()` must agree, a comparison with a dense computation on small random webs that include pages without links, one property that must always hold, and error messages.
+
+e.  (5 points) Apply the function to the web below with the start page `corals_7`. Compare the five best pages with those of `pagerank()`. Compute the total rank of each of the four topics for $d=0.5, 0.85, 0.99$, and explain what $d$ controls.
+
+```{r}
+#| eval: false
+library(Matrix)
+set.seed(6504)
+topic <- rep(c("algae", "birds", "corals", "dunes"), each = 25)
+page  <- paste0(topic, "_", 1:25)
+prob  <- outer(topic, topic, function(a, b) ifelse(a == b, 0.12, 0.01))
+links <- Matrix(matrix(rbinom(1e4, 1, prob), 100), sparse = TRUE)
+dimnames(links) <- list(page, page)
+```
+
+## Problem 3. Investigation: More Data, Harder Problem? (30 points)
+
+A gauge measures the water level once per hour for ten days. The level follows the tide, $\sin(\omega t)$ plus noise, and we want the frequency $\omega$ (radians per hour). The loss is the mean squared error $f(\omega)=\frac1n\sum_t\big(y_t-\sin(\omega t)\big)^2$.
+
+```{r}
+#| eval: false
+set.seed(6505)
+hour  <- 0:240
+level <- sin(2 * pi / 12.42 * hour) + rnorm(241, sd = 0.4)
+```
+
+a.  (5 points) Derive $f'(\omega)$, and check it with `num_grad()` at three points.
+
+b.  (6 points) Plot $f$ on $0.1\le\omega\le1$ for the first day only, for the first three days, and for all ten days. Use the same axes in all three panels. What changes?
+
+c.  (10 points) For each of the three data sets run `grad_descent()` from the same 100 random starts between 0.2 and 0.9. One step size does not work for all three: explain how you choose it. Report the share of starts that reach the best minimum, and plot the end point against the start point.
+
+d.  (4 points) For the ten-day data, show three traces with `plot_convergence()`: a run that succeeds, a run that stops in a wrong place, and a run with a step size that is much too large. Can you tell from its trace alone that the second run failed?
+
+e.  (5 points) Explain why more data makes this optimization harder. Then propose a strategy that uses all ten days and still finds the best minimum reliably, and show that it works.

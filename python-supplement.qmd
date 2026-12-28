@@ -1,0 +1,57 @@
+---
+title: "Python supplement"
+---
+
+We teach in R. For students who prefer Python, or who want to compare, every lecture has a Python script with the same algorithms. The scripts are **optional**: quizzes, homework, and exams never depend on them.
+
+The scripts need Python 3.10 or later with `numpy` and `scipy`:
+
+```bash
+pip install numpy scipy
+python 07-greedy.py
+```
+
+| Lecture | Topic | R code from the slides | Python |
+|:-:|:--|:--|:--|
+| 1 | [Scientific Computing with R](slides/01-intro.html) | [`01-intro.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/01-intro.R) | [`01-intro.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/01-intro.py) |
+| 2 | [Reproducible Projects](slides/02-projects.html) | [`02-projects.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/02-projects.R) | [`02-projects.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/02-projects.py) |
+| 3 | [Reliable Code: Contracts and Tests](slides/03-reliable-code.html) | [`03-reliable-code.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/03-reliable-code.R) | [`03-reliable-code.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/03-reliable-code.py) |
+| 4 | [Version Control with Git and GitHub](slides/04-git.html) | [`04-git.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/04-git.R) | [`04-git.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/04-git.py) |
+| 5 | [Complexity and Empirical Scaling](slides/05-complexity.html) | [`05-complexity.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/05-complexity.R) | [`05-complexity.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/05-complexity.py) |
+| 6 | [Search Spaces and Brute Force](slides/06-brute-force.html) | [`06-brute-force.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/06-brute-force.R) | [`06-brute-force.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/06-brute-force.py) |
+| 7 | [Greedy Algorithms](slides/07-greedy.html) | [`07-greedy.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/07-greedy.R) | [`07-greedy.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/07-greedy.py) |
+| 8 | [Divide and Conquer](slides/08-divide-conquer.html) | [`08-divide-conquer.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/08-divide-conquer.R) | [`08-divide-conquer.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/08-divide-conquer.py) |
+| 9 | [Dynamic Programming I: Recursion and Memoization](slides/09-dynamic-programming.html) | [`09-dynamic-programming.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/09-dynamic-programming.R) | [`09-dynamic-programming.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/09-dynamic-programming.py) |
+| 10 | [Dynamic Programming II: Knapsack](slides/10-knapsack.html) | [`10-knapsack.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/10-knapsack.R) | [`10-knapsack.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/10-knapsack.py) |
+| 11 | [Backtracking](slides/11-backtracking.html) | [`11-backtracking.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/11-backtracking.R) | [`11-backtracking.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/11-backtracking.py) |
+| 12 | [Branch and Bound](slides/12-branch-bound.html) | [`12-branch-bound.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/12-branch-bound.R) | [`12-branch-bound.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/12-branch-bound.py) |
+| 13 | [Local Search and Hill Climbing](slides/13-local-search.html) | [`13-local-search.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/13-local-search.R) | [`13-local-search.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/13-local-search.py) |
+| 14 | [Simulated Annealing](slides/14-annealing.html) | [`14-annealing.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/14-annealing.R) | [`14-annealing.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/14-annealing.py) |
+| 16 | [Floating-Point Computation](slides/16-floating-point.html) | [`16-floating-point.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/16-floating-point.R) | [`16-floating-point.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/16-floating-point.py) |
+| 17 | [Conditioning, Stability and Validation](slides/17-conditioning.html) | [`17-conditioning.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/17-conditioning.R) | [`17-conditioning.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/17-conditioning.py) |
+| 18 | [Vectorization, Benchmarking and Profiling](slides/18-profiling.html) | [`18-profiling.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/18-profiling.R) | [`18-profiling.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/18-profiling.py) |
+| 19 | [Compiled Code with Rcpp](slides/19-rcpp.html) | [`19-rcpp.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/19-rcpp.R) | [`19-rcpp.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/19-rcpp.py) |
+| 20 | [Sparse Computation and PageRank](slides/20-sparse.html) | [`20-sparse.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/20-sparse.R) | [`20-sparse.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/20-sparse.py) |
+| 21 | [Gradient-Based Iteration](slides/21-gradient.html) | [`21-gradient.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/21-gradient.R) | [`21-gradient.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/21-gradient.py) |
+| 22 | [Reusable Scientific Tools](slides/22-scientific-tools.html) | [`22-scientific-tools.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/22-scientific-tools.R) | [`22-scientific-tools.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/22-scientific-tools.py) |
+| 23 | [Diagnostic Visualization](slides/23-diagnostics.html) | [`23-diagnostics.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/23-diagnostics.R) | [`23-diagnostics.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/23-diagnostics.py) |
+| 24 | [Neural Networks: Forward Propagation](slides/24-nn-forward.html) | [`24-nn-forward.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/24-nn-forward.R) | [`24-nn-forward.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/24-nn-forward.py) |
+| 25 | [Loss Functions and Computational Graphs](slides/25-loss-graphs.html) | [`25-loss-graphs.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/25-loss-graphs.R) | [`25-loss-graphs.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/25-loss-graphs.py) |
+| 26 | [Backpropagation](slides/26-backprop.html) | [`26-backprop.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/26-backprop.R) | [`26-backprop.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/26-backprop.py) |
+| 27 | [Gradient Checking and Mini-Batches](slides/27-gradient-check.html) | [`27-gradient-check.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/27-gradient-check.R) | [`27-gradient-check.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/27-gradient-check.py) |
+| 28 | [Validation, Imbalance and Scientific Usefulness](slides/28-validation.html) | [`28-validation.R`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/code/28-validation.R) | [`28-validation.py`](https://raw.githubusercontent.com/mmadoliat/scicomp-s27/refs/heads/main/python/28-validation.py) |
+
+## R and Python side by side
+
+| Idea | R | Python |
+|:--|:--|:--|
+| First element | `x[1]` | `x[0]` |
+| Last element | `x[length(x)]` | `x[-1]` |
+| Drop the first element | `x[-1]` | `x[1:]` |
+| Positions that sort `x` | `order(x)` | `np.argsort(x)` |
+| Matrix product | `A %*% B` | `A @ B` |
+| Elementwise product | `A * B` | `A * B` |
+| Matrix filled | by column | by row |
+| Assignment `y <- x`, then change `y` | `x` is unchanged | `x` changes too if it is a list or an array |
+| Named list / dictionary | `list(a = 1)` | `{"a": 1}` |
+| Function with default | `f <- function(x, k = 2) x^k` | `def f(x, k=2): return x**k` |
