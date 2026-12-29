@@ -763,7 +763,7 @@ Recall 0.9, specificity 0.98, one positive in 200. What is the precision? Use 20
 
 ## Practice: Short Answers
 
-About 3 minutes each, two or three sentences. **1.** What do these two snippets print?
+About 3 minutes each, two or three sentences. **1.** What does the R code on the left print? (*Optional:* and the Python code on the right?)
 
 :::: {.columns}
 ::: {.column width="46%"}

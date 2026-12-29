@@ -348,7 +348,7 @@ eigen(A)                            # Part 4: eigenvectors scaled to length 1
 
 ### Tuesday, March 16: Midterm Exam
 
-In class, closed book, Lectures 1 to 14. Use the checklist at the end of the [Lecture 14 deck](slides/14-annealing.qmd) and the practice questions of the [review deck](slides/99-review.qmd) that belong to Lectures 1 to 14. Solve the slides "Explain It Without a Computer" again on paper, without looking at your notes. No quiz and no reading for this day.
+In class, closed book, Lectures 1 to 14. Use the [midterm checklist](slides/14-annealing.html#/midterm-checklist) at the end of the Lecture 14 deck. Solve the slides "Explain It Without a Computer" again on paper, without looking at your notes. No quiz and no reading for this day.
 
 No class on Thursday, March 18 (Spring Break), Tuesday, March 23 (Spring Break), and Thursday, March 25 (Easter Break).
 

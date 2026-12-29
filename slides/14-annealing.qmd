@@ -842,7 +842,7 @@ def simulated_anneal(init, score, tweak, rng, temp0, cooling=0.995, max_iter=10_
 - `best = current` stores a **reference**, not a copy. That is safe only because `tweak` returns a **new** object (Lecture 13).
 - The full script is `python/14-annealing.py`; it repeats the Boltzmann check and the TSP comparison.
 
-## Midterm on Tuesday, March 16: Checklist
+## Midterm on Tuesday, March 16: Checklist {#midterm-checklist}
 
 Closed book, on paper, lectures 1 to 14. For a **new** problem, can you ...
 
