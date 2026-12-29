@@ -54,6 +54,9 @@ jobs:
 
       - name: Install Quarto CLI
         uses: quarto-dev/quarto-actions/setup@v2
+        env:
+          # avoids GitHub's limit for anonymous downloads (TinyTeX)
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tinytex: true
           version: 1.10.18
