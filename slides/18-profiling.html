@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MSSC 6000 – Vectorization and Profiling ⏱️</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-d696723cb6b06a1bcde26eed0242fee8.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Vectorization and Profiling ⏱️ – MSSC 6000">
+<meta property="og:description" content="MSSC 6000 Scientific Computing">
+<meta property="og:site_name" content="MSSC 6000">
+<meta name="twitter:title" content="Vectorization and Profiling ⏱️ – MSSC 6000">
+<meta name="twitter:description" content="MSSC 6000 Scientific Computing">
+<meta name="twitter:image" content="https://mmadoliat.github.io/scicomp-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Vectorization and Profiling ⏱️</h1>
+  <p class="subtitle">MSSC 6000 Scientific Computing</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MSSC 6000 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-18-vectorization-benchmarking-and-profiling" class="title-slide slide level1 center"><h1>Lecture 18: Vectorization, Benchmarking and Profiling</h1>
+<h2>
+Measure first: where does the time really go?
+</h2>
+<h2>
+Amdahl’s law: how much can one fix give?
+</h2>
+<h2>
+Memory: copies you did not ask for
+</h2>
+<h2>
+Vectorize with linear algebra, and work in blocks
+</h2>
+<aside class="notes"><ul>
+<li>Pacing (Tuesday, 75 min, first class after spring break): quiz ~10 | the slow report and the vote ~6 | benchmark and profile ~11 | Amdahl + animation ~10 | group activity + check ~13 | memory ~7 | pairwise distances and blocks ~13 | wrap-up ~5.</li>
+<li>If time is short, skip “How Large Should a Block Be?” and “What Vectorization Is, and Is Not”.</li>
+<li>All timings on the slides were measured when the deck was rendered. Yours will differ; the ratios are what matters.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-report-that-takes-too-long" class="slide level2"><h2>A Report That Takes Too Long</h2>
+<p>A colleague monitors 900 sites with 5 sensors each. Every morning this report runs:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;report <- function(raw) {&quot;,&quot;  X <- clean(raw)                      # drop sites with an extreme reading&quot;,&quot;  D <- distances(X)                    # distance between every pair of sites&quot;,&quot;  N <- neighbors(D, k = 5)             # distances to the 5 nearest neighbors&quot;,&quot;  bootstrap(rowMeans(N), B = 4000)     # standard error of the mean neighbor distance&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">report</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">raw</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">X</span> <span class="op">&lt;-</span> <span class="fu">clean</span><span class="op">(</span><span class="va">raw</span><span class="op">)</span>                      <span class="co"># drop sites with an extreme reading</span></span>
+<span>  <span class="va">D</span> <span class="op">&lt;-</span> <span class="fu">distances</span><span class="op">(</span><span class="va">X</span><span class="op">)</span>                    <span class="co"># distance between every pair of sites</span></span>
+<span>  <span class="va">N</span> <span class="op">&lt;-</span> <span class="fu">neighbors</span><span class="op">(</span><span class="va">D</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>             <span class="co"># distances to the 5 nearest neighbors</span></span>
+<span>  <span class="fu">bootstrap</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowMeans</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span>, B <span class="op">=</span> <span class="fl">4000</span><span class="op">)</span>     <span class="co"># standard error of the mean neighbor distance</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The result is correct. It is just slow, and next month there will be ten times more sites.</li>
+</ul>
+<div class="question">
+<p>Before you see any code: which of the four steps would you <strong>guess</strong> is the slow one? What would you do next, and in which order?</p>
+</div>
+<aside class="notes"><ul>
+<li>Collect the guesses on the board and keep them there. Experienced programmers also guess wrong, which is the point of the lecture.</li>
+<li>“Next” should be: check correctness (we need a reference), then measure. Not: rewrite in C++.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="here-is-the-code.-vote-again." class="slide level2"><h2>Here Is the Code. Vote Again.</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;clean <- function(raw) {&quot;,&quot;  out <- NULL&quot;,&quot;  for (i in 1:nrow(raw)) if (all(abs(raw[i, ]) < 3.5)) out <- rbind(out, raw[i, ])&quot;,&quot;  as.matrix(out)&quot;,&quot;}&quot;,&quot;distances <- function(X) {&quot;,&quot;  n <- nrow(X); D <- matrix(0, n, n)&quot;,&quot;  for (i in 1:n) for (j in 1:n) D[i, j] <- sqrt(sum((X[i, ] - X[j, ])^2))&quot;,&quot;  D&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">clean</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">raw</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span><span class="op">)</span> <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">raw</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">3.5</span><span class="op">)</span><span class="op">)</span> <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="va">out</span>, <span class="va">raw</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">distances</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>; <span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">n</span>, <span class="va">n</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">n</span><span class="op">)</span> <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">n</span><span class="op">)</span> <span class="va">D</span><span class="op">[</span><span class="va">i</span>, <span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="op">(</span><span class="va">X</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span> <span class="op">-</span> <span class="va">X</span><span class="op">[</span><span class="va">j</span>, <span class="op">]</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">D</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;neighbors <- function(D, k) t(apply(D, 1, function(d) sort(d)[2:(k + 1)]))&quot;,&quot;bootstrap <- function(x, B) {&quot;,&quot;  m <- c()&quot;,&quot;  for (b in 1:B) m <- c(m, mean(sample(x, replace = TRUE)))&quot;,&quot;  sd(m)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">neighbors</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">D</span>, <span class="va">k</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">D</span>, <span class="fl">1</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="op">(</span><span class="va">k</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">bootstrap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">B</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">b</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">B</span><span class="op">)</span> <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">m</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="va">x</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="question">
+<p>Name one thing in each function that you would write differently. Which one matters <strong>most</strong>?</p>
+</div>
+<aside class="notes"><ul>
+<li>clean: grows a data frame row by row, and indexes a data frame inside a loop. distances: two loops, symmetric work done twice. neighbors: sorts everything to get five numbers. bootstrap: grows a vector.</li>
+<li>All four have a weakness. Only the measurement tells us which weakness costs time.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>
+<strong>benchmark</strong> two implementations fairly and <strong>profile</strong> a program to find its bottleneck;</li>
+<li>use <strong>Amdahl’s law</strong> to decide what is worth optimizing;</li>
+<li>explain <strong>copy-on-modify</strong> and why growing a vector costs <span class="math inline">\(O(n^2)\)</span>;</li>
+<li>replace a double loop by <strong>linear algebra</strong>, and know what it costs in memory and accuracy;</li>
+<li>process data in <strong>blocks</strong> when the full result does not fit in memory.</li>
+</ol>
+<div class="alert">
+<p>Order of work: make it <strong>correct</strong>, <strong>measure</strong> it, improve the <strong>largest</strong> part, measure again. Stop when it is fast enough.</p>
+</div>
+</section></section><section><section id="measure-first" class="title-slide slide level1 center"><h1>Measure First</h1>
+
+</section><section id="one-timing-is-not-a-benchmark" class="slide level2"><h2>One Timing Is Not a Benchmark</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6018)&quot;,&quot;raw <- as.data.frame(matrix(rnorm(nrow_raw * 5), ncol = 5))&quot;,&quot;X200 <- as.matrix(raw)[1:200, ]&quot;,&quot;round(replicate(8, system.time(distances(X200))[[&quot;elapsed&quot;]]), 3)    # 8 equal calls&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6018</span><span class="op">)</span></span>
+<span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">nrow_raw</span> <span class="op">*</span> <span class="fl">5</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">X200</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">200</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.time.html">system.time</a></span><span class="op">(</span><span class="fu">distances</span><span class="op">(</span><span class="va">X200</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>    <span class="co"># 8 equal calls</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.091 0.074 0.081 0.072 0.079 0.085 0.080 0.076</code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;library(bench)&quot;,&quot;use_dist <- function(X) unname(as.matrix(dist(X)))           # base R, written in C&quot;,&quot;mark(distances(X200), use_dist(X200))[, c(&quot;expression&quot;, &quot;min&quot;, &quot;median&quot;, &quot;mem_alloc&quot;)]&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://bench.r-lib.org/">bench</a></span><span class="op">)</span></span>
+<span><span class="va">use_dist</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html">dist</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>           <span class="co"># base R, written in C</span></span>
+<span><span class="fu"><a href="https://bench.r-lib.org/reference/mark.html">mark</a></span><span class="op">(</span><span class="fu">distances</span><span class="op">(</span><span class="va">X200</span><span class="op">)</span>, <span class="fu">use_dist</span><span class="op">(</span><span class="va">X200</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"expression"</span>, <span class="st">"min"</span>, <span class="st">"median"</span>, <span class="st">"mem_alloc"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 x 4
+  expression           min   median mem_alloc
+  &lt;bch:expr&gt;      &lt;bch:tm&gt; &lt;bch:tm&gt; &lt;bch:byt&gt;
+1 distances(X200)     73ms   75.4ms     313KB
+2 use_dist(X200)     694us  760.9us     663KB</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<code><a href="https://bench.r-lib.org/reference/mark.html">bench::mark()</a></code> repeats each expression, and stops if the results differ.</li>
+</ul>
+<div class="tip">
+<p>Create the data <strong>outside</strong> the timed code, use a <strong>realistic size</strong>, include what R already offers.</p>
+</div>
+<aside class="notes"><ul>
+<li>Sources of variation: garbage collection, other programs, the bytecode compiler (a function is compiled on its second call), a laptop that saves battery.</li>
+<li>mark() also returns n_gc, the number of garbage collections. Many collections mean that much of the time goes into memory management.</li>
+<li>Common mistake: a benchmark with n = 10, where everything is fast and the ranking is meaningless.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="ask-r-where-the-time-goes" class="slide level2"><h2>Ask R Where the Time Goes</h2>
+<p><code><a href="https://rdrr.io/r/utils/Rprof.html">Rprof()</a></code> interrupts the program every 10 ms and writes down which functions are active.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;prof <- tempfile()&quot;,&quot;Rprof(prof, interval = 0.01)&quot;,&quot;se <- report(raw)&quot;,&quot;Rprof(NULL)&quot;,&quot;p <- summaryRprof(prof)&quot;,&quot;steps <- c(&quot;clean&quot;, &quot;distances&quot;, &quot;neighbors&quot;, &quot;bootstrap&quot;)&quot;,&quot;p$by.total[sprintf('&quot;%s&quot;', c(&quot;report&quot;, steps)), c(&quot;total.time&quot;, &quot;total.pct&quot;)]&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">prof</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html">tempfile</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/Rprof.html">Rprof</a></span><span class="op">(</span><span class="va">prof</span>, interval <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
+<span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu">report</span><span class="op">(</span><span class="va">raw</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/Rprof.html">Rprof</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/summaryRprof.html">summaryRprof</a></span><span class="op">(</span><span class="va">prof</span><span class="op">)</span></span>
+<span><span class="va">steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"clean"</span>, <span class="st">"distances"</span>, <span class="st">"neighbors"</span>, <span class="st">"bootstrap"</span><span class="op">)</span></span>
+<span><span class="va">p</span><span class="op">$</span><span class="va">by.total</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html">sprintf</a></span><span class="op">(</span><span class="st">'"%s"'</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"report"</span>, <span class="va">steps</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"total.time"</span>, <span class="st">"total.pct"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            total.time total.pct
+"report"          2.33    100.00
+"clean"           0.29     12.45
+"distances"       1.81     77.68
+"neighbors"       0.08      3.43
+"bootstrap"       0.15      6.44</code></pre>
+</div>
+</div>
+<ul>
+<li>The double loop in <code>distances()</code>, one line of code, takes 78% of the time. Compare with your vote.</li>
+<li>
+<code>profvis::profvis(report(raw))</code> shows the same information as an interactive picture, line by line. Try it in RStudio or Positron.</li>
+</ul>
+<aside class="notes"><ul>
+<li>A sampling profiler is a statistical estimate: 200 samples of 10 ms give percentages with an error of a few points. Functions that take less than the interval may not appear at all.</li>
+<li>The percentages are relative to the whole session, so report() itself should be close to 100.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="self-time-and-total-time" class="slide level2"><h2>Self Time and Total Time</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="head(p$by.self[, 1:2], 7)">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">by.self</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>, <span class="fl">7</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 self.time self.pct
+"distances"           1.65    70.82
+"sum"                 0.15     6.44
+"sample.int"          0.09     3.86
+"rbind"               0.05     2.15
+"sample"              0.03     1.29
+"Ops.data.frame"      0.03     1.29
+"order"               0.03     1.29</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>total.time</strong>: the function <strong>or anything it calls</strong> was active.</li>
+<li>
+<strong>self.time</strong>: the function itself was running.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p>How to read a profile:</p>
+<ol type="1">
+<li>Start with <strong>total</strong> time: which of <strong>my</strong> functions is expensive?</li>
+<li>Then look at <strong>self</strong> time: what is it doing there? Arithmetic, indexing, copying (<code>c</code>, <code>rbind</code>), or cleaning memory (<code>&lt;GC&gt;</code>)?</li>
+<li>Ask how <strong>often</strong> it is called. A cheap function called a million times is not cheap.</li>
+</ol>
+</div></div>
+<div class="alert">
+<p>High total and low self time: look <strong>inside</strong>. High self time in your own function: the interpreter is busy with <strong>your own code</strong>, often a loop.</p>
+</div>
+<aside class="notes"><ul>
+<li>distances() has high self time: the time goes into the interpreted double loop, not into sqrt or sum.</li>
+<li>The names with quotes such as “[.data.frame” belong to indexing a data frame inside clean().</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="amdahls-law" class="slide level2"><h2>Amdahl’s Law</h2>
+<p>A fraction <span class="math inline">\(f\)</span> of the time is made <span class="math inline">\(s\)</span> times faster. The rest stays the same:</p>
+<div class="columns">
+<div class="column" style="width:42%;">
+<p><span class="math display">\[S=\frac{1}{(1-f)+f/s}\;\le\;\frac1{1-f}\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;amdahl <- function(f, s)&quot;,&quot;  1 / ((1 - f) + f / s)&quot;,&quot;f <- p$by.total['&quot;distances&quot;',&quot;,&quot;                &quot;total.pct&quot;] / 100&quot;,&quot;amdahl(f, s = c(10, 100, Inf))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">amdahl</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f</span>, <span class="va">s</span><span class="op">)</span></span>
+<span>  <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">f</span><span class="op">)</span> <span class="op">+</span> <span class="va">f</span> <span class="op">/</span> <span class="va">s</span><span class="op">)</span></span>
+<span><span class="va">f</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="va">by.total</span><span class="op">[</span><span class="st">'"distances"'</span>,</span>
+<span>                <span class="st">"total.pct"</span><span class="op">]</span> <span class="op">/</span> <span class="fl">100</span></span>
+<span><span class="fu">amdahl</span><span class="op">(</span><span class="va">f</span>, s <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">100</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 3.324 4.330 4.480</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:58%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;s <- 10^seq(0, 3, length.out = 200); fs <- c(0.99, 0.95, 0.8, 0.5)&quot;,&quot;cols <- c(&quot;#003366&quot;, &quot;#e36414&quot;, &quot;#F26BAA&quot;, &quot;#7aa9bd&quot;)&quot;,&quot;par(mar = c(5, 5, 1, 1))&quot;,&quot;plot(NULL, xlim = c(1, 1000), ylim = c(1, 100), log = &quot;xy&quot;, xlab = &quot;speedup s of the improved part&quot;,&quot;,&quot;     ylab = &quot;speedup S of the whole program&quot;, cex.lab = 1.7, cex.axis = 1.5)&quot;,&quot;abline(h = c(1, 2, 5, 10, 20, 50, 100), col = &quot;grey90&quot;)&quot;,&quot;for (i in 1:4) { lines(s, amdahl(fs[i], s), lwd = 6, col = cols[i])&quot;,&quot;                 text(900, amdahl(fs[i], 900) * 1.18, sprintf(&quot;f = %g&quot;, fs[i]), pos = 2, cex = 1.6, font = 2, col = cols[i]) }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/18-profiling/amdahl-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>The untouched part sets the limit. A step with 5% of the time becomes infinitely fast: what do you gain?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: 1 / 0.95 = 1.05, five percent. Many hours are spent on such steps.</li>
+<li>Derivation in words: the old time is 1. The new time is the untouched part 1 - f plus the improved part f / s.</li>
+<li>The same formula describes parallel computing with s processors, which was Amdahl’s original question.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="four-fixes" class="slide level2"><h2>Four Fixes</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;clean2 <- function(raw) { M <- as.matrix(raw); M[rowSums(abs(M) >= 3.5) == 0, ] }&quot;,&quot;distances2 <- function(X) {&quot;,&quot;  s <- rowSums(X^2)&quot;,&quot;  sqrt(pmax(outer(s, s, &quot;+&quot;) - 2 * tcrossprod(X), 0))      # explained later today&quot;,&quot;}&quot;,&quot;neighbors2 <- function(D, k)&quot;,&quot;  t(apply(D, 1, function(d) sort(d, partial = 1:(k + 1))[2:(k + 1)]))&quot;,&quot;bootstrap2 <- function(x, B)&quot;,&quot;  sd(colMeans(matrix(sample(x, length(x) * B, replace = TRUE), ncol = B)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">clean2</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">raw</span><span class="op">)</span> <span class="op">{</span> <span class="va">M</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">raw</span><span class="op">)</span>; <span class="va">M</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">M</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fl">3.5</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0</span>, <span class="op">]</span> <span class="op">}</span></span>
+<span><span class="va">distances2</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="va">X</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/outer.html">outer</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">s</span>, <span class="st">"+"</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">tcrossprod</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>      <span class="co"># explained later today</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">neighbors2</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">D</span>, <span class="va">k</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">D</span>, <span class="fl">1</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="va">d</span>, partial <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="op">(</span><span class="va">k</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="op">(</span><span class="va">k</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">bootstrap2</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">B</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">colMeans</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="va">x</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">*</span> <span class="va">B</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="va">B</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>First check that they give the <strong>same answers</strong>, then time them:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;X <- clean(raw); D <- distances(X); N <- neighbors(D, 5); r <- rowMeans(N)&quot;,&quot;c(clean = all.equal(X, clean2(raw), check.attributes = FALSE),&quot;,&quot;  distances = all.equal(D, distances2(X), check.attributes = FALSE),&quot;,&quot;  neighbors = all.equal(N, neighbors2(D, 5)),&quot;,&quot;  bootstrap = all.equal(bootstrap(r, 4000), bootstrap2(r, 4000), tolerance = 0.05))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu">clean</span><span class="op">(</span><span class="va">raw</span><span class="op">)</span>; <span class="va">D</span> <span class="op">&lt;-</span> <span class="fu">distances</span><span class="op">(</span><span class="va">X</span><span class="op">)</span>; <span class="va">N</span> <span class="op">&lt;-</span> <span class="fu">neighbors</span><span class="op">(</span><span class="va">D</span>, <span class="fl">5</span><span class="op">)</span>; <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowMeans</a></span><span class="op">(</span><span class="va">N</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>clean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/all.equal.html">all.equal</a></span><span class="op">(</span><span class="va">X</span>, <span class="fu">clean2</span><span class="op">(</span><span class="va">raw</span><span class="op">)</span>, check.attributes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>  distances <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/all.equal.html">all.equal</a></span><span class="op">(</span><span class="va">D</span>, <span class="fu">distances2</span><span class="op">(</span><span class="va">X</span><span class="op">)</span>, check.attributes <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>  neighbors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/all.equal.html">all.equal</a></span><span class="op">(</span><span class="va">N</span>, <span class="fu">neighbors2</span><span class="op">(</span><span class="va">D</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  bootstrap <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/all.equal.html">all.equal</a></span><span class="op">(</span><span class="fu">bootstrap</span><span class="op">(</span><span class="va">r</span>, <span class="fl">4000</span><span class="op">)</span>, <span class="fu">bootstrap2</span><span class="op">(</span><span class="va">r</span>, <span class="fl">4000</span><span class="op">)</span>, tolerance <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    clean distances neighbors bootstrap 
+     TRUE      TRUE      TRUE      TRUE </code></pre>
+</div>
+</div>
+<ul>
+<li>The bootstrap is random: its two versions agree up to <strong>Monte Carlo error</strong>, not digit by digit.</li>
+</ul>
+<aside class="notes"><ul>
+<li>partial sorting puts the six smallest values in place without sorting the rest: O(n) instead of O(n log n).</li>
+<li>Ask how to test the bootstrap more strictly: compare with sd(x) / sqrt(n), the formula for the mean.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="profile-fix-repeat" class="slide level2"><h2>Profile, Fix, Repeat</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;best_of <- function(expr_fun, reps = 3) min(replicate(reps, system.time(expr_fun())[[&quot;elapsed&quot;]]))&quot;,&quot;r5 <- rowMeans(N)&quot;,&quot;t_old <- c(clean = best_of(function() clean(raw)), distances = best_of(function() distances(X)),&quot;,&quot;           neighbors = best_of(function() neighbors(D, 5)), bootstrap = best_of(function() bootstrap(r5, 4000)))&quot;,&quot;t_new <- c(clean = best_of(function() clean2(raw)), distances = best_of(function() distances2(X)),&quot;,&quot;           neighbors = best_of(function() neighbors2(D, 5)), bootstrap = best_of(function() bootstrap2(r5, 4000)))&quot;,&quot;step_col <- c(clean = &quot;#FFCC00&quot;, distances = &quot;#003366&quot;, neighbors = &quot;#F26BAA&quot;, bootstrap = &quot;#A7D5E8&quot;)&quot;,&quot;draw_rounds <- function(H, title, mark = NULL) {&quot;,&quot;  par(mar = c(4.5, 8.5, 3, 1))&quot;,&quot;  plot(NULL, xlim = c(0, sum(t_old) * 1.08), ylim = c(5.6, 0.3), yaxt = &quot;n&quot;, ylab = &quot;&quot;, xlab = &quot;seconds (measured)&quot;,&quot;,&quot;       main = title, cex.main = 1.6, cex.lab = 1.5, cex.axis = 1.4, bty = &quot;n&quot;)&quot;,&quot;  axis(2, at = 1:5, labels = c(&quot;original&quot;, paste(&quot;after fix&quot;, 1:4)), las = 1, tick = FALSE, cex.axis = 1.4)&quot;,&quot;  for (r in seq_len(nrow(H))) {&quot;,&quot;    e <- cumsum(H[r, ]); b <- c(0, head(e, -1))&quot;,&quot;    rect(b, r - 0.36, e, r + 0.36, col = step_col, border = &quot;white&quot;, lwd = 2)&quot;,&quot;    if (r == nrow(H) &amp;&amp; !is.null(mark)) rect(b[mark], r - 0.4, e[mark], r + 0.4, border = &quot;#e36414&quot;, lwd = 7)&quot;,&quot;    text(e[4], r, sprintf(&quot;%.2f s&quot;, e[4]), pos = 4, cex = 1.5, font = 2, xpd = NA)&quot;,&quot;  }&quot;,&quot;  legend(&quot;bottomright&quot;, names(step_col), fill = step_col, cex = 1.5, bty = &quot;n&quot;, inset = c(0.02, 0.04))&quot;,&quot;}&quot;,&quot;H <- rbind(t_old); fixed <- rep(FALSE, 4)&quot;,&quot;draw_rounds(H, &quot;The original report: which block is the largest?&quot;)&quot;,&quot;for (r in 1:4) {&quot;,&quot;  now <- H[nrow(H), ]; k <- which.max(ifelse(fixed, -1, now))&quot;,&quot;  draw_rounds(H, sprintf(if (k == which.max(now)) &quot;Round %d: the largest step is %s(), %.0f%% of the time. Replace it.&quot; else&quot;,&quot;    &quot;Round %d: the largest step not yet replaced is %s(), %.0f%% of the time.&quot;, r, names(now)[k], 100 * now[k] / sum(now)), mark = k)&quot;,&quot;  now[k] <- t_new[k]; fixed[k] <- TRUE; H <- rbind(H, now)&quot;,&quot;  draw_rounds(H, sprintf(&quot;New %s(): %.2f s -> %s s. Whole report: %.1f times faster than at the start.&quot;,&quot;,&quot;                         names(now)[k], t_old[k], if (t_new[k] < 0.01) &quot;below 0.01&quot; else sprintf(&quot;%.2f&quot;, t_new[k]),&quot;,&quot;                         sum(t_old) / sum(now)))&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="2200" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/18-profiling/fix-anim-1.png" class="stepper-frame active" alt="Measured time per step of the report as a stacked bar; in every round the largest step that was not yet replaced gets a new version (step 1 of 9)"><img src="./images/18-profiling/fix-anim-2.png" class="stepper-frame" alt="Measured time per step of the report as a stacked bar; in every round the largest step that was not yet replaced gets a new version (step 2 of 9)"><img src="./images/18-profiling/fix-anim-3.png" class="stepper-frame" alt="Measured time per step of the report as a stacked bar; in every round the largest step that was not yet replaced gets a new version (step 3 of 9)"><img src="./images/18-profiling/fix-anim-4.png" class="stepper-frame" alt="Measured time per step of the report as a stacked bar; in every round the largest step that was not yet replaced gets a new version (step 4 of 9)"><img src="./images/18-profiling/fix-anim-5.png" class="stepper-frame" alt="Measured time per step of the report as a stacked bar; in every round the largest step that was not yet replaced gets a new version (step 5 of 9)"><img src="./images/18-profiling/fix-anim-6.png" class="stepper-frame" alt="Measured time per step of the report as a stacked bar; in every round the largest step that was not yet replaced gets a new version (step 6 of 9)"><img src="./images/18-profiling/fix-anim-7.png" class="stepper-frame" alt="Measured time per step of the report as a stacked bar; in every round the largest step that was not yet replaced gets a new version (step 7 of 9)"><img src="./images/18-profiling/fix-anim-8.png" class="stepper-frame" alt="Measured time per step of the report as a stacked bar; in every round the largest step that was not yet replaced gets a new version (step 8 of 9)"><img src="./images/18-profiling/fix-anim-9.png" class="stepper-frame" alt="Measured time per step of the report as a stacked bar; in every round the largest step that was not yet replaced gets a new version (step 9 of 9)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="9" value="1" aria-label="Step"><span class="stepper-count">1 / 9</span>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>Before each click ask: which block next, and how much can the total improve at most? Amdahl’s law answers it from the picture.</li>
+<li>After the first fix the ranking changes: a step that was unimportant is now the bottleneck. That is why we measure again after every fix.</li>
+<li>Ask after round 3: would you still do round 4? The gain is a small fraction of a second, once per morning.</li>
+<li>The new bootstrap() gains little compared with the whole report; in some runs it is even slower. The growing vector was ugly but harmless with 4000 elements; nearly all the time is in sample(). A weakness in the code is not automatically a bottleneck.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-spend-two-days-well" class="slide level2"><h2>Group Activity: Spend Two Days Well</h2>
+<div class="activity">
+<p><span class="timer" data-minutes="10"></span> &nbsp; Groups of three: <strong>analyst</strong> (computes), <strong>manager</strong> (asks “is it worth it?”), <strong>reporter</strong> (a pair shares this role).</p>
+<p>A program that draws 365 daily climate maps takes <strong>200 s</strong>. You have <strong>16 working hours</strong> to make it faster.</p>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 7%">
+<col style="width: 31%">
+<col style="width: 34%">
+<col style="width: 10%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Step</th>
+<th style="text-align: left;">Time</th>
+<th style="text-align: left;">What the profile says</th>
+<th style="text-align: left;">Possible fix</th>
+<th style="text-align: left;">Effort</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>read_files()</code></td>
+<td style="text-align: left;">30 s</td>
+<td style="text-align: left;">365 text files</td>
+<td style="text-align: left;">binary files: 6 times faster</td>
+<td style="text-align: left;">4 h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>interpolate()</code></td>
+<td style="text-align: left;">110 s</td>
+<td style="text-align: left;">365 calls, always the same grid</td>
+<td style="text-align: left;">rewrite in C++: 20 times faster</td>
+<td style="text-align: left;">40 h</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>solve_system()</code></td>
+<td style="text-align: left;">40 s</td>
+<td style="text-align: left;">one large linear system</td>
+<td style="text-align: left;">better library: 4 times faster</td>
+<td style="text-align: left;">1 h</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>make_maps()</code></td>
+<td style="text-align: left;">20 s</td>
+<td style="text-align: left;">365 pictures</td>
+<td style="text-align: left;">simpler maps: 10 times faster</td>
+<td style="text-align: left;">8 h</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ol type="1">
+<li>
+<strong>(4 min)</strong> For each fix <strong>alone</strong>, compute the new total time and the overall speedup.</li>
+<li>
+<strong>(3 min)</strong> Choose the fixes for your 16 hours, and their order. New total? New bottleneck?</li>
+<li>
+<strong>(3 min)</strong> The C++ rewrite takes too long. Read the profile again: is there a <strong>cheaper</strong> idea for <code>interpolate()</code>?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li><ol type="1">
+<li>New totals 175, 95.5, 170, 182 s; speedups 1.14, 2.09, 1.18, 1.10. Even an infinitely fast interpolate() gives only 200 / 90 = 2.2.</li>
+</ol></li>
+<li><ol start="2" type="1">
+<li>Order by seconds saved per hour of work: library (30 per hour), binary files (6.25 per hour), maps (2.25 per hour): 13 hours, new total 127 s, speedup 1.57. The bottleneck is interpolate() with 87 percent.</li>
+</ol></li>
+<li><ol start="3" type="1">
+<li>“Always the same grid”: the interpolation weights are the same on all 365 days. Compute them once, store them in a (sparse) matrix, and each day is one matrix product. A better algorithm beats a faster language. This is the key insight of the activity.</li>
+</ol></li>
+<li>The manager’s question: the C++ version saves 104.5 s per run and costs 40 hours, so it pays back after about 1400 runs.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity-with-code" class="slide level2"><h2>Checking the Activity With Code</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;job <- data.frame(row.names = c(&quot;read&quot;, &quot;interpolate&quot;, &quot;solve&quot;, &quot;maps&quot;),&quot;,&quot;                  time = c(30, 110, 40, 20), faster = c(6, 20, 4, 10),&quot;,&quot;                  hours = c(4, 40, 1, 8))&quot;,&quot;job$saved    <- job$time - job$time / job$faster&quot;,&quot;job$speedup  <- 200 / (200 - job$saved)&quot;,&quot;job$per_hour <- job$saved / job$hours&quot;,&quot;job$runs_to_pay_back <- 3600 * job$hours / job$saved&quot;,&quot;round(job[order(-job$per_hour), ], 2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">job</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"read"</span>, <span class="st">"interpolate"</span>, <span class="st">"solve"</span>, <span class="st">"maps"</span><span class="op">)</span>,</span>
+<span>                  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">110</span>, <span class="fl">40</span>, <span class="fl">20</span><span class="op">)</span>, faster <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">20</span>, <span class="fl">4</span>, <span class="fl">10</span><span class="op">)</span>,</span>
+<span>                  hours <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">40</span>, <span class="fl">1</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">job</span><span class="op">$</span><span class="va">saved</span>    <span class="op">&lt;-</span> <span class="va">job</span><span class="op">$</span><span class="va">time</span> <span class="op">-</span> <span class="va">job</span><span class="op">$</span><span class="va">time</span> <span class="op">/</span> <span class="va">job</span><span class="op">$</span><span class="va">faster</span></span>
+<span><span class="va">job</span><span class="op">$</span><span class="va">speedup</span>  <span class="op">&lt;-</span> <span class="fl">200</span> <span class="op">/</span> <span class="op">(</span><span class="fl">200</span> <span class="op">-</span> <span class="va">job</span><span class="op">$</span><span class="va">saved</span><span class="op">)</span></span>
+<span><span class="va">job</span><span class="op">$</span><span class="va">per_hour</span> <span class="op">&lt;-</span> <span class="va">job</span><span class="op">$</span><span class="va">saved</span> <span class="op">/</span> <span class="va">job</span><span class="op">$</span><span class="va">hours</span></span>
+<span><span class="va">job</span><span class="op">$</span><span class="va">runs_to_pay_back</span> <span class="op">&lt;-</span> <span class="fl">3600</span> <span class="op">*</span> <span class="va">job</span><span class="op">$</span><span class="va">hours</span> <span class="op">/</span> <span class="va">job</span><span class="op">$</span><span class="va">saved</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">job</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">job</span><span class="op">$</span><span class="va">per_hour</span><span class="op">)</span>, <span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            time faster hours saved speedup per_hour runs_to_pay_back
+solve         40      4     1  30.0    1.18    30.00              120
+read          30      6     4  25.0    1.14     6.25              576
+interpolate  110     20    40 104.5    2.09     2.61             1378
+maps          20     10     8  18.0    1.10     2.25             1600</code></pre>
+</div>
+</div>
+<ul>
+<li>With 16 hours: <code>solve</code>, <code>read</code> and <code>maps</code>. New total 127 s, overall speedup 1.57.</li>
+<li>Compute the interpolation weights <strong>once</strong>, not 365 times: most of the 110 s disappear without C++.</li>
+</ul>
+<div class="alert">
+<p>Read a profile for the <strong>reason</strong>, not only for the percentage: does a step repeat work?</p>
+</div>
+</section></section><section><section id="memory" class="title-slide slide level1 center"><h1>Memory</h1>
+
+</section><section id="growing-a-vector-copies-everything" class="slide level2"><h2>Growing a Vector Copies Everything</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;grow   <- function(n) { x <- c();         for (i in 1:n) x <- c(x, i^2); x }&quot;,&quot;fill   <- function(n) { x <- numeric(n);  for (i in 1:n) x[i] <- i^2;    x }&quot;,&quot;n <- c(1e4, 2e4, 4e4)&quot;,&quot;seconds <- function(f) sapply(n, function(m)&quot;,&quot;  min(replicate(2, system.time(f(m))[[&quot;elapsed&quot;]])))&quot;,&quot;data.frame(n, grow = seconds(grow), fill = seconds(fill), copied_GB = 4 * n^2 / 1e9)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">grow</span>   <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span> <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">)</span>;         <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">n</span><span class="op">)</span> <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">i</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>; <span class="va">x</span> <span class="op">}</span></span>
+<span><span class="va">fill</span>   <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span> <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">numeric</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>;  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">n</span><span class="op">)</span> <span class="va">x</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">i</span><span class="op">^</span><span class="fl">2</span>;    <span class="va">x</span> <span class="op">}</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1e4</span>, <span class="fl">2e4</span>, <span class="fl">4e4</span><span class="op">)</span></span>
+<span><span class="va">seconds</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">n</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.time.html">system.time</a></span><span class="op">(</span><span class="fu">f</span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="va">n</span>, grow <span class="op">=</span> <span class="fu">seconds</span><span class="op">(</span><span class="va">grow</span><span class="op">)</span>, fill <span class="op">=</span> <span class="fu">seconds</span><span class="op">(</span><span class="va">fill</span><span class="op">)</span>, copied_GB <span class="op">=</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">n</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">1e9</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      n  grow  fill copied_GB
+1 10000 0.117 0.000       0.4
+2 20000 0.463 0.001       1.6
+3 40000 1.884 0.001       6.4</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<code>c(x, value)</code> copies the old vector: <span class="math inline">\(1+2+\dots+n\approx n^2/2\)</span> numbers in total, <span class="math inline">\(O(n^2)\)</span>.</li>
+<li>Twice the length, <strong>four times</strong> the copying: compare <code>grow</code>. <code><a href="https://rdrr.io/r/base/cbind.html">rbind()</a></code> has the same problem.</li>
+</ul>
+<div class="tip">
+<p><strong>Preallocate:</strong> <code>numeric(n)</code>, <code>matrix(0, n, p)</code>, <code>vector("list", n)</code>. For an unknown number of rows, collect the pieces in a list and call <code>do.call(rbind, pieces)</code> once.</p>
+</div>
+<aside class="notes"><ul>
+<li>R softens the related mistake x[i] &lt;- value beyond the end of x: it reserves about 5 percent extra room, so copies are rarer. c(x, value) gets no such help.</li>
+<li>Connect with Lecture 5: this is a loop with n steps whose steps cost O(i), a hidden quadratic algorithm.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="copy-on-modify" class="slide level2"><h2>Copy on Modify</h2>
+<p>Two names can share one object. R copies only when one of them is <strong>changed</strong>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;address <- function(v) { a <- tracemem(v); untracemem(v); a }&quot;,&quot;x <- runif(1e6)&quot;,&quot;y <- x&quot;,&quot;address(y) == address(x)              # one object with two names, no copy&quot;,&quot;y[1] <- 0&quot;,&quot;address(y) == address(x)              # now y has its own copy: 8 MB&quot;,&quot;before <- address(y); y[2] <- 0&quot;,&quot;address(y) == before                  # only one name: changed in place&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">address</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">{</span> <span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tracemem.html">tracemem</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/tracemem.html">untracemem</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>; <span class="va">a</span> <span class="op">}</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">1e6</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">x</span></span>
+<span><span class="fu">address</span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">==</span> <span class="fu">address</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>              <span class="co"># one object with two names, no copy</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">y</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="fu">address</span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">==</span> <span class="fu">address</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>              <span class="co"># now y has its own copy: 8 MB</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">before</span> <span class="op">&lt;-</span> <span class="fu">address</span><span class="op">(</span><span class="va">y</span><span class="op">)</span>; <span class="va">y</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span><span class="fu">address</span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">==</span> <span class="va">before</span>                  <span class="co"># only one name: changed in place</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<ul>
+<li>Functions in R are safe: changing an argument inside never changes the caller’s object.</li>
+<li>In the console, <code>tracemem(x)</code> prints a line whenever <code>x</code> is copied.</li>
+</ul>
+<div class="question">
+<p>Let <code>f &lt;- function(v) { v[1] &lt;- 0; sum(v) }</code>. What happens to <code>x</code> after <code>f(x)</code>?</p>
+</div>
+<aside class="notes"><ul>
+<li>If students run this inside RStudio, the last line may be FALSE: the Environment pane can hold a second reference to y, and then R copies once more.</li>
+<li>x is unchanged. The assignment inside f copies the full vector: for a vector of 1 GB, an extra GB is needed for a moment.</li>
+<li>In Lecture 19 we meet C++, where this protection does not exist: a function can change the caller’s vector.</li>
+<li>The prep question: one copy after y &lt;- x, two after y[1] &lt;- 0.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="vectorize-with-linear-algebra" class="title-slide slide level1 center"><h1>Vectorize With Linear Algebra</h1>
+
+</section><section id="what-vectorization-is-and-is-not" class="slide level2"><h2>What Vectorization Is, and Is Not</h2>
+<p>How many of <span class="math inline">\(10^5\)</span> random points lie in the unit circle?</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6018); u <- runif(1e5, -1, 1); v <- runif(1e5, -1, 1)&quot;,&quot;inside <- function(i) u[i]^2 + v[i]^2 < 1&quot;,&quot;with_loop   <- function() { k <- 0L; for (i in 1:1e5) if (inside(i)) k <- k + 1L; k }&quot;,&quot;with_vapply <- function() sum(vapply(1:1e5, inside, logical(1)))&quot;,&quot;vectorized  <- function() sum(u^2 + v^2 < 1)&quot;,&quot;mark(with_loop(), with_vapply(), vectorized())[, c(&quot;expression&quot;, &quot;median&quot;, &quot;mem_alloc&quot;)]&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6018</span><span class="op">)</span>; <span class="va">u</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">1e5</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>; <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">1e5</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">inside</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="va">u</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">v</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span> <span class="op">&lt;</span> <span class="fl">1</span></span>
+<span><span class="va">with_loop</span>   <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="op">{</span> <span class="va">k</span> <span class="op">&lt;-</span> <span class="fl">0L</span>; <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1e5</span><span class="op">)</span> <span class="kw">if</span> <span class="op">(</span><span class="fu">inside</span><span class="op">(</span><span class="va">i</span><span class="op">)</span><span class="op">)</span> <span class="va">k</span> <span class="op">&lt;-</span> <span class="va">k</span> <span class="op">+</span> <span class="fl">1L</span>; <span class="va">k</span> <span class="op">}</span></span>
+<span><span class="va">with_vapply</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">vapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">1e5</span>, <span class="va">inside</span>, <span class="fu"><a href="https://rdrr.io/r/base/logical.html">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">vectorized</span>  <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">u</span><span class="op">^</span><span class="fl">2</span> <span class="op">+</span> <span class="va">v</span><span class="op">^</span><span class="fl">2</span> <span class="op">&lt;</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://bench.r-lib.org/reference/mark.html">mark</a></span><span class="op">(</span><span class="fu">with_loop</span><span class="op">(</span><span class="op">)</span>, <span class="fu">with_vapply</span><span class="op">(</span><span class="op">)</span>, <span class="fu">vectorized</span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"expression"</span>, <span class="st">"median"</span>, <span class="st">"mem_alloc"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 x 3
+  expression      median mem_alloc
+  &lt;bch:expr&gt;    &lt;bch:tm&gt; &lt;bch:byt&gt;
+1 with_loop()     53.9ms   42.37KB
+2 with_vapply()   68.5ms  390.67KB
+3 vectorized()   817.6us    1.91MB</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>Vectorized</strong> means: one call, and the loop runs in <strong>compiled code</strong> over whole vectors.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/lapply.html">sapply()</a></code>, <code><a href="https://rdrr.io/r/base/lapply.html">vapply()</a></code> and <code><a href="https://rdrr.io/r/base/apply.html">apply()</a></code> still call an R function for <strong>every</strong> element: the code is shorter, the speed is that of a loop.</li>
+<li>The price is <strong>memory</strong>: every intermediate result, such as <code>u^2</code>, is a full vector.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The amount of arithmetic is the same in all three versions. What changes is how often the interpreter has to look up names, check types and call functions.</li>
+<li>A loop is fine when each iteration does a lot of work, or when it runs only a few hundred times.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="from-two-loops-to-one-formula" class="slide level2"><h2>From Two Loops to One Formula</h2>
+<p>All distances between the rows <span class="math inline">\(\mathbf{x}_1,\dots,\mathbf{x}_n\)</span> of a matrix <span class="math inline">\(\mathbf{X}\)</span>. Expand the square:</p>
+<p><span class="math display">\[d_{ij}^2=\|\mathbf{x}_i-\mathbf{x}_j\|^2=\|\mathbf{x}_i\|^2+\|\mathbf{x}_j\|^2-2\,\mathbf{x}_i^\text{T}\mathbf{x}_j\]</span></p>
+<p>With <span class="math inline">\(s_i=\|\mathbf{x}_i\|^2\)</span> this is one line for the <strong>whole matrix</strong>:</p>
+<p><span class="math display">\[\mathbf{D}^{(2)} = \underbrace{\mathbf{s}\mathbf{1}^\text{T}+\mathbf{1}\mathbf{s}^\text{T}}_{\texttt{outer(s, s, "+")}}\;-\;2\underbrace{\mathbf{X}\mathbf{X}^\text{T}}_{\texttt{tcrossprod(X)}}\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;dist_vectorized <- function(X) {&quot;,&quot;  s  <- rowSums(X^2)&quot;,&quot;  D2 <- outer(s, s, &quot;+&quot;) - 2 * tcrossprod(X)&quot;,&quot;  sqrt(pmax(D2, 0))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">dist_vectorized</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">X</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">s</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="va">X</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="va">D2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html">outer</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">s</span>, <span class="st">"+"</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">tcrossprod</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="va">D2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Shapes: <code>X</code> is <span class="math inline">\(n\times p\)</span>, <code>s</code> has length <span class="math inline">\(n\)</span>, and <code>D2</code> is <span class="math inline">\(n\times n\)</span>. <strong>Check the shapes</strong> before you run anything.</li>
+</ul>
+<div class="question">
+<p>The loop needs about <span class="math inline">\(3pn^2\)</span> operations. How many does the formula need? So why is it faster?</p>
+</div>
+<aside class="notes"><ul>
+<li>tcrossprod needs about n^2 p operations (half of a full product, multiplications and additions), so the order is the same: O(n^2 p).</li>
+<li>It is faster because three calls replace n^2 rounds of interpreted code, and because matrix multiplication libraries use the processor cache and its vector instructions well.</li>
+<li>How to discover such formulas: write the entry (i, j), expand it, and look for terms that depend only on i, only on j, or are an inner product.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="same-arithmetic-different-speed" class="slide level2"><h2>Same Arithmetic, Different Speed</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;sizes  <- c(50, 100, 200, 400)&quot;,&quot;median_time <- function(f, Z) as.numeric(mark(f(Z), min_time = 0.2)$median)&quot;,&quot;timing <- sapply(sizes, function(n) {&quot;,&quot;  Z <- matrix(rnorm(n * 5), n)&quot;,&quot;  sapply(list(distances, use_dist, dist_vectorized), median_time, Z = Z)&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">sizes</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">400</span><span class="op">)</span></span>
+<span><span class="va">median_time</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f</span>, <span class="va">Z</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://bench.r-lib.org/reference/mark.html">mark</a></span><span class="op">(</span><span class="fu">f</span><span class="op">(</span><span class="va">Z</span><span class="op">)</span>, min_time <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span><span class="op">$</span><span class="va">median</span><span class="op">)</span></span>
+<span><span class="va">timing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">sizes</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">Z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="fl">5</span><span class="op">)</span>, <span class="va">n</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="va">distances</span>, <span class="va">use_dist</span>, <span class="va">dist_vectorized</span><span class="op">)</span>, <span class="va">median_time</span>, Z <span class="op">=</span> <span class="va">Z</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(4.5, 6, 0.5, 1)); cols <- c(&quot;#e36414&quot;, &quot;#003366&quot;, &quot;#F26BAA&quot;)&quot;,&quot;matplot(sizes, t(timing) * 1000, log = &quot;xy&quot;, type = &quot;b&quot;, pch = 19, lty = 1, lwd = 5, cex = 1.6, col = cols, xaxt = &quot;n&quot;,&quot;,&quot;        yaxt = &quot;n&quot;, xlab = &quot;number of points n&quot;, ylab = &quot;milliseconds (median)&quot;, cex.lab = 1.6)&quot;,&quot;axis(1, at = sizes, cex.axis = 1.5); axis(2, at = 10^(-2:3), labels = c(&quot;0.01&quot;, &quot;0.1&quot;, &quot;1&quot;, &quot;10&quot;, &quot;100&quot;, &quot;1000&quot;), las = 1, cex.axis = 1.4)&quot;,&quot;legend(&quot;topleft&quot;, c(&quot;two R loops&quot;, &quot;dist(), in C&quot;, &quot;linear algebra&quot;), col = cols, lwd = 5, cex = 1.5, bty = &quot;n&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/18-profiling/dist-plot-1.png" class="quarto-figure quarto-figure-center" style="width:65.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>At <span class="math inline">\(n=400\)</span> the formula is about 50 times faster than the loops. The lines are roughly parallel: vectorizing changes the <strong>constant</strong>, not the order <span class="math inline">\(O(n^2)\)</span> (Lecture 5).</li>
+</ul>
+<aside class="notes"><ul>
+<li>With a multithreaded linear algebra library the gap is larger for large p.</li>
+<li>dist() returns only the lower triangle. We convert to a full matrix for a fair comparison, and that costs time.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-price-cancellation" class="slide level2"><h2>The Price: Cancellation</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6018)&quot;,&quot;P <- matrix(rnorm(200 * 3, sd = 0.01), 200) + 1e4      # small cloud, far from the origin&quot;,&quot;s <- rowSums(P^2); D2 <- outer(s, s, &quot;+&quot;) - 2 * tcrossprod(P)&quot;,&quot;data.frame(smallest_square = min(D2), negative = sum(D2 < 0))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6018</span><span class="op">)</span></span>
+<span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">200</span> <span class="op">*</span> <span class="fl">3</span>, sd <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span>, <span class="fl">200</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1e4</span>      <span class="co"># small cloud, far from the origin</span></span>
+<span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="va">P</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>; <span class="va">D2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html">outer</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">s</span>, <span class="st">"+"</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">tcrossprod</a></span><span class="op">(</span><span class="va">P</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>smallest_square <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">D2</span><span class="op">)</span>, negative <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">D2</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  smallest_square negative
+1      -1.192e-07       11</code></pre>
+</div>
+</div>
+<ul>
+<li>We subtract <span class="math inline">\(2\,\mathbf{x}_i^\text{T}\mathbf{x}_j\)</span> from <span class="math inline">\(s_i+s_j\)</span>, both near <span class="math inline">\(6\times10^{8}\)</span> (Lecture 15). <code>pmax(D2, 0)</code> prevents the <code>NaN</code>, not the error.</li>
+<li>Distances do not change when we <strong>shift</strong> all points. So center first:</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;exact <- use_dist(P)&quot;,&quot;rel_error <- function(D) max(abs(D - exact)) / max(exact)&quot;,&quot;Pc <- scale(P, scale = FALSE)                          # subtract the column means&quot;,&quot;c(raw = rel_error(dist_vectorized(P)), centered = rel_error(dist_vectorized(Pc)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">exact</span> <span class="op">&lt;-</span> <span class="fu">use_dist</span><span class="op">(</span><span class="va">P</span><span class="op">)</span></span>
+<span><span class="va">rel_error</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">D</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">D</span> <span class="op">-</span> <span class="va">exact</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">exact</span><span class="op">)</span></span>
+<span><span class="va">Pc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html">scale</a></span><span class="op">(</span><span class="va">P</span>, scale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>                          <span class="co"># subtract the column means</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>raw <span class="op">=</span> <span class="fu">rel_error</span><span class="op">(</span><span class="fu">dist_vectorized</span><span class="op">(</span><span class="va">P</span><span class="op">)</span><span class="op">)</span>, centered <span class="op">=</span> <span class="fu">rel_error</span><span class="op">(</span><span class="fu">dist_vectorized</span><span class="op">(</span><span class="va">Pc</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      raw  centered 
+4.953e-03 9.447e-09 </code></pre>
+</div>
+</div>
+<div class="alert">
+<p>Fast code is a new <strong>algorithm</strong> with its own accuracy. Test it on <strong>difficult</strong> data too.</p>
+</div>
+<aside class="notes"><ul>
+<li>Centering is free (O(np)) and removes the problem unless the cloud itself is much wider than the distances of interest.</li>
+<li>The package version centers the columns and sets the diagonal to zero.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="will-it-fit-in-memory" class="slide level2"><h2>Will It Fit in Memory?</h2>
+<p>The full distance matrix has <span class="math inline">\(n^2\)</span> numbers of 8 bytes:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;n <- 10^(3:6)&quot;,&quot;data.frame(n = format(n, big.mark = &quot;,&quot;, scientific = FALSE),&quot;,&quot;           gigabytes = format(8 * n^2 / 1e9, scientific = FALSE, drop0trailing = TRUE))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="op">(</span><span class="fl">3</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html">format</a></span><span class="op">(</span><span class="va">n</span>, big.mark <span class="op">=</span> <span class="st">","</span>, scientific <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>           gigabytes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html">format</a></span><span class="op">(</span><span class="fl">8</span> <span class="op">*</span> <span class="va">n</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">1e9</span>, scientific <span class="op">=</span> <span class="cn">FALSE</span>, drop0trailing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          n gigabytes
+1     1,000     0.008
+2    10,000       0.8
+3   100,000        80
+4 1,000,000      8000</code></pre>
+</div>
+</div>
+<ul>
+<li>A laptop has 16 to 32 GB. At <span class="math inline">\(n=10^5\)</span> the program usually <strong>fails</strong>: “cannot allocate vector”.</li>
+</ul>
+<div class="question">
+<p>For the report we need only the five nearest neighbors of each point. Do we need all <span class="math inline">\(n^2\)</span> distances in memory <strong>at the same time</strong>?</p>
+</div>
+<div class="fact">
+<p>The formula for one block of rows <span class="math inline">\(B\)</span> is the same: <span class="math inline">\(\;\mathbf{s}_B\mathbf{1}^\text{T}+\mathbf{1}\mathbf{s}^\text{T}-2\,\mathbf{X}_B\mathbf{X}^\text{T}\)</span>. It needs memory for <span class="math inline">\(|B|\times n\)</span> numbers only.</p>
+</div>
+<aside class="notes"><ul>
+<li>Everything still costs O(n^2 p) time. Blocks save memory, not operations.</li>
+<li>Storing a matrix with mostly zeros is a different trick: sparse matrices, Lecture 20.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="work-in-blocks" class="slide level2"><h2>Work in Blocks</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;nearest_blocked <- function(X, block = 500) {&quot;,&quot;  n <- nrow(X); s <- rowSums(X^2); nn <- integer(n)&quot;,&quot;  for (start in seq(1, n, by = block)) {&quot;,&quot;    i  <- start:min(start + block - 1, n)&quot;,&quot;    D2 <- outer(s[i], s, &quot;+&quot;) - 2 * tcrossprod(X[i, , drop = FALSE], X)&quot;,&quot;    D2[cbind(seq_along(i), i)] <- Inf               # a point is not its own neighbor&quot;,&quot;    nn[i] <- max.col(-D2, ties.method = &quot;first&quot;)    # column of the smallest value&quot;,&quot;  }&quot;,&quot;  nn&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">nearest_blocked</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">X</span>, <span class="va">block</span> <span class="op">=</span> <span class="fl">500</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>; <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="va">X</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>; <span class="va">nn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">integer</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">start</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">n</span>, by <span class="op">=</span> <span class="va">block</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">i</span>  <span class="op">&lt;-</span> <span class="va">start</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">start</span> <span class="op">+</span> <span class="va">block</span> <span class="op">-</span> <span class="fl">1</span>, <span class="va">n</span><span class="op">)</span></span>
+<span>    <span class="va">D2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html">outer</a></span><span class="op">(</span><span class="va">s</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">s</span>, <span class="st">"+"</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">tcrossprod</a></span><span class="op">(</span><span class="va">X</span><span class="op">[</span><span class="va">i</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>, <span class="va">X</span><span class="op">)</span></span>
+<span>    <span class="va">D2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">i</span><span class="op">)</span>, <span class="va">i</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">Inf</span>               <span class="co"># a point is not its own neighbor</span></span>
+<span>    <span class="va">nn</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/maxCol.html">max.col</a></span><span class="op">(</span><span class="op">-</span><span class="va">D2</span>, ties.method <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span>    <span class="co"># column of the smallest value</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">nn</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;D <- dist_vectorized(X); diag(D) <- Inf&quot;,&quot;identical(nearest_blocked(X, block = 64), unname(apply(D, 1, which.min)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu">dist_vectorized</span><span class="op">(</span><span class="va">X</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/diag.html">diag</a></span><span class="op">(</span><span class="va">D</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="cn">Inf</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/identical.html">identical</a></span><span class="op">(</span><span class="fu">nearest_blocked</span><span class="op">(</span><span class="va">X</span>, block <span class="op">=</span> <span class="fl">64</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">D</span>, <span class="fl">1</span>, <span class="va">which.min</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<ul>
+<li>Compute a block, keep only what you need (one index per row), let the next block overwrite it.</li>
+<li>
+<code>drop = FALSE</code> keeps a one-row block a matrix. Without it the code fails when the last block has a single row.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Ask for the test cases: block = 1, block larger than n, n not a multiple of the block size.</li>
+<li>The same pattern works for files that are too large to read at once.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="how-large-should-a-block-be" class="slide level2"><h2>How Large Should a Block Be?</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;big     <- matrix(rnorm(4000 * 5), 4000)&quot;,&quot;blocks  <- c(1, 10, 100, 1000, 4000)&quot;,&quot;seconds <- sapply(blocks, function(b)&quot;,&quot;  min(replicate(5, system.time(nearest_blocked(big, b))[[&quot;elapsed&quot;]])))&quot;,&quot;data.frame(block = blocks, seconds, one_block_MB = 8 * blocks * 4000 / 1e6)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">big</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">4000</span> <span class="op">*</span> <span class="fl">5</span><span class="op">)</span>, <span class="fl">4000</span><span class="op">)</span></span>
+<span><span class="va">blocks</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">10</span>, <span class="fl">100</span>, <span class="fl">1000</span>, <span class="fl">4000</span><span class="op">)</span></span>
+<span><span class="va">seconds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">blocks</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/system.time.html">system.time</a></span><span class="op">(</span><span class="fu">nearest_blocked</span><span class="op">(</span><span class="va">big</span>, <span class="va">b</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>block <span class="op">=</span> <span class="va">blocks</span>, <span class="va">seconds</span>, one_block_MB <span class="op">=</span> <span class="fl">8</span> <span class="op">*</span> <span class="va">blocks</span> <span class="op">*</span> <span class="fl">4000</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  block seconds one_block_MB
+1     1   0.491        0.032
+2    10   0.269        0.320
+3   100   0.264        3.200
+4  1000   0.490       32.000
+5  4000   0.747      128.000</code></pre>
+</div>
+</div>
+<ul>
+<li>One row at a time: many interpreted rounds. Everything at once: much memory to move.</li>
+<li>In this run the slowest block size takes 2.8 times as long as the fastest. <strong>Memory</strong> differs by a factor of 4000, so choose for memory.</li>
+</ul>
+<div class="tip">
+<p><strong>Vectorize</strong> inside a block, <strong>loop</strong> over the blocks, <strong>discard</strong> what you do not need.</p>
+</div>
+<aside class="notes"><ul>
+<li>Timings vary from machine to machine, so the best block on this table is not a universal constant. Let students run it on their own laptops.</li>
+<li>Blocks that fit in the processor cache (a few MB) are often the fastest.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-order-of-attack" class="slide level2"><h2>The Order of Attack</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 4%">
+<col style="width: 72%">
+<col style="width: 22%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Typical gain</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>1</strong></td>
+<td style="text-align: left;">Is the result correct, and do I have a slow reference to compare with?</td>
+<td style="text-align: left;">your reputation</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>2</strong></td>
+<td style="text-align: left;">Where is the time? (profile a realistic input)</td>
+<td style="text-align: left;">hours of your life</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>3</strong></td>
+<td style="text-align: left;">Is there a better <strong>algorithm</strong>, or work that is repeated?</td>
+<td style="text-align: left;">unlimited</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>4</strong></td>
+<td style="text-align: left;">Does R or a package already have it in compiled code?</td>
+<td style="text-align: left;">10 to 100 times</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>5</strong></td>
+<td style="text-align: left;">Can I vectorize, preallocate, work in blocks?</td>
+<td style="text-align: left;">10 to 100 times</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>6</strong></td>
+<td style="text-align: left;">Is there still a loop that nothing above can remove? Then C++.</td>
+<td style="text-align: left;">10 to 100 times</td>
+</tr>
+</tbody>
+</table>
+<div class="alert">
+<p>Stop as soon as it is fast enough. An hour of your time is worth many hours of computer time.</p>
+</div>
+<ul>
+<li>Step 6 is the topic of Lecture 19. Notice that it comes <strong>last</strong>.</li>
+</ul></section><section id="explain-it-without-a-computer" class="slide level2"><h2>Explain It Without a Computer</h2>
+<p>Practice for the exams: <strong>closed book, no code</strong>, about 10 minutes.</p>
+<div class="question">
+<p>A program runs for 100 minutes: 70 in <code><a href="https://rdrr.io/r/stats/simulate.html">simulate()</a></code>, 20 in <code>write_results()</code>, 10 in <code>summarize()</code>.</p>
+<ol type="1">
+<li>You make <code><a href="https://rdrr.io/r/stats/simulate.html">simulate()</a></code> seven times faster. What is the new total time and the overall speedup? What is the largest speedup that you could ever get by improving <code><a href="https://rdrr.io/r/stats/simulate.html">simulate()</a></code> alone?</li>
+<li>
+<code>write_results()</code> adds one row at a time to a table with <code><a href="https://rdrr.io/r/base/cbind.html">rbind()</a></code>. Explain why its time grows <strong>quadratically</strong> with the number of rows, and how to repair it.</li>
+<li>
+<code>summarize()</code> needs the nearest neighbor of each of 50,000 points. How much memory does the full distance matrix take? Describe an algorithm that works with 4 GB.</li>
+<li>How would you convince a colleague that your fast version is still <strong>correct</strong>?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li><ol type="1">
+<li>New total 10 + 30 = 40 minutes, speedup 2.5. The limit is 100 / 30 = 3.3.</li>
+</ol></li>
+<li><ol start="2" type="1">
+<li>Row k copies the k - 1 rows before it: 1 + 2 + … + n is about n^2 / 2 row copies. Collect the rows in a list, or preallocate, and bind once.</li>
+</ol></li>
+<li><ol start="3" type="1">
+<li>8 x 50000^2 = 2 x 10^10 bytes = 20 GB. Blocks of 1000 rows: 1000 x 50000 x 8 = 0.4 GB; compute the distances of the block to all points, keep the index of the minimum per row, discard the block.</li>
+</ol></li>
+<li><ol start="4" type="1">
+<li>Keep the slow version as a reference, compare on many small random inputs and on edge cases, with a tolerance; check invariants (symmetry, zero diagonal).</li>
+</ol></li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-scicomp-0.0.18" class="slide level2"><h2>Into the Package: <code>SciComp</code> 0.0.18</h2>
+<div class="checkpoint">
+<p>One function with two implementations moves into <code>R/lec18-distance.R</code>:</p>
+<ul>
+<li><code>pairwise_dist(X, method = c("loop", "vectorized"))</code></li>
+</ul>
+<p>The slow loop stays in the package on purpose: it is the <strong>reference</strong> for the fast version.</p>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;test_that(&quot;both methods agree with each other and with stats::dist&quot;, {&quot;,&quot;  set.seed(18)&quot;,&quot;  for (shift in c(0, 1e4)) {                          # easy and difficult data&quot;,&quot;    X <- matrix(rnorm(60), 20) + shift&quot;,&quot;    slow <- pairwise_dist(X, &quot;loop&quot;)&quot;,&quot;    expect_equal(pairwise_dist(X, &quot;vectorized&quot;), slow, tolerance = 1e-10)&quot;,&quot;    expect_equal(slow, unname(as.matrix(dist(X))))&quot;,&quot;  }&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">test_that</span><span class="op">(</span><span class="st">"both methods agree with each other and with stats::dist"</span>, <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">18</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">shift</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1e4</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span>                          <span class="co"># easy and difficult data</span></span>
+<span>    <span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span>, <span class="fl">20</span><span class="op">)</span> <span class="op">+</span> <span class="va">shift</span></span>
+<span>    <span class="va">slow</span> <span class="op">&lt;-</span> <span class="fu">pairwise_dist</span><span class="op">(</span><span class="va">X</span>, <span class="st">"loop"</span><span class="op">)</span></span>
+<span>    <span class="fu">expect_equal</span><span class="op">(</span><span class="fu">pairwise_dist</span><span class="op">(</span><span class="va">X</span>, <span class="st">"vectorized"</span><span class="op">)</span>, <span class="va">slow</span>, tolerance <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span>
+<span>    <span class="fu">expect_equal</span><span class="op">(</span><span class="va">slow</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/dist.html">dist</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>In Lecture 19 the same function gets a third method, <code>"cpp"</code>, and the same tests will check it.</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb43-2"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-3"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pairwise_dist(X):</span>
+<span id="cb43-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="co">"""All distances between rows: linear algebra instead of two loops."""</span></span>
+<span id="cb43-5"><a aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> X <span class="op">-</span> X.mean(axis<span class="op">=</span><span class="dv">0</span>)                      <span class="co"># centering avoids cancellation</span></span>
+<span id="cb43-6"><a aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> (X<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb43-7"><a aria-hidden="true" tabindex="-1"></a>    D2 <span class="op">=</span> s[:, <span class="va">None</span>] <span class="op">+</span> s[<span class="va">None</span>, :] <span class="op">-</span> <span class="dv">2</span> <span class="op">*</span> X <span class="op">@</span> X.T</span>
+<span id="cb43-8"><a aria-hidden="true" tabindex="-1"></a>    np.fill_diagonal(D2, <span class="dv">0</span>)</span>
+<span id="cb43-9"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.sqrt(np.maximum(D2, <span class="dv">0</span>))</span>
+<span id="cb43-10"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-11"><a aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> np.random.default_rng(<span class="dv">6018</span>).normal(size<span class="op">=</span>(<span class="dv">300</span>, <span class="dv">5</span>)) <span class="op">+</span> <span class="fl">1e4</span></span>
+<span id="cb43-12"><a aria-hidden="true" tabindex="-1"></a>D <span class="op">=</span> pairwise_dist(X)</span>
+<span id="cb43-13"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(D.shape, <span class="bu">abs</span>(D <span class="op">-</span> D.T).<span class="bu">max</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>s[:, None] + s[None, :]</code> is <code>outer(s, s, "+")</code>. NumPy calls this <strong>broadcasting</strong>.</li>
+<li>Tools: <code>%timeit</code> for benchmarks, <code>cProfile</code> for profiles. <code>scipy.spatial.distance.cdist</code> is the compiled version.</li>
+<li>The full script, with blocks and a profile, is <code>python/18-profiling.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>
+<strong>Benchmark</strong> answers “how long?”, <strong>profile</strong> answers “where?”. Never optimize from a guess.</li>
+<li>
+<strong>Amdahl:</strong> the untouched part limits the speedup. After every fix the bottleneck moves.</li>
+<li>Growing objects copies them again and again: <strong>preallocate</strong>. R copies on modify.</li>
+<li>
+<strong>Vectorize</strong> with linear algebra, check the accuracy, and use <strong>blocks</strong> when memory runs out.</li>
+</ul>
+<div class="prep">
+<p><strong>Compiled code with Rcpp (Lecture 19).</strong> Install a C++ compiler (Rtools on Windows, Xcode tools on a Mac; see the <a href="https://mmadoliat.github.io/scicomp-s27/prep.html">prep page</a>) and check that <code>Rcpp::evalCpp("1 + 1")</code> returns 2. Be ready to answer:</p>
+<ol type="1">
+<li>Give an example of a loop that cannot be replaced by a vectorized expression, and say why.</li>
+<li>In C++ the first element of a vector <code>x</code> with <span class="math inline">\(n\)</span> elements is <code>x[0]</code>. What is the last one?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/scicomp-s27/">mmadoliat.github.io/scicomp-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MSSC 6000 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/scicomp-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

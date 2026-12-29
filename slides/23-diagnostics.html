@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MSSC 6000 – Diagnostic Visualization 🔍</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-d696723cb6b06a1bcde26eed0242fee8.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Diagnostic Visualization 🔍 – MSSC 6000">
+<meta property="og:description" content="MSSC 6000 Scientific Computing">
+<meta property="og:site_name" content="MSSC 6000">
+<meta name="twitter:title" content="Diagnostic Visualization 🔍 – MSSC 6000">
+<meta name="twitter:description" content="MSSC 6000 Scientific Computing">
+<meta name="twitter:image" content="https://mmadoliat.github.io/scicomp-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Diagnostic Visualization 🔍</h1>
+  <p class="subtitle">MSSC 6000 Scientific Computing</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MSSC 6000 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-23-diagnostic-visualization" class="title-slide slide level1 center"><h1>Lecture 23: Diagnostic Visualization</h1>
+<h2>
+A plot is evidence: decide the question first
+</h2>
+<h2>
+Convergence traces, scaling plots and residuals
+</h2>
+<h2>
+Random algorithms: show many runs, not one
+</h2>
+<h2>
+Honest axes, honest colors, and a small app
+</h2>
+<aside class="notes"><ul>
+<li>Pacing (one 75-min lecture, Thursday, no quiz): three runs, one number ~7 | convergence traces ~15 | scaling and residual plots ~8 | many runs and the band animation ~13 | group activity and check ~14 | heat map, axes, color, small multiples ~9 | app ~4 | wrap-up ~5.</li>
+<li>If time is short, skip “Three Shapes to Recognize”, the server slide of the app, and “Sensitivity”. “Explain It Without a Computer” is for home.</li>
+<li>All plots today are base R. The ideas do not depend on the package.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="three-runs-one-number" class="slide level2"><h2>Three Runs, One Number</h2>
+<p>Three gradient-descent runs on the same function, 100 iterations each. The minimum is 0.</p>
+<div class="cell" data-layout-align="center" data-original.code="sapply(list(A = run_A, B = run_B, C = run_C), function(r) signif(r$value, 2))">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>A <span class="op">=</span> <span class="va">run_A</span>, B <span class="op">=</span> <span class="va">run_B</span>, C <span class="op">=</span> <span class="va">run_C</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">value</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   A    B    C 
+0.05 0.05 0.05 </code></pre>
+</div>
+</div>
+<div class="question">
+<p>Your advisor asks: “Should we buy more computing time for these runs?” What do you answer, and what would you like to see first?</p>
+</div>
+<ul>
+<li>The final value is a <strong>summary</strong>. It cannot tell a run that is on its way from a run that will never arrive.</li>
+<li>The information existed during the computation. We only have to <strong>record</strong> it and <strong>look</strong> at it.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Let students commit to an answer. Most say “yes” or “it depends on the tolerance”. Few ask for the trace.</li>
+<li>The three runs were tuned so that they end at the same value. That is unusual, but equal-looking final numbers are not.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>choose a plot from the <strong>question</strong> it must answer;</li>
+<li>read a <strong>convergence trace</strong> on a log scale and estimate its rate;</li>
+<li>use <strong>scaling</strong> and <strong>residual</strong> plots to test a prediction;</li>
+<li>compare random algorithms with <strong>distributions over many runs</strong>;</li>
+<li>recognize <strong>misleading axes and colors</strong>, and repair them.</li>
+</ol>
+<div class="alert">
+<p>A diagnostic plot is an experiment: say what you expect to see <strong>before</strong> you draw it.</p>
+</div>
+</section><section id="the-same-three-runs-with-their-traces" class="slide level2"><h2>The Same Three Runs, With Their Traces</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 3), mar = c(5, 5.5, 3, 1))&quot;,&quot;ttl <- c(&quot;A: still going down&quot;, &quot;B: bouncing, slowly going down&quot;, &quot;C: arrived, but not at 0&quot;)&quot;,&quot;for (i in 1:3) {&quot;,&quot;  tr <- list(run_A, run_B, run_C)[[i]]$trace&quot;,&quot;  plot(tr$iter, tr$value, type = &quot;l&quot;, log = &quot;y&quot;, lwd = 5, col = mu[i], ylim = c(0.03, 60), main = ttl[i],&quot;,&quot;       xlab = &quot;iteration&quot;, ylab = &quot;f(x)&quot;, cex.lab = 1.9, cex.axis = 1.6, cex.main = 2)&quot;,&quot;  abline(h = 0.05, lty = 2, lwd = 2, col = &quot;grey50&quot;)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/three-traces-1.png" class="quarto-figure quarto-figure-center" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<strong>A</strong> has a step that is too small. More iterations help, a larger step helps more.</li>
+<li>
+<strong>B</strong> has a step that is almost too large. A smaller step is <strong>faster</strong>.</li>
+<li>
+<strong>C</strong> stopped improving long ago, above the minimum: its gradient is <strong>wrong</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>C: the gradient function has a constant error in the first component, so the algorithm converges to a point where the wrong gradient is zero.</li>
+<li>Ask how one could confirm the diagnosis of C: compare the gradient with finite differences (Lecture 21).</li>
+<li>B: the second coordinate changes sign in every iteration. The value goes down smoothly because f does not see the sign. A plot of x2 would show the bouncing.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="convergence-traces" class="title-slide slide level1 center"><h1>Convergence Traces</h1>
+
+</section><section id="record-first-plot-later" class="slide level2"><h2>Record First, Plot Later</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;grad_descent <- function(f, grad, x0, step = 0.1, momentum = 0, max_iter = 100) {&quot;,&quot;  x <- x0; v <- 0 * x0; value <- f(x0)&quot;,&quot;  for (k in seq_len(max_iter)) {&quot;,&quot;    v <- momentum * v - step * grad(x)&quot;,&quot;    x <- x + v&quot;,&quot;    value[k + 1] <- f(x)                                      # the diagnostic record&quot;,&quot;  }&quot;,&quot;  list(solution = x, value = f(x), evals = max_iter,&quot;,&quot;       trace = data.frame(iter = 0:max_iter, value = value))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">grad_descent</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f</span>, <span class="va">grad</span>, <span class="va">x0</span>, <span class="va">step</span> <span class="op">=</span> <span class="fl">0.1</span>, <span class="va">momentum</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">max_iter</span> <span class="op">=</span> <span class="fl">100</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">x0</span>; <span class="va">v</span> <span class="op">&lt;-</span> <span class="fl">0</span> <span class="op">*</span> <span class="va">x0</span>; <span class="va">value</span> <span class="op">&lt;-</span> <span class="fu">f</span><span class="op">(</span><span class="va">x0</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">max_iter</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">v</span> <span class="op">&lt;-</span> <span class="va">momentum</span> <span class="op">*</span> <span class="va">v</span> <span class="op">-</span> <span class="va">step</span> <span class="op">*</span> <span class="fu">grad</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span>    <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">x</span> <span class="op">+</span> <span class="va">v</span></span>
+<span>    <span class="va">value</span><span class="op">[</span><span class="va">k</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu">f</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>                                      <span class="co"># the diagnostic record</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>solution <span class="op">=</span> <span class="va">x</span>, value <span class="op">=</span> <span class="fu">f</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, evals <span class="op">=</span> <span class="va">max_iter</span>,</span>
+<span>       trace <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="va">max_iter</span>, value <span class="op">=</span> <span class="va">value</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 37%">
+<col style="width: 29%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">Record</th>
+<th style="text-align: left;">Plot</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Does it converge, and how fast?</td>
+<td style="text-align: left;">objective, change, gradient norm</td>
+<td style="text-align: left;">trace, log scale</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">How does the cost grow?</td>
+<td style="text-align: left;">time or operations for several <span class="math inline">\(n\)</span>
+</td>
+<td style="text-align: left;">log-log</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Where is the error?</td>
+<td style="text-align: left;">residual for every point</td>
+<td style="text-align: left;">residual plot</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Is the result luck?</td>
+<td style="text-align: left;">final value for many seeds</td>
+<td style="text-align: left;">quantile band, dots</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes"><ul>
+<li>Recording costs one extra function evaluation per iteration. For expensive functions record every 10th iteration, and say so.</li>
+<li>The momentum version is the one from Lecture 21.</li>
+<li>Choose the plot from the question, not from habit.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="linear-axes-hide-log-axes-show" class="slide level2"><h2>Linear Axes Hide, Log Axes Show</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;steps <- c(0.02, 0.05, 2 / 21)&quot;,&quot;fits <- lapply(steps, function(s) grad_descent(f, g, x0, step = s, max_iter = 120))&quot;,&quot;par(mfrow = c(1, 2), mar = c(5, 5.5, 3, 1))&quot;,&quot;for (lg in c(&quot;&quot;, &quot;y&quot;)) {&quot;,&quot;  plot(NULL, xlim = c(0, 120), ylim = if (lg == &quot;&quot;) c(0, 48) else c(1e-9, 100), log = lg, xlab = &quot;iteration&quot;,&quot;,&quot;       ylab = &quot;f(x)&quot;, main = if (lg == &quot;&quot;) &quot;Linear axis&quot; else &quot;Logarithmic axis&quot;, cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.8)&quot;,&quot;  for (i in 1:3) lines(fits[[i]]$trace, lwd = 5, col = mu[i], lty = c(1, 2, 4)[i])&quot;,&quot;  legend(if (lg == &quot;&quot;) &quot;topright&quot; else &quot;bottomleft&quot;, paste(&quot;step&quot;, round(steps, 3)), col = mu, lty = c(1, 2, 4), lwd = 5, cex = 1.5, bty = &quot;n&quot;)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/linear-log-1.png" class="quarto-figure quarto-figure-center" style="width:76.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<strong>Left:</strong> all runs end at the same height. <strong>Right:</strong> they differ by a factor of 40,000,000.</li>
+<li>On a linear axis we see the <strong>first digits</strong>. On a log axis every decade gets the same space.</li>
+</ul>
+<div class="question">
+<p>On the right all lines become straight after a few iterations. What does the <strong>slope</strong> mean?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: the factor by which the error shrinks per iteration. Next slide.</li>
+<li>A log axis needs positive values. If the optimal value is not 0, plot f(x) minus the optimal value.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="one-function-to-compare-runs" class="slide level2"><h2>One Function to Compare Runs</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;plot_convergence <- function(...) {&quot;,&quot;  runs <- lapply(list(...), function(r) r$trace)&quot;,&quot;  all  <- do.call(rbind, runs)&quot;,&quot;  plot(all, type = &quot;n&quot;, log = &quot;y&quot;)&quot;,&quot;  id <- seq_along(runs)&quot;,&quot;  for (i in id)&quot;,&quot;    lines(runs[[i]], col = i, lty = i, lwd = 4)&quot;,&quot;  legend(&quot;topright&quot;, names(runs),&quot;,&quot;         col = id, lty = id, lwd = 4)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">plot_convergence</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">runs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="va">r</span><span class="op">$</span><span class="va">trace</span><span class="op">)</span></span>
+<span>  <span class="va">all</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">runs</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">all</span>, type <span class="op">=</span> <span class="st">"n"</span>, log <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span></span>
+<span>  <span class="va">id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">runs</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="va">id</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/lines.html">lines</a></span><span class="op">(</span><span class="va">runs</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>, col <span class="op">=</span> <span class="va">i</span>, lty <span class="op">=</span> <span class="va">i</span>, lwd <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/legend.html">legend</a></span><span class="op">(</span><span class="st">"topright"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">runs</span><span class="op">)</span>,</span>
+<span>         col <span class="op">=</span> <span class="va">id</span>, lty <span class="op">=</span> <span class="va">id</span>, lwd <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">plot_convergence</span><span class="op">(</span>plain <span class="op">=</span> <span class="va">plain</span>, momentum <span class="op">=</span> <span class="va">heavy</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li>It needs only <code>trace$iter</code> and <code>trace$value</code>. That is why all our results share these names (Lecture 22).</li>
+</ul>
+</div><div class="column" style="width:44%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;plain <- grad_descent(f, g, x0, step = 2 / 21, max_iter = 80)&quot;,&quot;heavy <- grad_descent(f, g, x0, step = 0.13, momentum = 0.4, max_iter = 80)&quot;,&quot;par(mar = c(5, 5, 1, 1), cex = 1.5, cex.lab = 1.15)&quot;,&quot;plot_convergence(plain = plain, momentum = heavy)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/plot-convergence-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Plain gradient descent uses its best fixed step here, 2/21. Momentum still wins clearly.</li>
+<li>Ask for the slopes: the plain run needs about 11 or 12 iterations per decade, momentum about 3.</li>
+<li>The package version also handles a known optimum (reference) and says how many values it could not draw.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="straight-line-linear-convergence" class="slide level2"><h2>Straight Line = Linear Convergence</h2>
+<p>If every iteration multiplies the error by the same factor <span class="math inline">\(\rho&lt;1\)</span>, then</p>
+<p><span class="math display">\[e_k=C\rho^{\,k}\quad\Longrightarrow\quad \log_{10}e_k=\log_{10}C+k\,\log_{10}\rho .\]</span></p>
+<p>The slope is <span class="math inline">\(\log_{10}\rho\)</span>, so we can <strong>measure</strong> the rate and compare it with theory:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;tr  <- subset(fits[[3]]$trace, iter >= 20)                # skip the first iterations&quot;,&quot;fit <- lm(log10(value) ~ iter, data = tr)&quot;,&quot;kappa <- 20&quot;,&quot;c(measured = 10^coef(fit)[[&quot;iter&quot;]], theory = ((kappa - 1) / (kappa + 1))^2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">tr</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html">subset</a></span><span class="op">(</span><span class="va">fits</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">trace</span>, <span class="va">iter</span> <span class="op">&gt;=</span> <span class="fl">20</span><span class="op">)</span>                <span class="co"># skip the first iterations</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log10</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span> <span class="op">~</span> <span class="va">iter</span>, data <span class="op">=</span> <span class="va">tr</span><span class="op">)</span></span>
+<span><span class="va">kappa</span> <span class="op">&lt;-</span> <span class="fl">20</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>measured <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="st">"iter"</span><span class="op">]</span><span class="op">]</span>, theory <span class="op">=</span> <span class="op">(</span><span class="op">(</span><span class="va">kappa</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">kappa</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>measured   theory 
+  0.8186   0.8186 </code></pre>
+</div>
+</div>
+<ul>
+<li>Theory: for a quadratic with condition number <span class="math inline">\(\kappa\)</span> and the best fixed step, <span class="math inline">\(f\)</span> shrinks by <span class="math inline">\(\left(\frac{\kappa-1}{\kappa+1}\right)^2\)</span>.</li>
+<li>Now we can <strong>predict</strong>: iterations until <span class="math inline">\(f&lt;10^{-12}\)</span>?</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="ceiling((-12 - coef(fit)[[1]]) / coef(fit)[[&quot;iter&quot;]])">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">ceiling</a></span><span class="op">(</span><span class="op">(</span><span class="op">-</span><span class="fl">12</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">[[</span><span class="st">"iter"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 158</code></pre>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>The regression is only used to read the slope. Do not report its standard error: the trace is not a random sample.</li>
+<li>If the measured rate disagrees with the theory, one of three things is wrong: the code, the theory’s assumptions, or the constant kappa.</li>
+<li>For PageRank the theory was: the factor is at most d.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="three-shapes-to-recognize" class="slide level2"><h2>Three Shapes to Recognize</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;bis <- { lo <- 1; hi <- 2; w <- numeric(40); for (k in 1:40) { m <- (lo + hi) / 2; if (m^2 > 2) hi <- m else lo <- m; w[k] <- hi - lo }; w }&quot;,&quot;new <- { x <- 2; e <- numeric(6); for (k in 1:6) { x <- (x + 2 / x) / 2; e[k] <- abs(x - sqrt(2)) }; e[e > 0] }&quot;,&quot;sub <- { x <- 1; e <- numeric(40); for (k in 1:40) { x <- x - 0.1 * 4 * x^3; e[k] <- x^4 }; e }&quot;,&quot;par(mfrow = c(1, 2), mar = c(5, 5.5, 3, 1))&quot;,&quot;for (lg in c(&quot;y&quot;, &quot;xy&quot;)) {&quot;,&quot;  plot(NULL, xlim = c(1, 40), ylim = c(1e-13, 2), log = lg, xlab = &quot;iteration&quot;, ylab = &quot;error&quot;, cex.lab = 1.7,&quot;,&quot;       cex.axis = 1.4, cex.main = 1.8, main = if (lg == &quot;y&quot;) &quot;Log axis for the error only&quot; else &quot;Log axes for both&quot;)&quot;,&quot;  lines(seq_along(sub), sub, lwd = 5, col = mu[2], lty = 2); lines(seq_along(bis), bis, lwd = 5, col = mu[1])&quot;,&quot;  lines(seq_along(new), new, lwd = 5, col = mu[3], lty = 4, type = &quot;b&quot;, pch = 19)&quot;,&quot;  if (lg == &quot;xy&quot;) legend(4.6, 1e-8, c(&quot;gradient, x^4&quot;, &quot;bisection&quot;, &quot;Newton&quot;), col = mu[c(2, 1, 3)], lty = c(2, 1, 4), lwd = 5, cex = 1.4, bty = &quot;n&quot;)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/shapes-1.png" class="quarto-figure quarto-figure-center" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<strong>Straight</strong> on the left: linear convergence (bisection, PageRank, gradient descent on a quadratic).</li>
+<li>
+<strong>Bends down</strong>: faster than linear. Newton doubles the number of correct digits per step.</li>
+<li>
+<strong>Flattens out</strong>: slower than linear, <span class="math inline">\(e_k\approx C/k^{p}\)</span>. It becomes straight on the <strong>right</strong>, with slope <span class="math inline">\(-p\)</span>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Gradient descent on x^4: the curvature vanishes at the minimum, so the steps become tiny. The value behaves like k^(-2): slope -2 on the right.</li>
+<li>Monte Carlo error is also of the third type: slope -1/2 on log-log axes.</li>
+<li>Newton reaches the limit of double precision after five steps, so the curve ends there.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="when-you-do-not-know-the-optimum" class="slide level2"><h2>When You Do Not Know the Optimum</h2>
+<p>Plot something the algorithm <strong>can</strong> compute: the change <span class="math inline">\(\lVert\mathbf{x}_{k+1}-\mathbf{x}_k\rVert\)</span>, the gradient norm, or <span class="math inline">\(f(\mathbf{x}_k)-f_{\text{best}}\)</span> with <span class="math inline">\(f_{\text{best}}\)</span> from a much longer run.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;slow <- grad_descent(f, g, x0, step = 1e-5, max_iter = 1000)&quot;,&quot;c(last_change = 1e-5 * sqrt(sum(g(slow$solution)^2)),&quot;,&quot;  distance_to_minimum = sqrt(sum(slow$solution^2)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">slow</span> <span class="op">&lt;-</span> <span class="fu">grad_descent</span><span class="op">(</span><span class="va">f</span>, <span class="va">g</span>, <span class="va">x0</span>, step <span class="op">=</span> <span class="fl">1e-5</span>, max_iter <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>last_change <span class="op">=</span> <span class="fl">1e-5</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu">g</span><span class="op">(</span><span class="va">slow</span><span class="op">$</span><span class="va">solution</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  distance_to_minimum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">slow</span><span class="op">$</span><span class="va">solution</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        last_change distance_to_minimum 
+          0.0003299           4.2853646 </code></pre>
+</div>
+</div>
+<div class="danger">
+<p>A small <strong>change</strong> is not a small <strong>error</strong>. This run would pass a stopping rule “change below 0.001” at every iteration, and it has hardly moved.</p>
+</div>
+<ul>
+<li>Plot the quantity <strong>in your stopping rule</strong>, with the tolerance as a horizontal line.</li>
+<li>For linear convergence with factor <span class="math inline">\(\rho\)</span> the error is at most <span class="math inline">\(\frac{\rho}{1-\rho}\)</span> times the last change. For PageRank with <span class="math inline">\(d=0.85\)</span>: a factor of 5.7.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The start has distance sqrt(4^2 + 2^2) = 4.47 from the minimum. After 1000 iterations the distance is almost the same.</li>
+<li>The first change is 1e-5 times the gradient norm at the start, 1e-5 x sqrt(16 + 1600) = 0.0004.</li>
+<li>Bound: sum the geometric series of the remaining changes.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-scaling-plot-tests-a-prediction" class="slide level2"><h2>A Scaling Plot Tests a Prediction</h2>
+<p><code><a href="https://rdrr.io/r/stats/dist.html">dist()</a></code> computes <span class="math inline">\(n(n-1)/2\)</span> distances. Prediction: slope 2 on log-log axes (Lecture 5).</p>
+<div class="columns">
+<div class="column" style="width:49%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000); n <- 100 * 2^(0:5)&quot;,&quot;time_ms <- function(k) {&quot;,&quot;  X <- matrix(rnorm(3 * k), k)&quot;,&quot;  s <- system.time(for (r in 1:5) dist(X))&quot;,&quot;  s[[&quot;elapsed&quot;]] / 5 * 1000&quot;,&quot;}&quot;,&quot;ms  <- sapply(n, function(k)&quot;,&quot;  replicate(15, time_ms(k)))&quot;,&quot;med <- apply(ms, 2, median)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6000</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">time_ms</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">3</span> <span class="op">*</span> <span class="va">k</span><span class="op">)</span>, <span class="va">k</span><span class="op">)</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html">system.time</a></span><span class="op">(</span><span class="kw">for</span> <span class="op">(</span><span class="va">r</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/stats/dist.html">dist</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">s</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">5</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">ms</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">n</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fu">time_ms</span><span class="op">(</span><span class="va">k</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">med</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">ms</span>, <span class="fl">2</span>, <span class="va">median</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;coef(lm(log(med) ~ log(n),&quot;,&quot;        subset = n >= 800))[[2]]&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">med</span><span class="op">)</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>,</span>
+<span>        subset <span class="op">=</span> <span class="va">n</span> <span class="op">&gt;=</span> <span class="fl">800</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.018</code></pre>
+</div>
+</div>
+<ul>
+<li>Show <strong>all</strong> timings, not one.</li>
+<li>Fit the slope only for large <span class="math inline">\(n\)</span>: for small <span class="math inline">\(n\)</span> the timer, which counts milliseconds, is too coarse.</li>
+</ul>
+</div><div class="column" style="width:51%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(5, 5.5, 2.5, 1))&quot;,&quot;shown <- pmax(ms, 0.1)&quot;,&quot;matplot(n, t(shown), log = &quot;xy&quot;, type = &quot;p&quot;, pch = 19, cex = 1.1, col = &quot;#A7D5E8&quot;, xlab = &quot;n&quot;, ylab = &quot;time (ms)&quot;,&quot;,&quot;        cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.6, main = &quot;15 timings per size&quot;)&quot;,&quot;lines(n, pmax(med, 0.1), type = &quot;b&quot;, pch = 19, lwd = 4, cex = 1.4, col = &quot;#003366&quot;)&quot;,&quot;lines(n, med[6] * (n / 3200)^2, lwd = 4, lty = 2, col = &quot;#e36414&quot;)&quot;,&quot;legend(&quot;topleft&quot;, c(&quot;one timing&quot;, &quot;median&quot;, &quot;slope 2&quot;), col = c(&quot;#A7D5E8&quot;, &quot;#003366&quot;, &quot;#e36414&quot;), pch = c(19, 19, NA),&quot;,&quot;       lty = c(NA, 1, 2), lwd = 4, cex = 1.5, bty = &quot;n&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/scaling-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>The timer has a resolution of about one millisecond, so the smallest sizes are noise. Timings below 0.1 ms are drawn at 0.1.</li>
+<li>The reference line is anchored at the largest size. A reference line is much easier to judge than a number in the text.</li>
+<li>Common mistake: fit the slope to all points. The noisy points on the left can pull it in either direction.</li>
+<li>The slope changes from run to run, about 1.7 to 2.4 on a busy computer. Values a little above 2 are normal: the result for n = 3200 has 5 million numbers (41 MB) and no longer fits in the cache. Ask whether 2.2 contradicts the prediction. No; a slope of 1 or 3 would.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="residuals-show-where-a-model-fails" class="slide level2"><h2>Residuals Show Where a Model Fails</h2>
+<p>Euler’s method for a cooling cup, <span class="math inline">\(T'=-0.12\,(T-20)\)</span>, <span class="math inline">\(T(0)=90\)</span>, with three step sizes <span class="math inline">\(h\)</span> (minutes).</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;euler <- function(h) { t <- seq(0, 40, by = h); T <- 90; for (i in seq_along(t)[-1]) T[i] <- T[i - 1] - h * 0.12 * (T[i - 1] - 20); data.frame(t, T, res = T - (20 + 70 * exp(-0.12 * t))) }&quot;,&quot;hs <- c(2, 1, 0.5); sol <- lapply(hs, euler)&quot;,&quot;par(mfrow = c(1, 2), mar = c(5, 5.5, 3, 1))&quot;,&quot;curve(20 + 70 * exp(-0.12 * x), 0, 40, lwd = 5, col = &quot;grey60&quot;, xlab = &quot;time (min)&quot;, ylab = &quot;temperature&quot;, cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.8, main = &quot;The solutions&quot;)&quot;,&quot;for (i in 1:3) lines(sol[[i]]$t, sol[[i]]$T, col = mu[i], lwd = 3, lty = c(1, 2, 4)[i])&quot;,&quot;legend(&quot;topright&quot;, c(&quot;exact&quot;, paste(&quot;h =&quot;, hs)), col = c(&quot;grey60&quot;, mu[1:3]), lty = c(1, 1, 2, 4), lwd = 4, cex = 1.5, bty = &quot;n&quot;)&quot;,&quot;plot(NULL, xlim = c(0, 40), ylim = c(-3.6, 0.2), xlab = &quot;time (min)&quot;, ylab = &quot;computed - exact&quot;, cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.8, main = &quot;The residuals&quot;)&quot;,&quot;abline(h = 0, col = &quot;grey60&quot;, lwd = 2)&quot;,&quot;for (i in 1:3) lines(sol[[i]]$t, sol[[i]]$res, col = mu[i], lwd = 5, lty = c(1, 2, 4)[i])&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/euler-1.png" class="quarto-figure quarto-figure-center" style="width:65.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;worst <- sapply(sol, function(s) max(abs(s$res)))              # h = 2, 1, 0.5&quot;,&quot;c(worst = worst, ratio = worst[-1] / worst[-3])&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">worst</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">sol</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">res</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>              <span class="co"># h = 2, 1, 0.5</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>worst <span class="op">=</span> <span class="va">worst</span>, ratio <span class="op">=</span> <span class="va">worst</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="va">worst</span><span class="op">[</span><span class="op">-</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>worst1 worst2 worst3 ratio1 ratio2 
+3.4490 1.6281 0.7923 0.4720 0.4866 </code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>Where:</strong> always negative, and largest around minute 8, not at the end.</li>
+<li>
+<strong>How much:</strong> half the step, about half the error. The method has <strong>order 1</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The left plot is what most papers show. Everything looks fine.</li>
+<li>Statisticians know this from regression: residuals against fitted values. A norm or an RMSE hides the place and the pattern.</li>
+<li>The ratio is a test of the implementation: if a method of order 2 shows a ratio of 1/2, there is a bug.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="one-run-is-an-anecdote" class="title-slide slide level1 center"><h1>One Run Is an Anecdote</h1>
+
+</section><section id="two-seeds-two-conclusions" class="slide level2"><h2>Two Seeds, Two Conclusions</h2>
+<p>Simulated annealing (Lecture 14) on a surface with many valleys. Which <strong>move size</strong> is better?</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;bumpy <- function(x) sum(x^2 + 10 * (1 - cos(2 * pi * x)))        # minimum 0 at the origin&quot;,&quot;anneal <- function(move, cooling = 0.995, temp = 20, max_iter = 1500) {&quot;,&quot;  x <- runif(2, -4, 4); fx <- bumpy(x); best <- fx; trace <- numeric(max_iter)&quot;,&quot;  for (k in seq_len(max_iter)) {&quot;,&quot;    y <- x + rnorm(2, sd = move); fy <- bumpy(y)&quot;,&quot;    if (fy < fx || runif(1) < exp((fx - fy) / temp)) { x <- y; fx <- fy }&quot;,&quot;    best <- min(best, fx); trace[k] <- best; temp <- cooling * temp&quot;,&quot;  }&quot;,&quot;  trace&quot;,&quot;}&quot;,&quot;one <- function(seed, move) { set.seed(seed); anneal(move) }&quot;,&quot;gain  <- sapply(1:20, function(s) log(one(s, 0.35)[1500] / one(s, 0.5)[1500]))&quot;,&quot;seeds <- c(which.min(gain), which.max(gain))&quot;,&quot;axis_y <- function() axis(2, c(0.01, 0.1, 1, 10), c(&quot;0.01&quot;, &quot;0.1&quot;, &quot;1&quot;, &quot;10&quot;), cex.axis = 1.4)&quot;,&quot;par(mfrow = c(1, 2), mar = c(5, 5.5, 3, 1))&quot;,&quot;for (i in 1:2) {&quot;,&quot;  plot(one(seeds[i], 0.35), type = &quot;l&quot;, log = &quot;y&quot;, yaxt = &quot;n&quot;, ylim = c(1e-4, 60), lwd = 5, col = mu[2], xlab = &quot;iteration&quot;, ylab = &quot;best value so far&quot;,&quot;,&quot;       cex.lab = 1.7, cex.axis = 1.5, cex.main = 1.8, main = sprintf(&quot;Seed %d: %s moves win&quot;, seeds[i], c(&quot;small&quot;, &quot;large&quot;)[i])); axis_y()&quot;,&quot;  lines(one(seeds[i], 0.5), lwd = 5, col = mu[1], lty = 2)&quot;,&quot;  legend(&quot;bottomleft&quot;, c(&quot;small moves, sd 0.35&quot;, &quot;large moves, sd 0.5&quot;), col = mu[2:1], lty = 1:2, lwd = 5, cex = 1.5, bty = &quot;n&quot;)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/two-seeds-1.png" class="quarto-figure quarto-figure-center" style="width:74.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Both plots are <strong>correct</strong>. Both are useless as evidence: I looked through 20 seeds to find them.</li>
+<li>With one run per algorithm, the plot shows the <strong>seed</strong>, not the algorithm.</li>
+</ul>
+<div class="question">
+<p>Guess: in how many of the 20 seeds do small moves win?</p>
+</div>
+<aside class="notes"><ul>
+<li>Answer: in 7 of 20. So a careless author has a good chance of publishing the wrong conclusion with a single run.</li>
+<li>Nobody has to cheat for this to happen: people stop looking when the plot agrees with their expectation.</li>
+<li>The seed belongs in the caption, but reporting the seed does not make one run representative.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="from-spaghetti-to-a-quantile-band" class="slide level2"><h2>From Spaghetti to a Quantile Band</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000); large <- replicate(30, anneal(0.5))&quot;,&quot;for (m in c(1, 2, 3, 4, 5, 7, 10, 14, 19, 24, 30, 31)) {&quot;,&quot;  k <- min(m, 30); R <- large[, 1:k, drop = FALSE]; q <- apply(R, 1, quantile, c(0.1, 0.5, 0.9)); it <- 1:1500&quot;,&quot;  layout(matrix(1:2, 1), widths = c(1.9, 1)); par(mar = c(5, 5.5, 3.5, 0.5))&quot;,&quot;  plot(NULL, xlim = c(1, 1500), ylim = c(0.005, 60), log = &quot;y&quot;, yaxt = &quot;n&quot;, xlab = &quot;iteration&quot;, ylab = &quot;best value so far&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.55,&quot;,&quot;       main = if (m == 1) &quot;One run. Is this typical?&quot; else if (m == 31) &quot;Without the single runs: median and 10% to 90% band&quot; else sprintf(&quot;%d runs: median at the end is %.2f&quot;, k, q[2, 1500]))&quot;,&quot;  axis_y()&quot;,&quot;  if (k > 2) polygon(c(it, rev(it)), pmax(c(q[1, ], rev(q[3, ])), 0.004), col = &quot;#A7D5E8&quot;, border = NA)&quot;,&quot;  if (m < 31) matlines(it, R, col = &quot;#00336655&quot;, lty = 1, lwd = 1.5)&quot;,&quot;  if (k > 2) lines(it, q[2, ], lwd = 6, col = &quot;#e36414&quot;) else matlines(it, R, col = &quot;#003366&quot;, lty = 1, lwd = 4)&quot;,&quot;  par(mar = c(5, 1, 3.5, 1))&quot;,&quot;  plot(seq_len(k), pmax(R[1500, ], 0.005), xlim = c(0, 31), ylim = c(0.005, 60), log = &quot;y&quot;, yaxt = &quot;n&quot;, cex = 1.8, pch = ifelse(R[1500, ] < 0.5, 19, 17), col = ifelse(R[1500, ] < 0.5, &quot;#003366&quot;, &quot;#F26BAA&quot;),&quot;,&quot;       xlab = &quot;run&quot;, ylab = &quot;&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.5, main = sprintf(&quot;Final value: %d of %d below 0.5&quot;, sum(R[1500, ] < 0.5), k))&quot;,&quot;  abline(h = 0.5, lty = 2, lwd = 2, col = &quot;grey50&quot;)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1400" style="width:92%">
+<div class="stepper-frames">
+<img src="./images/23-diagnostics/band-anim-1.png" class="stepper-frame active" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 1 of 12)"><img src="./images/23-diagnostics/band-anim-2.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 2 of 12)"><img src="./images/23-diagnostics/band-anim-3.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 3 of 12)"><img src="./images/23-diagnostics/band-anim-4.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 4 of 12)"><img src="./images/23-diagnostics/band-anim-5.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 5 of 12)"><img src="./images/23-diagnostics/band-anim-6.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 6 of 12)"><img src="./images/23-diagnostics/band-anim-7.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 7 of 12)"><img src="./images/23-diagnostics/band-anim-8.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 8 of 12)"><img src="./images/23-diagnostics/band-anim-9.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 9 of 12)"><img src="./images/23-diagnostics/band-anim-10.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 10 of 12)"><img src="./images/23-diagnostics/band-anim-11.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 11 of 12)"><img src="./images/23-diagnostics/band-anim-12.png" class="stepper-frame" alt="Thirty annealing runs accumulate; the median and the 10 to 90 percent band become stable while single runs scatter (step 12 of 12)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="12" value="1" aria-label="Step"><span class="stepper-count">1 / 12</span>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>Before the second click ask: where will the next run end? Nobody can say. After 20 runs, ask again: the band answers.</li>
+<li>Watch the band: its edges jump for the first runs and then hardly move. The single runs scatter as much as before.</li>
+<li>Right panel: most runs find the best valley (dots). Most of the others stay in a neighbor valley, whose bottom has the value 1 (triangles). A mean and a standard deviation would hide these two groups.</li>
+<li>The median and the band are computed separately at every iteration. No single run looks like the median curve.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="compare-distributions-not-champions" class="slide level2"><h2>Compare Distributions, Not Champions</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6001)&quot;,&quot;small <- replicate(30, anneal(0.35))&quot;,&quot;final <- cbind(small = small[1500, ],&quot;,&quot;               large = large[1500, ])&quot;,&quot;stats <- function(v) c(median = median(v),&quot;,&quot;  q90 = quantile(v, 0.9)[[1]],&quot;,&quot;  solved = mean(v < 0.5))&quot;,&quot;round(apply(final, 2, stats), 2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6001</span><span class="op">)</span></span>
+<span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fu">anneal</span><span class="op">(</span><span class="fl">0.35</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">final</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span>small <span class="op">=</span> <span class="va">small</span><span class="op">[</span><span class="fl">1500</span>, <span class="op">]</span>,</span>
+<span>               large <span class="op">=</span> <span class="va">large</span><span class="op">[</span><span class="fl">1500</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html">median</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>,</span>
+<span>  q90 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html">quantile</a></span><span class="op">(</span><span class="va">v</span>, <span class="fl">0.9</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>  solved <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">v</span> <span class="op">&lt;</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">final</span>, <span class="fl">2</span>, <span class="va">stats</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       small large
+median  1.01  0.12
+q90     2.07  0.80
+solved  0.30  0.83</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>Solved</strong>: below 0.5, which is possible only in the best valley. With 95% intervals 0.15 to 0.49 and 0.65 to 0.94, 30 runs are enough for this conclusion.</li>
+<li>Same <strong>budget</strong> for both: 1,500 evaluations.</li>
+</ul>
+</div><div class="column" style="width:52%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;layout(matrix(1:2, 2), heights = c(1.35, 1)); par(mar = c(5, 5.5, 2.5, 1)); it <- 1:1500&quot;,&quot;plot(NULL, xlim = c(1, 1500), ylim = c(0.01, 60), log = &quot;y&quot;, yaxt = &quot;n&quot;, xlab = &quot;iteration&quot;, ylab = &quot;best value so far&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6, main = &quot;Median and 10% to 90% band&quot;); axis_y()&quot;,&quot;for (i in 1:2) {&quot;,&quot;  q <- apply(list(small, large)[[i]], 1, quantile, c(0.1, 0.5, 0.9))&quot;,&quot;  polygon(c(it, rev(it)), pmax(c(q[1, ], rev(q[3, ])), 0.005), col = c(&quot;#e3641433&quot;, &quot;#00336633&quot;)[i], border = NA)&quot;,&quot;  lines(it, q[2, ], lwd = 6, col = mu[2:1][i], lty = i)&quot;,&quot;}&quot;,&quot;legend(&quot;topright&quot;, c(&quot;small moves&quot;, &quot;large moves&quot;), col = mu[2:1], lty = 1:2, lwd = 6, cex = 1.5, bty = &quot;n&quot;)&quot;,&quot;par(mar = c(5, 5.5, 2.5, 1)); set.seed(1)&quot;,&quot;stripchart(as.data.frame(pmax(final, 0.005)), method = &quot;jitter&quot;, jitter = 0.2, pch = c(19, 17), cex = 1.5, col = paste0(mu[2:1], &quot;AA&quot;), log = &quot;x&quot;, xaxt = &quot;n&quot;, xlab = &quot;final value&quot;, cex.lab = 1.6, cex.axis = 1.4, cex.main = 1.6, main = &quot;All 60 final values&quot;)&quot;,&quot;axis(1, c(0.01, 0.1, 1, 10), c(&quot;0.01&quot;, &quot;0.1&quot;, &quot;1&quot;, &quot;10&quot;), cex.axis = 1.4); abline(v = 0.5, lty = 2, lwd = 2, col = &quot;grey50&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/compare-bands-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Compare at equal budgets. If one algorithm needs 10 evaluations per iteration and the other needs one, “per iteration” is not a fair axis.</li>
+<li>The intervals do not overlap. For a closer race 30 runs would not be enough. Ask: how many more runs would you need to halve the width of an interval? About four times as many.</li>
+<li>Why do small moves fail? The valleys are one unit apart, and a move of size 0.35 rarely jumps that far once the temperature is low.</li>
+<li>The table leaves out the best of the 30 runs on purpose. People like to report it, but it says almost nothing about the next run.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="sensitivity-a-map-of-the-tuning-parameters" class="slide level2"><h2>Sensitivity: A Map of the Tuning Parameters</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<p>How many iterations until <span class="math inline">\(f\)</span> is one millionth of its start value? One color per pair (step, momentum).</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;cost <- function(step, momentum) {&quot;,&quot;  r <- grad_descent(f, g, x0, step,&quot;,&quot;                    momentum, 250)&quot;,&quot;  v <- r$trace$value&quot;,&quot;  open <- which(!(v < 1e-6 * v[1]))&quot;,&quot;  k <- max(open)&quot;,&quot;  if (k == 251) NA else k&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">cost</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">step</span>, <span class="va">momentum</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">grad_descent</span><span class="op">(</span><span class="va">f</span>, <span class="va">g</span>, <span class="va">x0</span>, <span class="va">step</span>,</span>
+<span>                    <span class="va">momentum</span>, <span class="fl">250</span><span class="op">)</span></span>
+<span>  <span class="va">v</span> <span class="op">&lt;-</span> <span class="va">r</span><span class="op">$</span><span class="va">trace</span><span class="op">$</span><span class="va">value</span></span>
+<span>  <span class="va">open</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html">which</a></span><span class="op">(</span><span class="op">!</span><span class="op">(</span><span class="va">v</span> <span class="op">&lt;</span> <span class="fl">1e-6</span> <span class="op">*</span> <span class="va">v</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">open</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">k</span> <span class="op">==</span> <span class="fl">251</span><span class="op">)</span> <span class="cn">NA</span> <span class="kw">else</span> <span class="va">k</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>A <strong>valley</strong>, not a point: good settings are neighbors.</li>
+<li>The best corner is next to the cliff. A slightly smaller step is <strong>safer</strong>.</li>
+<li>Dashed line: theory, step <span class="math inline">\(&lt;2(1+\beta)/\kappa\)</span>.</li>
+</ul>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;st <- seq(0.005, 0.2, length.out = 45); mo <- seq(0, 0.95, length.out = 45)&quot;,&quot;Z <- outer(st, mo, Vectorize(cost)); pal <- hcl.colors(64, &quot;viridis&quot;, rev = TRUE)&quot;,&quot;layout(matrix(1:2, 1), widths = c(5.4, 1)); par(mar = c(5, 5.5, 3, 0.5))&quot;,&quot;image(st, mo, log10(Z), col = pal, xlab = &quot;step size&quot;, ylab = expression(&quot;momentum &quot; * beta), cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.7, main = &quot;Iterations needed (grey: not reached)&quot;)&quot;,&quot;u <- par(&quot;usr&quot;); bad <- which(is.na(Z), arr.ind = TRUE); dx <- diff(st)[1] / 2; dy <- diff(mo)[1] / 2&quot;,&quot;rect(st[bad[, 1]] - dx, mo[bad[, 2]] - dy, st[bad[, 1]] + dx, mo[bad[, 2]] + dy, col = &quot;#d0d0d0&quot;, border = NA)&quot;,&quot;lines(0.1 * (1 + mo), mo, lty = 2, lwd = 4, col = &quot;#e36414&quot;); box()&quot;,&quot;w <- which(Z == min(Z, na.rm = TRUE), arr.ind = TRUE)[1, ]; points(st[w[1]], mo[w[2]], pch = 4, cex = 3, lwd = 5, col = &quot;#F26BAA&quot;)&quot;,&quot;par(mar = c(5, 0.5, 3, 4)); r <- range(log10(Z), na.rm = TRUE)&quot;,&quot;image(1, seq(r[1], r[2], length.out = 64), matrix(1:64, 1), col = pal, axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;)&quot;,&quot;tk <- c(20, 50, 100, 200); axis(4, log10(tk), tk, las = 1, cex.axis = 1.4); box()&quot;,&quot;best_set <- c(step = st[w[1]], momentum = mo[w[2]], iterations = min(Z, na.rm = TRUE))&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/heatmap-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>The cross marks the best pair: step 0.134, momentum 0.41, 17 iterations. Theory for momentum gives step 4/(1 + sqrt(20))^2 = 0.134 and momentum 0.40.</li>
+<li>Bottom row of the map: no momentum. The best setting there needs 62 iterations.</li>
+<li>Grey cells must be explained in the title or caption. A missing value is a result too.</li>
+<li>For an expensive algorithm use a coarse grid first, and several seeds per cell if it is random.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-diagnose-five-runs" class="slide level2"><h2>Group Activity: Diagnose Five Runs</h2>
+<div class="columns">
+<div class="column" style="width:54%;">
+<div class="activity">
+<p><span class="timer" data-minutes="10"></span> &nbsp; Groups of three (a pair shares task 1). Five runs on the <strong>same</strong> ridge regression with known optimum; the dot marks the end. The stories:</p>
+<p><strong>converged</strong> and stopped, <strong>step too small</strong>, <strong>diverging</strong>, <strong>wrong gradient</strong>, <strong>stuck local search</strong>.</p>
+<ol type="1">
+<li>
+<strong>Reader:</strong> slope, level, smooth or stairs?</li>
+<li>
+<strong>Detective:</strong> pick the story and the feature that excludes the others.</li>
+<li>
+<strong>Experimenter:</strong> propose <strong>one</strong> cheap experiment that would confirm it.</li>
+</ol>
+<p><strong>Deliverable:</strong> five rows: run, story, evidence, experiment. Which two are hardest to separate?</p>
+</div>
+</div><div class="column" style="width:46%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000); N <- 40; X <- matrix(rnorm(N * 5), N) %*% diag(c(1, 1.3, 0.8, 1.6, 0.6)); y <- X %*% c(2, -1, 0, 1, 3) + rnorm(N)&quot;,&quot;lam <- 0.3&quot;,&quot;ridge  <- function(b) sum((y - X %*% b)^2) / (2 * N) + lam / 2 * sum(b^2)&quot;,&quot;ridge_grad <- function(b) drop(-crossprod(X, y - X %*% b)) / N + lam * b&quot;,&quot;H <- crossprod(X) / N + lam * diag(5); L <- max(eigen(H)$values); b_opt <- solve(H, crossprod(X, y) / N); f_opt <- ridge(b_opt)&quot;,&quot;no_penalty <- function(b) drop(-crossprod(X, y - X %*% b)) / N&quot;,&quot;coarse <- function(b, move = 1, max_iter = 120) { v <- ridge(b); for (k in 1:max_iter) { z <- b; j <- sample(5, 1); z[j] <- z[j] + sample(c(-1, 1), 1) * move; if (ridge(z) < ridge(b)) b <- z; v[k + 1] <- ridge(b) }; data.frame(iter = 0:max_iter, value = v) }&quot;,&quot;b0 <- rep(-2.4, 5)&quot;,&quot;mystery <- list(A = grad_descent(ridge, no_penalty, b0, 1 / L, max_iter = 120)$trace, B = grad_descent(ridge, ridge_grad, b0, 0.015 / L, max_iter = 120)$trace,&quot;,&quot;                C = grad_descent(ridge, ridge_grad, b0, 1.4 / L, max_iter = 26)$trace, D = coarse(b0), E = grad_descent(ridge, ridge_grad, b0, 2.1 / L, max_iter = 40)$trace)&quot;,&quot;par(mfrow = c(2, 3), mar = c(5, 5, 3, 0.5))&quot;,&quot;for (i in 1:5) {&quot;,&quot;  t <- mystery[[i]]; e <- t$value - f_opt&quot;,&quot;  plot(t$iter, e, type = &quot;l&quot;, log = &quot;y&quot;, xlim = c(0, 120), ylim = c(1e-9, 1e5), lwd = 5, col = mu[1], xlab = &quot;iteration&quot;, yaxt = &quot;n&quot;,&quot;,&quot;       ylab = if (i %in% c(1, 4)) &quot;value - optimum&quot; else &quot;&quot;, main = names(mystery)[i], cex.lab = 2.2, cex.axis = 1.8, cex.main = 3)&quot;,&quot;  axis(2, 10^c(-8, -4, 0, 4), c(&quot;1e-8&quot;, &quot;1e-4&quot;, &quot;1&quot;, &quot;1e4&quot;), cex.axis = 1.8)&quot;,&quot;  points(tail(t$iter, 1), tail(e, 1), pch = 19, cex = 3, col = mu[2])&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/activity-plots-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>A: wrong gradient (the ridge penalty is missing). Goes down, passes near the optimum, then climbs to a perfectly flat level: a correct gradient with this step never increases the value.</li>
+<li>B: step too small. Straight line with a tiny slope, no floor.</li>
+<li>C: converged. Straight line down, stopped early with a tiny gap. If it had continued, it would become flat near 1e-15, the level of rounding error.</li>
+<li>D: stuck local search. Stairs, then flat: no neighbor at distance 1 is better.</li>
+<li>E: diverging. Straight line going up: also linear, with a factor larger than 1.</li>
+<li>Hardest: A and D (both flat, far too high). Smooth or stairs decides. Experiments: gradient check for A, larger step for B, smaller step for E, smaller moves for D, nothing or another start for C.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity-with-code" class="slide level2"><h2>Checking the Activity With Code</h2>
+<p>The suspicious one is A. Compare its gradient with finite differences (Lecture 21) at a random point:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;num_grad <- function(f, x, h = 1e-6) sapply(seq_along(x), function(j) {&quot;,&quot;  e <- replace(0 * x, j, h); (f(x + e) - f(x - e)) / (2 * h)&quot;,&quot;})&quot;,&quot;set.seed(1); b <- rnorm(5)&quot;,&quot;c(run_A = max(abs(no_penalty(b) - num_grad(ridge, b))),&quot;,&quot;  run_C = max(abs(ridge_grad(b) - num_grad(ridge, b))))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">num_grad</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">f</span>, <span class="va">x</span>, <span class="va">h</span> <span class="op">=</span> <span class="fl">1e-6</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html">replace</a></span><span class="op">(</span><span class="fl">0</span> <span class="op">*</span> <span class="va">x</span>, <span class="va">j</span>, <span class="va">h</span><span class="op">)</span>; <span class="op">(</span><span class="fu">f</span><span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="va">e</span><span class="op">)</span> <span class="op">-</span> <span class="fu">f</span><span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="va">e</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">h</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>; <span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>run_A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="fu">no_penalty</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="op">-</span> <span class="fu">num_grad</span><span class="op">(</span><span class="va">ridge</span>, <span class="va">b</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  run_C <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="fu">ridge_grad</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="op">-</span> <span class="fu">num_grad</span><span class="op">(</span><span class="va">ridge</span>, <span class="va">b</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    run_A     run_C 
+4.786e-01 4.581e-10 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;sapply(mystery, function(t) {&quot;,&quot;  e <- t$value - f_opt; K <- length(e)&quot;,&quot;  c(final_gap = e[K], early = (e[11] / e[6])^(1/5), late = (e[K] / e[K - 5])^(1/5))&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">mystery</span>, <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">e</span> <span class="op">&lt;-</span> <span class="va">t</span><span class="op">$</span><span class="va">value</span> <span class="op">-</span> <span class="va">f_opt</span>; <span class="va">K</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>final_gap <span class="op">=</span> <span class="va">e</span><span class="op">[</span><span class="va">K</span><span class="op">]</span>, early <span class="op">=</span> <span class="op">(</span><span class="va">e</span><span class="op">[</span><span class="fl">11</span><span class="op">]</span> <span class="op">/</span> <span class="va">e</span><span class="op">[</span><span class="fl">6</span><span class="op">]</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">5</span><span class="op">)</span>, late <span class="op">=</span> <span class="op">(</span><span class="va">e</span><span class="op">[</span><span class="va">K</span><span class="op">]</span> <span class="op">/</span> <span class="va">e</span><span class="op">[</span><span class="va">K</span> <span class="op">-</span> <span class="fl">5</span><span class="op">]</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               A     B         C      D        E
+final_gap 0.9765 4.465 1.265e-09 0.2746 24095.13
+early     0.7658 0.981 4.233e-01 0.9403     1.21
+late      1.0000 0.988 4.246e-01 1.0000     1.21</code></pre>
+</div>
+</div>
+<ul>
+<li>A forgot the <strong>ridge penalty</strong>. A <code>late</code> factor of 1 with a large gap is a <strong>floor</strong>: more time will not help.</li>
+</ul>
+<aside class="notes"><ul>
+<li>early and late are slope estimates over five iterations. For B both are a little below 1, for E both are larger than 1, for C both are the same: a straight line.</li>
+<li>Without the known optimum we could not compute the gap. Then the gradient check is the only way to unmask A.</li>
+<li>The gradient check takes one line and would have saved the whole discussion about A.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="honest-figures" class="title-slide slide level1 center"><h1>Honest Figures</h1>
+
+</section><section id="same-data-two-stories" class="slide level2"><h2>Same Data, Two Stories</h2>
+<p>Three classifiers, 20 test sets of 200 cases each. Simulated: <strong>all three</strong> have a true accuracy of 0.90.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6004); acc <- matrix(rbinom(60, 200, 0.9) / 200, 20, dimnames = list(NULL, c(&quot;M1&quot;, &quot;M2&quot;, &quot;M3&quot;))); m <- colMeans(acc)&quot;,&quot;par(mfrow = c(1, 2), mar = c(4, 6, 3, 1))&quot;,&quot;lim <- c(min(m) - 0.0015, max(m) + 0.0005)&quot;,&quot;b <- barplot(m, ylim = lim, xpd = FALSE, col = mu[c(6, 6, 6)], border = NA, ylab = &quot;accuracy&quot;, cex.lab = 1.7, cex.axis = 1.4, cex.names = 1.8, cex.main = 1.8, main = &quot;Misleading: bars from a cut axis&quot;); box(bty = &quot;l&quot;)&quot;,&quot;stripchart(as.data.frame(acc), vertical = TRUE, method = &quot;jitter&quot;, jitter = 0.12, pch = 19, cex = 1.5, col = &quot;#5aa9c9AA&quot;, ylim = c(0.8, 1), ylab = &quot;accuracy&quot;, cex.lab = 1.7, cex.axis = 1.6, cex.main = 1.8, main = &quot;Honest: every test set and the mean&quot;)&quot;,&quot;segments(1:3 - 0.25, m, 1:3 + 0.25, m, lwd = 7, col = &quot;#e36414&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/honest-axes-1.png" class="quarto-figure quarto-figure-center" style="width:73.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>A <strong>bar</strong> encodes a number by its length, so it must start at 0. For a cut axis use <strong>dots</strong>.</li>
+<li>The spread of the points is the scale on which a difference must be judged.</li>
+</ul>
+<div class="question">
+<p>A log axis has no zero. Is a bar chart on a log axis ever honest?</p>
+</div>
+<aside class="notes"><ul>
+<li>The means are 0.901, 0.901, 0.893. The difference is far smaller than the variation between test sets.</li>
+<li>Bars on a log axis: the length depends on the arbitrary lower limit, so no. Use dots.</li>
+<li>Other checks: units, same range in all panels, aspect ratio, number of runs in the caption.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="color-is-an-axis-too" class="slide level2"><h2>Color Is an Axis Too</h2>
+<p>The same surface (a volcano in Auckland), two color scales, and what is left in a gray print:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;gray_version <- function(col) gray((c(0.2126, 0.7152, 0.0722) %*% (col2rgb(col) / 255)^2.2)^(1 / 2.2))&quot;,&quot;rb <- rainbow(64, end = 0.85); vi <- hcl.colors(64, &quot;viridis&quot;)&quot;,&quot;par(mfrow = c(1, 4), mar = c(1, 1, 3.5, 1))&quot;,&quot;pals <- list(&quot;Rainbow&quot; = rb, &quot;Rainbow in gray&quot; = gray_version(rb), &quot;Viridis&quot; = vi, &quot;Viridis in gray&quot; = gray_version(vi))&quot;,&quot;for (nm in names(pals)) { image(volcano, col = pals[[nm]], axes = FALSE, main = nm, cex.main = 2.3); box() }&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/colors-1.png" class="quarto-figure quarto-figure-center" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<strong>Rainbow</strong>: the brightness goes up and down, so we see <strong>edges that are not in the data</strong>.</li>
+<li>
+<strong>Viridis</strong>: the brightness only increases. It survives gray printing and color blindness.</li>
+<li>Base R: <code>hcl.colors(64, "viridis")</code> for values, <code>palette.colors(4, "Okabe-Ito")</code> for groups.</li>
+</ul>
+<div class="alert">
+<p>For groups use at most five or six colors, and <strong>never color alone</strong>: add line types, symbols or labels.</p>
+</div>
+<aside class="notes"><ul>
+<li>About 8% of men and 0.5% of women of Northern European descent have some red-green deficiency. In a lecture hall with 50 people there is probably somebody.</li>
+<li>For data with a meaningful zero (differences, correlations) use a diverging scale, for example hcl.colors(64, “Blue-Red 3”), centered at zero.</li>
+<li>Today’s plots use navy, orange and pink with different line types for this reason.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="small-multiples-same-axes-one-change" class="slide level2"><h2>Small Multiples: Same Axes, One Change</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(2, 4), mar = c(2.5, 3, 2.5, 0.5), cex.main = 2, cex.axis = 1.4)&quot;,&quot;for (s in c(0.01, 0.03, 0.05, 0.07, 0.09, 0.095, 0.1, 0.105)) {&quot;,&quot;  tr <- grad_descent(f, g, x0, step = s, max_iter = 60)$trace&quot;,&quot;  plot(tr, type = &quot;l&quot;, log = &quot;y&quot;, ylim = c(1e-6, 1e6), lwd = 5, main = paste(&quot;step&quot;, s))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">3</span>, <span class="fl">2.5</span>, <span class="fl">0.5</span><span class="op">)</span>, cex.main <span class="op">=</span> <span class="fl">2</span>, cex.axis <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">s</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.03</span>, <span class="fl">0.05</span>, <span class="fl">0.07</span>, <span class="fl">0.09</span>, <span class="fl">0.095</span>, <span class="fl">0.1</span>, <span class="fl">0.105</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">tr</span> <span class="op">&lt;-</span> <span class="fu">grad_descent</span><span class="op">(</span><span class="va">f</span>, <span class="va">g</span>, <span class="va">x0</span>, step <span class="op">=</span> <span class="va">s</span>, max_iter <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">$</span><span class="va">trace</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">tr</span>, type <span class="op">=</span> <span class="st">"l"</span>, log <span class="op">=</span> <span class="st">"y"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1e-6</span>, <span class="fl">1e6</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">5</span>, main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"step"</span>, <span class="va">s</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/23-diagnostics/small-multiples-1.png" class="quarto-figure quarto-figure-center" style="width:68.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The eye compares <strong>positions</strong>, so all panels need the <strong>same axes</strong>.</li>
+<li>One glance finds the best step and the cliff at 0.1. Eight separate figures would not show it.</li>
+</ul>
+<aside class="notes"><ul>
+<li>This is one horizontal slice (momentum 0) through the heat map.</li>
+<li>In ggplot2: facet_wrap(~ step). Free scales are the default mistake: they make every panel look alike.</li>
+<li>At step 0.1 = 2/kappa the second coordinate jumps between +2 and -2 forever: the value stays at 40.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-small-app-to-explore" class="slide level2"><h2>A Small App to Explore</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;library(shiny)&quot;,&quot;ui <- fluidPage(&quot;,&quot;  sliderInput(&quot;step&quot;, &quot;Step size&quot;,&quot;,&quot;              0.005, 0.25, 0.05),&quot;,&quot;  sliderInput(&quot;momentum&quot;, &quot;Momentum&quot;,&quot;,&quot;              0, 0.95, 0),&quot;,&quot;  sliderInput(&quot;kappa&quot;, &quot;Condition number&quot;,&quot;,&quot;              1, 100, 20),&quot;,&quot;  textOutput(&quot;verdict&quot;),&quot;,&quot;  plotOutput(&quot;trace&quot;))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/">shiny</a></span><span class="op">)</span></span>
+<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html">fluidPage</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sliderInput.html">sliderInput</a></span><span class="op">(</span><span class="st">"step"</span>, <span class="st">"Step size"</span>,</span>
+<span>              <span class="fl">0.005</span>, <span class="fl">0.25</span>, <span class="fl">0.05</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sliderInput.html">sliderInput</a></span><span class="op">(</span><span class="st">"momentum"</span>, <span class="st">"Momentum"</span>,</span>
+<span>              <span class="fl">0</span>, <span class="fl">0.95</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sliderInput.html">sliderInput</a></span><span class="op">(</span><span class="st">"kappa"</span>, <span class="st">"Condition number"</span>,</span>
+<span>              <span class="fl">1</span>, <span class="fl">100</span>, <span class="fl">20</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/textOutput.html">textOutput</a></span><span class="op">(</span><span class="st">"verdict"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html">plotOutput</a></span><span class="op">(</span><span class="st">"trace"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The <strong>user interface</strong> only declares inputs and outputs.</li>
+<li>Start the full version from the package: <code>SciComp::launch_app("gradient")</code>.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="images/23-diagnostics/gradient-app.png" style="width:88.0%" alt="Shiny app with sliders for step size, momentum, condition number and iterations, a path plot and a trace plot"></p>
+<figcaption>Screenshot of the app in <code>inst/shiny/gradient</code></figcaption></figure>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Live demo, two minutes: set the condition number to 100 and ask a student to find a step size that converges. Then add momentum.</li>
+<li>Exploration generates a hypothesis. The evidence is the heat map or the small multiples, because they can be reproduced.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-server-is-a-function-so-test-it" class="slide level2"><h2>The Server Is a Function, So Test It</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;server <- function(input, output, session) {&quot;,&quot;  run <- reactive({&quot;,&quot;    grad <- function(x) c(x[1], input$kappa * x[2])&quot;,&quot;    f    <- function(x) sum(x * grad(x)) / 2&quot;,&quot;    grad_descent(f, grad, c(4, 2), input$step, input$momentum)&quot;,&quot;  })&quot;,&quot;  output$trace   <- renderPlot(plot(run()$trace, type = &quot;l&quot;, log = &quot;y&quot;))&quot;,&quot;  output$verdict <- renderText(if (run()$value > 50) &quot;diverging&quot; else &quot;fine&quot;)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>    <span class="va">grad</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">input</span><span class="op">$</span><span class="va">kappa</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="va">f</span>    <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">x</span> <span class="op">*</span> <span class="fu">grad</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>    <span class="fu">grad_descent</span><span class="op">(</span><span class="va">f</span>, <span class="va">grad</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">2</span><span class="op">)</span>, <span class="va">input</span><span class="op">$</span><span class="va">step</span>, <span class="va">input</span><span class="op">$</span><span class="va">momentum</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">trace</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html">renderPlot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="fu">run</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">trace</span>, type <span class="op">=</span> <span class="st">"l"</span>, log <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">verdict</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPrint.html">renderText</a></span><span class="op">(</span><span class="kw">if</span> <span class="op">(</span><span class="fu">run</span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">value</span> <span class="op">&gt;</span> <span class="fl">50</span><span class="op">)</span> <span class="st">"diverging"</span> <span class="kw">else</span> <span class="st">"fine"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code><a href="https://rdrr.io/pkg/shiny/man/reactive.html">reactive()</a></code> stores the result; both outputs use it, and it is recomputed only when a slider moves.</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;testServer(server, {&quot;,&quot;  session$setInputs(step = 0.05, momentum = 0, kappa = 20); print(output$verdict)&quot;,&quot;  session$setInputs(step = 0.12);                           print(output$verdict)&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/testServer.html">testServer</a></span><span class="op">(</span><span class="va">server</span>, <span class="op">{</span></span>
+<span>  <span class="va">session</span><span class="op">$</span><span class="fu">setInputs</span><span class="op">(</span>step <span class="op">=</span> <span class="fl">0.05</span>, momentum <span class="op">=</span> <span class="fl">0</span>, kappa <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">output</span><span class="op">$</span><span class="va">verdict</span><span class="op">)</span></span>
+<span>  <span class="va">session</span><span class="op">$</span><span class="fu">setInputs</span><span class="op">(</span>step <span class="op">=</span> <span class="fl">0.12</span><span class="op">)</span>;                           <span class="fu"><a href="https://rdrr.io/r/base/print.html">print</a></span><span class="op">(</span><span class="va">output</span><span class="op">$</span><span class="va">verdict</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "fine"</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "diverging"</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<code><a href="https://rdrr.io/pkg/shiny/man/testServer.html">testServer()</a></code> moves the sliders <strong>without a browser</strong>; <code>shinyApp(ui, server)</code> opens the app in one.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The start value of f is (16 + 20 x 4)/2 = 48, so “larger than 50” means worse than the start for kappa = 20.</li>
+<li>Shiny is in Suggests, not in Imports: the package works without it, and launch_app() checks.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="explain-it-without-a-computer" class="slide level2"><h2>Explain It Without a Computer</h2>
+<p>Practice for the exams: <strong>closed book, no code</strong>, about 10 minutes.</p>
+<div class="question">
+<p>Two random search algorithms place 12 sensors in a building. <strong>P</strong> tries few layouts, but each try is expensive. <strong>Q</strong> tries many cheap ones. A report shows one curve per algorithm, “best coverage against iteration”, on a vertical axis from 91% to 94%, and concludes that Q is better.</p>
+<ol type="1">
+<li>Name three reasons why this figure does <strong>not</strong> support the conclusion.</li>
+<li>Sketch a figure that would. Label both axes, say how many runs you need and what the band means.</li>
+<li>The error of a third, deterministic method is 1, 0.3, 0.09, 0.027 after 0, 1, 2, 3 iterations. Sketch its trace on a log axis. When is the error below <span class="math inline">\(10^{-6}\)</span>?</li>
+<li>Its trace becomes flat at 0.02. Give two explanations and one experiment for each.</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>Item 1: one run each; iterations are not equal budgets; the cut axis exaggerates; no final distribution; the start may differ.</li>
+<li>Item 3: straight line with factor 0.3. We need 0.3^k &lt; 1e-6, so k &gt; 6 / 0.523 = 11.5, k = 12.</li>
+<li>Item 4: wrong gradient or formula (check with finite differences); tolerance or rounding in a subproblem (tighten it and see if the floor moves); stuck in a local optimum (restart).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-scicomp-0.0.23" class="slide level2"><h2>Into the Package: <code>SciComp</code> 0.0.23</h2>
+<div class="checkpoint">
+<p>Two functions in <code>R/lec23-diagnostics.R</code> and one app in <code>inst/shiny/gradient/</code>:</p>
+<ul>
+<li>
+<code>plot_convergence(..., log = TRUE, reference = 0)</code> compares the traces of several results</li>
+<li>
+<code>launch_app("gradient")</code> starts the explorer; <code>shiny</code> is only a <strong>suggested</strong> package</li>
+</ul>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">slow</span> <span class="op">&lt;-</span> <span class="fu">grad_descent</span><span class="op">(</span><span class="va">f</span>, <span class="va">g</span>, <span class="va">x0</span>, step <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span></span>
+<span><span class="va">fast</span> <span class="op">&lt;-</span> <span class="fu">grad_descent</span><span class="op">(</span><span class="va">f</span>, <span class="va">g</span>, <span class="va">x0</span>, step <span class="op">=</span> <span class="fl">0.09</span>, momentum <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
+<span><span class="fu">plot_convergence</span><span class="op">(</span>slow <span class="op">=</span> <span class="va">slow</span>, fast <span class="op">=</span> <span class="va">fast</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;test_that(&quot;values that cannot be drawn are reported, not hidden&quot;, {&quot;,&quot;  bad <- data.frame(iter = 1:4, value = c(1, 0, -1, Inf))&quot;,&quot;  expect_message(plot_convergence(bad), &quot;3 non-positive or non-finite&quot;)&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">test_that</span><span class="op">(</span><span class="st">"values that cannot be drawn are reported, not hidden"</span>, <span class="op">{</span></span>
+<span>  <span class="va">bad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="op">-</span><span class="fl">1</span>, <span class="cn">Inf</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">expect_message</span><span class="op">(</span><span class="fu">plot_convergence</span><span class="op">(</span><span class="va">bad</span><span class="op">)</span>, <span class="st">"3 non-positive or non-finite"</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>It works for <strong>every</strong> algorithm of the course, because all results have the same <code>trace</code> (Lecture 22).</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> quantile_band(runs, probs<span class="op">=</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>)):</span>
+<span id="cb32-2"><a aria-hidden="true" tabindex="-1"></a>    <span class="co">"""runs: one row per run, one column per iteration. Returns one row per quantile."""</span></span>
+<span id="cb32-3"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.quantile(np.asarray(runs), probs, axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb32-4"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-5"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> convergence_rate(value, skip<span class="op">=</span><span class="dv">20</span>):</span>
+<span id="cb32-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Factor per iteration, from the slope of log10(value)."""</span></span>
+<span id="cb32-7"><a aria-hidden="true" tabindex="-1"></a>    value <span class="op">=</span> np.asarray(value, dtype<span class="op">=</span><span class="bu">float</span>)</span>
+<span id="cb32-8"><a aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> np.arange(<span class="bu">len</span>(value))[skip:]</span>
+<span id="cb32-9"><a aria-hidden="true" tabindex="-1"></a>    slope, _ <span class="op">=</span> np.polyfit(k, np.log10(value[skip:]), <span class="dv">1</span>)</span>
+<span id="cb32-10"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">10</span> <span class="op">**</span> slope</span>
+<span id="cb32-11"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-12"><a aria-hidden="true" tabindex="-1"></a><span class="co"># with matplotlib:</span></span>
+<span id="cb32-13"><a aria-hidden="true" tabindex="-1"></a><span class="co"># ax.fill_between(k, band[0], band[2], alpha=0.3); ax.plot(k, band[1]); ax.set_yscale("log")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>np.quantile(..., axis=0)</code> is <code>apply(R, 1, quantile, probs)</code> with runs in rows instead of columns.</li>
+<li>The full script, with annealing runs and a text version of the band, is <code>python/23-diagnostics.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>Record a <strong>trace</strong> in every algorithm. The final value alone cannot tell success from failure.</li>
+<li>
+<strong>Log axis</strong>: straight line = linear convergence, slope = rate. A floor above rounding error means a bug or a trap.</li>
+<li>
+<strong>Scaling and residual</strong> plots test a prediction. Draw the prediction into the plot.</li>
+<li>Random algorithms: <strong>many runs</strong>, median and band, equal budgets. Never the best run only.</li>
+<li>Same axes, no cut bars, one ordered color scale, never color alone.</li>
+</ul>
+<div class="prep">
+<p><strong>Neural networks: forward propagation (Lecture 24).</strong> Read the pages linked on the <a href="https://mmadoliat.github.io/scicomp-s27/prep.html">prep page</a> and be ready to answer:</p>
+<ol type="1">
+<li>A neuron has weights <span class="math inline">\(w=(2,-1)\)</span>, bias <span class="math inline">\(-1\)</span> and the activation <span class="math inline">\(\max(0,z)\)</span>. What is its output for <span class="math inline">\(x=(3,1)\)</span> and for <span class="math inline">\(x=(1,2)\)</span>?</li>
+<li>
+<span class="math inline">\(X\)</span> is a <span class="math inline">\(50\times4\)</span> matrix (50 cases) and <span class="math inline">\(W\)</span> is <span class="math inline">\(4\times3\)</span>. What is the shape of <span class="math inline">\(XW\)</span>, and what does one row of it belong to?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/scicomp-s27/">mmadoliat.github.io/scicomp-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MSSC 6000 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/scicomp-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

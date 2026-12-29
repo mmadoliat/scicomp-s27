@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MSSC 6000 – Comprehensive Review 🧭</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-d696723cb6b06a1bcde26eed0242fee8.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Comprehensive Review 🧭 – MSSC 6000">
+<meta property="og:description" content="MSSC 6000 Scientific Computing">
+<meta property="og:site_name" content="MSSC 6000">
+<meta name="twitter:title" content="Comprehensive Review 🧭 – MSSC 6000">
+<meta name="twitter:description" content="MSSC 6000 Scientific Computing">
+<meta name="twitter:image" content="https://mmadoliat.github.io/scicomp-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Comprehensive Review 🧭</h1>
+  <p class="subtitle">MSSC 6000 Scientific Computing</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MSSC 6000 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="comprehensive-review" class="title-slide slide level1 center"><h1>Comprehensive Review</h1>
+<h2>
+One map of the course, from problem to validation
+</h2>
+<h2>
+How to answer an algorithm-design question on paper
+</h2>
+<h2>
+One new problem attacked by three methods
+</h2>
+<h2>
+Numbers, speed and networks, then ten practice questions
+</h2>
+<aside class="notes"><ul>
+<li>This deck is for self-study before the final exam and the comprehensive exam. It also works as a 75-minute review session: map and method table ~12 | template and ship problem ~28 | numerical, performance, network slides ~15 | practice questions in groups ~20.</li>
+<li>In a review session let the students choose the practice questions. They know better than we do what they are afraid of.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="how-to-use-this-deck" class="slide level2"><h2>How to Use This Deck</h2>
+<p>The exams are <strong>closed book and on paper</strong>. Nobody can run code there, so practice without a computer:</p>
+<ol type="1">
+<li>
+<strong>Map (10 min):</strong> look at the next slide, cover the columns on the right, and say them aloud.</li>
+<li>
+<strong>Ship problem (45 min):</strong> stop after the problem statement and write your own answer first. Then compare.</li>
+<li>
+<strong>Practice questions (60 min):</strong> answer in full sentences, with a small example of your own.</li>
+<li>
+<strong>Repair:</strong> for every question you missed, return to <strong>one</strong> lecture and redo its “Explain It Without a Computer” slide.</li>
+</ol>
+<div class="alert">
+<p>Your reader grades what is on the paper. An algorithm that is explained clearly, with a small example and an honest statement of its weakness, is worth more than a clever one that nobody can follow.</p>
+</div>
+<aside class="notes"><ul>
+<li>Ask how they studied for the midterm and what did not work. Rereading slides feels productive and is not; writing an answer from an empty page is.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-course-on-one-page" class="slide level2"><h2>The Course on One Page</h2>
+<div class="small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 16%">
+<col style="width: 17%">
+<col style="width: 23%">
+<col style="width: 17%">
+<col style="width: 18%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Lec.</th>
+<th style="text-align: left;">Problem</th>
+<th style="text-align: left;">Representation</th>
+<th style="text-align: left;">Algorithm and cost</th>
+<th style="text-align: left;">Implementation trap</th>
+<th style="text-align: left;">Validation</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">any finite search</td>
+<td style="text-align: left;">subsets <span class="math inline">\(2^n\)</span>, orders <span class="math inline">\(n!\)</span>
+</td>
+<td style="text-align: left;"><strong>brute force</strong></td>
+<td style="text-align: left;">off-by-one masks</td>
+<td style="text-align: left;">it <strong>is</strong> the oracle</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">intervals, coloring</td>
+<td style="text-align: left;">sorted list</td>
+<td style="text-align: left;">
+<strong>greedy</strong>, <span class="math inline">\(O(n\log n)\)</span>
+</td>
+<td style="text-align: left;">ties, <code>&gt;</code> or <code>&gt;=</code>
+</td>
+<td style="text-align: left;">exchange proof, oracle</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">sorting, closest pair</td>
+<td style="text-align: left;">two halves</td>
+<td style="text-align: left;">
+<strong>divide and conquer</strong>, <span class="math inline">\(O(n\log n)\)</span>
+</td>
+<td style="text-align: left;">base case, the strip</td>
+<td style="text-align: left;">compare with <code><a href="https://rdrr.io/r/base/sort.html">sort()</a></code>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">9-10</td>
+<td style="text-align: left;">coins, knapsack</td>
+<td style="text-align: left;">table of subproblems</td>
+<td style="text-align: left;">
+<strong>dynamic programming</strong>, <span class="math inline">\(O(nW)\)</span>
+</td>
+<td style="text-align: left;">index 0 is row 1</td>
+<td style="text-align: left;">oracle, traceback</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">11-12</td>
+<td style="text-align: left;">queens, knapsack</td>
+<td style="text-align: left;">tree of partial solutions</td>
+<td style="text-align: left;">
+<strong>backtracking</strong>, with bounds</td>
+<td style="text-align: left;">an invalid bound</td>
+<td style="text-align: left;">same without pruning</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">13-14</td>
+<td style="text-align: left;">tours, assignments</td>
+<td style="text-align: left;">state and tweak</td>
+<td style="text-align: left;"><strong>hill climbing, annealing</strong></td>
+<td style="text-align: left;">losing the best state</td>
+<td style="text-align: left;">many seeds, bounds</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">15-16</td>
+<td style="text-align: left;">sums, <span class="math inline">\(\mathbf{A}\mathbf{x}=\mathbf{b}\)</span>
+</td>
+<td style="text-align: left;">binary floating point</td>
+<td style="text-align: left;">
+<strong>Kahan, Welford</strong>, stable forms</td>
+<td style="text-align: left;">cancellation, <code>==</code>
+</td>
+<td style="text-align: left;">residual, condition no.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">18-19</td>
+<td style="text-align: left;">slow, correct code</td>
+<td style="text-align: left;">matrices, C++</td>
+<td style="text-align: left;">same order, smaller constant</td>
+<td style="text-align: left;">no profiling</td>
+<td style="text-align: left;">same as slow code</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">20</td>
+<td style="text-align: left;">PageRank</td>
+<td style="text-align: left;">sparse matrix</td>
+<td style="text-align: left;">
+<strong>power iteration</strong>, <span class="math inline">\(O(\text{nnz})\)</span> a step</td>
+<td style="text-align: left;">dangling pages</td>
+<td style="text-align: left;">sums to 1, residual</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">21</td>
+<td style="text-align: left;">smooth minimization</td>
+<td style="text-align: left;">vector in <span class="math inline">\(\mathbb{R}^p\)</span>
+</td>
+<td style="text-align: left;">
+<strong>gradient descent</strong>, momentum</td>
+<td style="text-align: left;">step size</td>
+<td style="text-align: left;">numerical gradient</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">24-27</td>
+<td style="text-align: left;">classification</td>
+<td style="text-align: left;">weight matrices</td>
+<td style="text-align: left;">
+<strong>forward, backprop</strong>, batches</td>
+<td style="text-align: left;">shapes, overflow</td>
+<td style="text-align: left;">gradient check</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">28</td>
+<td style="text-align: left;">rare events</td>
+<td style="text-align: left;">scores</td>
+<td style="text-align: left;">
+<strong>PR curve</strong>, cost threshold</td>
+<td style="text-align: left;">leakage</td>
+<td style="text-align: left;">test set once, intervals</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>Tools for <strong>every</strong> row: projects, tests, Git and timing (Lectures 1 to 5), packages and plots (22, 23).</li>
+</ul>
+<aside class="notes"><ul>
+<li>Read one row aloud as a sentence: “For interval scheduling we represent the jobs as a sorted list, a greedy rule solves it in n log n, ties are the trap, and we validate with an exchange argument and an oracle.”</li>
+<li>Good warm-up: cover one column and let the group fill it in.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="which-structure-suggests-which-method" class="slide level2"><h2>Which Structure Suggests Which Method?</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 34%">
+<col style="width: 23%">
+<col style="width: 42%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">What you see in the problem</th>
+<th style="text-align: left;">First idea</th>
+<th style="text-align: left;">Ask yourself</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">
+<span class="math inline">\(n\le 20\)</span>, any structure</td>
+<td style="text-align: left;">brute force</td>
+<td style="text-align: left;">How many candidates, and how long for each?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A local choice that never hurts later</td>
+<td style="text-align: left;">greedy</td>
+<td style="text-align: left;">Can I exchange it into any optimal solution?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Independent parts that are easy to combine</td>
+<td style="text-align: left;">divide and conquer</td>
+<td style="text-align: left;">What does the merge step cost?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">The same subproblem appears again and again</td>
+<td style="text-align: left;">dynamic programming</td>
+<td style="text-align: left;">Which few numbers summarize the past?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Many constraints, small <span class="math inline">\(n\)</span>
+</td>
+<td style="text-align: left;">backtracking</td>
+<td style="text-align: left;">Which partial solutions are already hopeless?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">… and an objective to optimize</td>
+<td style="text-align: left;">branch and bound</td>
+<td style="text-align: left;">What is an optimistic bound?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Huge space, no structure to exploit</td>
+<td style="text-align: left;">local search, annealing</td>
+<td style="text-align: left;">Can my tweak reach every solution?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Smooth function of real numbers</td>
+<td style="text-align: left;">gradient descent</td>
+<td style="text-align: left;">Is my gradient correct?</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="tip">
+<p>Name the structure <strong>before</strong> the method. “I use dynamic programming because the remaining problem depends only on the remaining capacity” earns the points; “I use dynamic programming” does not.</p>
+</div>
+</section><section id="eight-search-methods-side-by-side" class="slide level2"><h2>Eight Search Methods Side by Side</h2>
+<div class="small">
+<table class="caption-top">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 34%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Guarantee</th>
+<th style="text-align: left;">Cost</th>
+<th style="text-align: left;">What <strong>you</strong> must design</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Brute force</td>
+<td style="text-align: left;">optimal</td>
+<td style="text-align: left;">
+<span class="math inline">\(2^n\)</span>, <span class="math inline">\(n!\)</span> times the cost of one score</td>
+<td style="text-align: left;">an enumeration without gaps or repeats</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Greedy</td>
+<td style="text-align: left;">none, unless you prove it</td>
+<td style="text-align: left;">
+<span class="math inline">\(O(n\log n)\)</span>, often one sort</td>
+<td style="text-align: left;">the local rule, and an exchange argument or a counterexample</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Divide and conquer</td>
+<td style="text-align: left;">correct if the merge is</td>
+<td style="text-align: left;"><span class="math inline">\(T(n)=aT(n/b)+f(n)\)</span></td>
+<td style="text-align: left;">the split, the base case, the merge</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Dynamic programming</td>
+<td style="text-align: left;">optimal</td>
+<td style="text-align: left;">number of states <span class="math inline">\(\times\)</span> choices per state</td>
+<td style="text-align: left;">the state, the recursion, the order, the traceback</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Backtracking</td>
+<td style="text-align: left;">optimal, or all solutions</td>
+<td style="text-align: left;">exponential in the worst case</td>
+<td style="text-align: left;">the branching order and the pruning test</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Branch and bound</td>
+<td style="text-align: left;">optimal, if the bound is valid</td>
+<td style="text-align: left;">exponential in the worst case</td>
+<td style="text-align: left;">an optimistic bound and a good first solution</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hill climbing</td>
+<td style="text-align: left;">a local optimum, no more</td>
+<td style="text-align: left;">your budget <span class="math inline">\(\times\)</span> one score</td>
+<td style="text-align: left;">start, tweak, restarts, stopping rule</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Simulated annealing</td>
+<td style="text-align: left;">none in finite time</td>
+<td style="text-align: left;">your budget <span class="math inline">\(\times\)</span> one score</td>
+<td style="text-align: left;">the same, plus starting temperature and cooling</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="question">
+<p>Two of the eight rows give a <strong>wrong</strong> answer without any warning when one ingredient is wrong: the bound of branch and bound, and the state of dynamic programming. Why?</p>
+</div>
+<aside class="notes"><ul>
+<li>A bound that is not optimistic removes the optimum. A state that forgets something relevant merges situations that are different, so the recursion compares apples with oranges.</li>
+<li>Greedy also fails silently, but there everybody expects it.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="how-to-answer-a-design-question" class="slide level2"><h2>How to Answer a Design Question</h2>
+<div class="algo">
+<ol type="1">
+<li>
+<strong>Search space:</strong> what does one candidate look like? Write one down.</li>
+<li>
+<strong>Objective:</strong> a formula for the score, and whether it is minimized or maximized.</li>
+<li>
+<strong>Constraints:</strong> which candidates are not allowed, and when do you check that?</li>
+<li>
+<strong>Algorithm:</strong> the design decisions of the method (last column of the previous slide), then a run on a small example.</li>
+<li>
+<strong>Cost:</strong> number of candidates or steps, times the cost of each.</li>
+<li>
+<strong>Validation:</strong> oracle on small instances, bounds, several seeds, invariants.</li>
+</ol>
+</div>
+<ul>
+<li>Write the six words in the margin first. They are the outline of the answer and they show what is missing.</li>
+<li>The small example should make the <strong>key idea</strong> visible: a conflict, a pruned branch, a rejected move.</li>
+</ul></section></section><section><section id="one-problem-three-attacks" class="title-slide slide level1 center"><h1>One Problem, Three Attacks</h1>
+
+</section><section id="loading-a-research-ship" class="slide level2"><h2>Loading a Research Ship</h2>
+<p>A research ship can carry <strong>20 tons</strong> of extra equipment. Ten instruments are waiting on the pier. Each has a weight and a scientific value, and some pairs disturb each other, so they cannot travel together.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;cargo <- rbind(weight = ship$w, value = ship$v); colnames(cargo) <- LETTERS[1:10]&quot;,&quot;cargo&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">cargo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>weight <span class="op">=</span> <span class="va">ship</span><span class="op">$</span><span class="va">w</span>, value <span class="op">=</span> <span class="va">ship</span><span class="op">$</span><span class="va">v</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">cargo</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">LETTERS</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span></span>
+<span><span class="va">cargo</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       A  B  C  D  E  F  G  H I  J
+weight 7  9  3  7  5  9  2  7 9  5
+value  9 14 11 15 19 18 15 11 7 12</code></pre>
+</div>
+</div>
+<p><strong>Conflicts:</strong> A-C, B-D, C-I, D-G, E-G, F-G, G-J.</p>
+<p>Choose the instruments with the largest total value.</p>
+<div class="question">
+<p>Stop here and write an answer with the six headings: search space, objective, constraints, algorithm, cost, validation. Give a greedy, a backtracking, and an annealing version. Fifteen minutes, no computer.</p>
+</div>
+<aside class="notes"><ul>
+<li>In a review session give at least eight minutes. The rest of this section is worth little to somebody who has not tried first.</li>
+<li>Look at instrument G together afterwards: it is light, valuable, and in conflict with four others.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="define-the-problem-before-you-solve-it" class="slide level2"><h2>Define the Problem Before You Solve It</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 83%">
+</colgroup>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Search space</strong></td>
+<td style="text-align: left;">all <span class="math inline">\(2^{10}=1024\)</span> vectors <span class="math inline">\(\mathbf{z}\in\{0,1\}^{10}\)</span>; <span class="math inline">\(z_j=1\)</span> means that instrument <span class="math inline">\(j\)</span> is loaded. Example: <span class="math inline">\(\{C,G,H\}\)</span>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Objective</strong></td>
+<td style="text-align: left;">maximize <span class="math inline">\(\sum_j v_j z_j\)</span>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Constraints</strong></td>
+<td style="text-align: left;">
+<span class="math inline">\(\sum_j w_j z_j\le 20\)</span>, and <span class="math inline">\(z_i z_j=0\)</span> for every conflict <span class="math inline">\((i,j)\)</span>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Why not DP?</strong></td>
+<td style="text-align: left;">“remaining capacity” no longer describes the state: we must also remember <strong>which</strong> instruments are on board</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;score <- function(z, p) {&quot;,&quot;  if (sum(z * p$w) > p$W || any(p$C[z == 1, z == 1] == 1)) return(-Inf)&quot;,&quot;  sum(z * p$v)&quot;,&quot;}&quot;,&quot;loads  <- as.matrix(expand.grid(rep(list(0:1), 10)))     # the oracle: all 1024 loads&quot;,&quot;values <- apply(loads, 1, score, p = ship)&quot;,&quot;c(feasible = sum(values > -Inf), best = max(values), ties = sum(values == max(values)))&quot;,&quot;LETTERS[which(loads[which.max(values), ] == 1)]&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">score</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">z</span>, <span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">z</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">)</span> <span class="op">&gt;</span> <span class="va">p</span><span class="op">$</span><span class="va">W</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/any.html">any</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">C</span><span class="op">[</span><span class="va">z</span> <span class="op">==</span> <span class="fl">1</span>, <span class="va">z</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="op">-</span><span class="cn">Inf</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">z</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">v</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">loads</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html">expand.grid</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">1</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>     <span class="co"># the oracle: all 1024 loads</span></span>
+<span><span class="va">values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">loads</span>, <span class="fl">1</span>, <span class="va">score</span>, p <span class="op">=</span> <span class="va">ship</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>feasible <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">values</span> <span class="op">&gt;</span> <span class="op">-</span><span class="cn">Inf</span><span class="op">)</span>, best <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">values</span><span class="op">)</span>, ties <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">values</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">values</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>feasible     best     ties 
+      84       57        1 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">LETTERS</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html">which</a></span><span class="op">(</span><span class="va">loads</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html">which.max</a></span><span class="op">(</span><span class="va">values</span><span class="op">)</span>, <span class="op">]</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "C" "D" "E" "J"</code></pre>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>The remark about DP is what separates a good answer from an average one. Without conflicts this is the knapsack of Lecture 10.</li>
+<li>One score costs O(n^2) because of the conflict check, so brute force costs O(2^n n^2).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="attack-1-greedy" class="slide level2"><h2>Attack 1: Greedy</h2>
+<p><strong>Rule:</strong> take the instrument with the best value per ton that fits and has no conflict. Repeat.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;greedy_load <- function(ord, p) {&quot;,&quot;  z <- integer(length(p$w))&quot;,&quot;  for (j in ord) {&quot;,&quot;    z[j] <- 1L&quot;,&quot;    if (score(z, p) == -Inf) z[j] <- 0L             # leave it on the pier&quot;,&quot;  }&quot;,&quot;  z }&quot;,&quot;rules <- list(per_ton = order(-ship$v / ship$w), by_value = order(-ship$v))&quot;,&quot;found <- sapply(rules, greedy_load, p = ship)&quot;,&quot;rbind(value = apply(found, 2, score, p = ship),&quot;,&quot;      load  = apply(found, 2, function(z) paste(LETTERS[which(z == 1)], collapse = &quot;&quot;)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">greedy_load</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">ord</span>, <span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="va">ord</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">z</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu">score</span><span class="op">(</span><span class="va">z</span>, <span class="va">p</span><span class="op">)</span> <span class="op">==</span> <span class="op">-</span><span class="cn">Inf</span><span class="op">)</span> <span class="va">z</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0L</span>             <span class="co"># leave it on the pier</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">z</span> <span class="op">}</span></span>
+<span><span class="va">rules</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>per_ton <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">ship</span><span class="op">$</span><span class="va">v</span> <span class="op">/</span> <span class="va">ship</span><span class="op">$</span><span class="va">w</span><span class="op">)</span>, by_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">ship</span><span class="op">$</span><span class="va">v</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">found</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">rules</span>, <span class="va">greedy_load</span>, p <span class="op">=</span> <span class="va">ship</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">found</span>, <span class="fl">2</span>, <span class="va">score</span>, p <span class="op">=</span> <span class="va">ship</span><span class="op">)</span>,</span>
+<span>      load  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">found</span>, <span class="fl">2</span>, <span class="kw">function</span><span class="op">(</span><span class="va">z</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">LETTERS</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.html">which</a></span><span class="op">(</span><span class="va">z</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span><span class="op">]</span>, collapse <span class="op">=</span> <span class="st">""</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      per_ton by_value
+value "37"    "49"    
+load  "CGH"   "EFJ"   </code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>Why it fails:</strong> G is the bargain of the pier, 15 points for 2 tons, but it blocks D, E, F and J.</li>
+<li>
+<strong>Cost:</strong> one sort, <span class="math inline">\(n\)</span> checks. <strong>Guarantee:</strong> none, but the load is feasible and a good <strong>starting point</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Run it by hand: order G, E, C, J, D, F, H, B, A, I. Take G; E conflicts; take C; J, D, F conflict; take H (12 tons); B is too heavy; A and I conflict with C. Value 37.</li>
+<li>The optimum is C, D, E, J with 57 and exactly 20 tons.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="attack-2-branch-prune-bound" class="slide level2"><h2>Attack 2: Branch, Prune, Bound</h2>
+<ul>
+<li>
+<strong>Branch:</strong> take the instruments in order of decreasing value; for each one, <strong>load it</strong> or <strong>leave it</strong>.</li>
+<li>
+<strong>Prune 1:</strong> it is too heavy, or it conflicts with something on board.</li>
+<li>
+<strong>Prune 2:</strong> even an <strong>optimistic</strong> completion cannot beat the best load found so far.</li>
+</ul>
+<p>Optimistic completion: ignore all remaining conflicts and allow a fraction of one instrument.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;bound <- function(rest, room, p) {&quot;,&quot;  rest  <- rest[order(-p$v[rest] / p$w[rest])]           # best value per ton first&quot;,&quot;  start <- cumsum(p$w[rest]) - p$w[rest]                 # tons loaded before each&quot;,&quot;  share <- pmin(1, pmax(0, room - start) / p$w[rest])    # 1, ..., 1, part, 0, ...&quot;,&quot;  sum(share * p$v[rest])&quot;,&quot;}&quot;,&quot;c(all_ten = bound(1:10, room = 20, ship), optimum = max(values))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">bound</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">rest</span>, <span class="va">room</span>, <span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">rest</span>  <span class="op">&lt;-</span> <span class="va">rest</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">p</span><span class="op">$</span><span class="va">v</span><span class="op">[</span><span class="va">rest</span><span class="op">]</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">[</span><span class="va">rest</span><span class="op">]</span><span class="op">)</span><span class="op">]</span>           <span class="co"># best value per ton first</span></span>
+<span>  <span class="va">start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html">cumsum</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">[</span><span class="va">rest</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">[</span><span class="va">rest</span><span class="op">]</span>                 <span class="co"># tons loaded before each</span></span>
+<span>  <span class="va">share</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmin</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">room</span> <span class="op">-</span> <span class="va">start</span><span class="op">)</span> <span class="op">/</span> <span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">[</span><span class="va">rest</span><span class="op">]</span><span class="op">)</span>    <span class="co"># 1, ..., 1, part, 0, ...</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">share</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">v</span><span class="op">[</span><span class="va">rest</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>all_ten <span class="op">=</span> <span class="fu">bound</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, room <span class="op">=</span> <span class="fl">20</span>, <span class="va">ship</span><span class="op">)</span>, optimum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">values</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>all_ten optimum 
+  67.71   57.00 </code></pre>
+</div>
+</div>
+<div class="danger">
+<p>The bound must never be <strong>smaller</strong> than the true best completion. This one is safe, because dropping constraints can only increase a maximum. A “realistic guess” is not safe.</p>
+</div>
+</section><section id="attack-2-the-search" class="slide level2"><h2>Attack 2: The Search</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;backtrack <- function(p, ord, use_bound = TRUE) {&quot;,&quot;  best <- 0; best_z <- 0 * p$w; nodes <- 0; n <- length(ord)&quot;,&quot;  visit <- function(k, z, room, value) {&quot;,&quot;    nodes <<- nodes + 1&quot;,&quot;    if (value > best) { best <<- value; best_z <<- z }&quot;,&quot;    if (k > n || use_bound &amp;&amp; value + bound(ord[k:n], room, p) <= best) return(NULL)&quot;,&quot;    j <- ord[k]                                       # first load it, then leave it&quot;,&quot;    if (p$w[j] <= room &amp;&amp; all(p$C[j, z == 1] == 0))&quot;,&quot;      visit(k + 1, replace(z, j, 1), room - p$w[j], value + p$v[j])&quot;,&quot;    visit(k + 1, z, room, value) }&quot;,&quot;  visit(1, best_z, p$W, 0); list(solution = best_z, value = best, nodes = nodes) }&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">backtrack</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span>, <span class="va">ord</span>, <span class="va">use_bound</span> <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">best</span> <span class="op">&lt;-</span> <span class="fl">0</span>; <span class="va">best_z</span> <span class="op">&lt;-</span> <span class="fl">0</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">w</span>; <span class="va">nodes</span> <span class="op">&lt;-</span> <span class="fl">0</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">ord</span><span class="op">)</span></span>
+<span>  <span class="va">visit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">k</span>, <span class="va">z</span>, <span class="va">room</span>, <span class="va">value</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">nodes</span> <span class="op">&lt;&lt;-</span> <span class="va">nodes</span> <span class="op">+</span> <span class="fl">1</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">value</span> <span class="op">&gt;</span> <span class="va">best</span><span class="op">)</span> <span class="op">{</span> <span class="va">best</span> <span class="op">&lt;&lt;-</span> <span class="va">value</span>; <span class="va">best_z</span> <span class="op">&lt;&lt;-</span> <span class="va">z</span> <span class="op">}</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">k</span> <span class="op">&gt;</span> <span class="va">n</span> <span class="op">||</span> <span class="va">use_bound</span> <span class="op">&amp;&amp;</span> <span class="va">value</span> <span class="op">+</span> <span class="fu">bound</span><span class="op">(</span><span class="va">ord</span><span class="op">[</span><span class="va">k</span><span class="op">:</span><span class="va">n</span><span class="op">]</span>, <span class="va">room</span>, <span class="va">p</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">best</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span>
+<span>    <span class="va">j</span> <span class="op">&lt;-</span> <span class="va">ord</span><span class="op">[</span><span class="va">k</span><span class="op">]</span>                                       <span class="co"># first load it, then leave it</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">room</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/all.html">all</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">C</span><span class="op">[</span><span class="va">j</span>, <span class="va">z</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="fu">visit</span><span class="op">(</span><span class="va">k</span> <span class="op">+</span> <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/replace.html">replace</a></span><span class="op">(</span><span class="va">z</span>, <span class="va">j</span>, <span class="fl">1</span><span class="op">)</span>, <span class="va">room</span> <span class="op">-</span> <span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">[</span><span class="va">j</span><span class="op">]</span>, <span class="va">value</span> <span class="op">+</span> <span class="va">p</span><span class="op">$</span><span class="va">v</span><span class="op">[</span><span class="va">j</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="fu">visit</span><span class="op">(</span><span class="va">k</span> <span class="op">+</span> <span class="fl">1</span>, <span class="va">z</span>, <span class="va">room</span>, <span class="va">value</span><span class="op">)</span> <span class="op">}</span></span>
+<span>  <span class="fu">visit</span><span class="op">(</span><span class="fl">1</span>, <span class="va">best_z</span>, <span class="va">p</span><span class="op">$</span><span class="va">W</span>, <span class="fl">0</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>solution <span class="op">=</span> <span class="va">best_z</span>, value <span class="op">=</span> <span class="va">best</span>, nodes <span class="op">=</span> <span class="va">nodes</span><span class="op">)</span> <span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;by_value <- order(-ship$v)&quot;,&quot;c(value = backtrack(ship, by_value)$value, brute_force = 2^10,&quot;,&quot;  no_bound = backtrack(ship, by_value, FALSE)$nodes,&quot;,&quot;  bound_A_to_J = backtrack(ship, 1:10)$nodes,&quot;,&quot;  bound_by_value = backtrack(ship, by_value)$nodes)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">by_value</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">ship</span><span class="op">$</span><span class="va">v</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>value <span class="op">=</span> <span class="fu">backtrack</span><span class="op">(</span><span class="va">ship</span>, <span class="va">by_value</span><span class="op">)</span><span class="op">$</span><span class="va">value</span>, brute_force <span class="op">=</span> <span class="fl">2</span><span class="op">^</span><span class="fl">10</span>,</span>
+<span>  no_bound <span class="op">=</span> <span class="fu">backtrack</span><span class="op">(</span><span class="va">ship</span>, <span class="va">by_value</span>, <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">nodes</span>,</span>
+<span>  bound_A_to_J <span class="op">=</span> <span class="fu">backtrack</span><span class="op">(</span><span class="va">ship</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span><span class="op">$</span><span class="va">nodes</span>,</span>
+<span>  bound_by_value <span class="op">=</span> <span class="fu">backtrack</span><span class="op">(</span><span class="va">ship</span>, <span class="va">by_value</span><span class="op">)</span><span class="op">$</span><span class="va">nodes</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         value    brute_force       no_bound   bound_A_to_J bound_by_value 
+            57           1024            302            111             36 </code></pre>
+</div>
+</div>
+<ul>
+<li>The optimum, with a <strong>proof</strong>, after a fraction of the work. Still exponential in the worst case.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Without the bound the search visits every feasible partial decision. The bound removes most of them.</li>
+<li>The order of the instruments changes the number of nodes, never the answer. That is a good test for the code.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-tree-you-would-draw-on-paper" class="slide level2"><h2>The Tree You Would Draw on Paper</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;ord <- by_value; best <- 0; lev <- 4; tree <- list()&quot;,&quot;walk <- function(k, z, room, value, x) {              # the same search, recording the top levels&quot;,&quot;  if (value > best) best <<- value&quot;,&quot;  cutoff <- k > 10 || value + bound(ord[k:10], room, ship) <= best&quot;,&quot;  if (k <= lev + 1) tree[[length(tree) + 1]] <<- data.frame(k = k, x = x, value = value, status = if (cutoff) &quot;bound&quot; else &quot;open&quot;)&quot;,&quot;  if (cutoff) return(invisible())&quot;,&quot;  j <- ord[k]; h <- 0.5 / 2^k; heavy <- ship$w[j] > room; clash <- any(ship$C[j, z == 1] == 1)&quot;,&quot;  if (!heavy &amp;&amp; !clash) walk(k + 1, replace(z, j, 1), room - ship$w[j], value + ship$v[j], x - h)&quot;,&quot;  else if (k <= lev) tree[[length(tree) + 1]] <<- data.frame(k = k + 1, x = x - h, value = NA, status = if (clash) &quot;conflict&quot; else &quot;heavy&quot;)&quot;,&quot;  walk(k + 1, z, room, value, x + h)&quot;,&quot;}&quot;,&quot;walk(1, integer(10), 20, 0, 0.5); tree <- do.call(rbind, tree)&quot;,&quot;par(mar = c(0, 6, 0, 0))&quot;,&quot;plot(NULL, xlim = c(0, 1), ylim = c(-lev - 1.95, -0.7), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;)&quot;,&quot;for (i in which(tree$k > 1)) { h <- 0.5 / 2^(tree$k[i] - 1)&quot;,&quot;  parent <- which(tree$k == tree$k[i] - 1 &amp; (abs(tree$x - tree$x[i] - h) < 1e-9 | abs(tree$x - tree$x[i] + h) < 1e-9))[1]&quot;,&quot;  segments(tree$x[parent], -tree$k[parent], tree$x[i], -tree$k[i], col = &quot;grey50&quot;, lwd = 2)&quot;,&quot;  if (tree$k[i] <= 3) text((tree$x[parent] + tree$x[i]) / 2, -tree$k[i] + 0.5, if (tree$x[i] < tree$x[parent]) &quot;load&quot; else &quot;leave&quot;, cex = 1.7, pos = if (tree$x[i] < tree$x[parent]) 2 else 4) }&quot;,&quot;points(tree$x, -tree$k, pch = 21, cex = 7, lwd = 2, bg = c(open = &quot;#A7D5E8&quot;, bound = &quot;#F26BAA&quot;, conflict = &quot;#e36414&quot;, heavy = &quot;#FFCC00&quot;)[tree$status])&quot;,&quot;text(tree$x, -tree$k, ifelse(is.na(tree$value), &quot;X&quot;, tree$value), cex = 1.5, font = 2)&quot;,&quot;text(-0.055, -(1:lev) - 0.5, paste0(LETTERS[ord[1:lev]], &quot;?&quot;), cex = 2, font = 2, xpd = NA, col = &quot;#003366&quot;)&quot;,&quot;legend(&quot;bottom&quot;, c(&quot;value so far&quot;, &quot;conflict&quot;, &quot;too heavy&quot;, &quot;bound&quot;), pch = 21, pt.bg = c(&quot;#A7D5E8&quot;, &quot;#e36414&quot;, &quot;#FFCC00&quot;, &quot;#F26BAA&quot;), pt.cex = 3, cex = 1.5, horiz = TRUE, bty = &quot;n&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/99-review/ship-tree-1.png" class="quarto-figure quarto-figure-center" style="width:78.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Left is <strong>load</strong>, right is <strong>leave</strong>. The number is the value so far.</li>
+<li>On an exam draw three levels, mark at least <strong>one pruned branch</strong>, and write the <strong>reason</strong> next to it.</li>
+</ul>
+<div class="question">
+<p>After “load E, load F” the ship carries 14 tons. Which branches below are pruned, and why?</p>
+</div>
+<aside class="notes"><ul>
+<li>D weighs 7 tons, 21 in total: too heavy. G conflicts with E and with F.</li>
+<li>The pink nodes are visited late, when the best value is already high. Their optimistic completion does not beat it.</li>
+<li>Ordering by value puts the big decisions at the top, so an infeasible choice cuts a large subtree.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="attack-3-simulated-annealing-the-design" class="slide level2"><h2>Attack 3: Simulated Annealing, the Design</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 42%">
+<col style="width: 38%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Decision</th>
+<th style="text-align: left;">Choice for the ship</th>
+<th style="text-align: left;">Reason</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>State</strong></td>
+<td style="text-align: left;">a feasible load <span class="math inline">\(\mathbf{z}\)</span>
+</td>
+<td style="text-align: left;">every state is a usable answer</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Start</strong></td>
+<td style="text-align: left;">the empty ship, or a greedy load</td>
+<td style="text-align: left;">cheap and feasible</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Tweak</strong></td>
+<td style="text-align: left;">flip one instrument, then <strong>repair</strong>
+</td>
+<td style="text-align: left;">small change, stays feasible</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Accept</strong></td>
+<td style="text-align: left;">if <span class="math inline">\(\Delta\ge0\)</span>, else with probability <span class="math inline">\(e^{\Delta/T}\)</span>
+</td>
+<td style="text-align: left;">escapes local optima</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Cooling</strong></td>
+<td style="text-align: left;">
+<span class="math inline">\(T_0=10\)</span>, <span class="math inline">\(T\leftarrow0.99\,T\)</span>
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(T_0\)</span> about the size of a typical loss</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Stop</strong></td>
+<td style="text-align: left;">after 500 steps, return the <strong>best</strong> state seen</td>
+<td style="text-align: left;">fixed budget, easy to compare</td>
+</tr>
+</tbody>
+</table>
+<div class="danger">
+<p><strong>Reachability.</strong> A tweak that only <strong>swaps</strong> a loaded instrument for one on the pier never changes the <strong>number</strong> of instruments. From <span class="math inline">\(\{C,G,H\}\)</span> it can never reach the optimum <span class="math inline">\(\{C,D,E,J\}\)</span>.</p>
+</div>
+<ul>
+<li>With flips we can unload everything and then load any feasible set, so every load is reachable.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Repair: when j is loaded, unload everything in conflict with j, then unload random others until the weight is at most 20.</li>
+<li>Alternative without repair: allow infeasible loads and subtract a penalty. Then you must choose the penalty, and check at the end that the best state is feasible.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="attack-3-simulated-annealing-the-code" class="slide level2"><h2>Attack 3: Simulated Annealing, the Code</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;tweak <- function(z, p) {&quot;,&quot;  j <- sample.int(length(z), 1); z[j] <- 1 - z[j]&quot;,&quot;  if (z[j] == 1) z[p$C[j, ] == 1] <- 0                        # repair conflicts with j&quot;,&quot;  while (sum(z * p$w) > p$W) {                                # repair the weight&quot;,&quot;    others <- setdiff(which(z == 1), j)&quot;,&quot;    z[others[sample.int(length(others), 1)]] <- 0&quot;,&quot;  }&quot;,&quot;  z&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">tweak</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">z</span>, <span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">j</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample.int</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>; <span class="va">z</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">z</span><span class="op">[</span><span class="va">j</span><span class="op">]</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">z</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="va">z</span><span class="op">[</span><span class="va">p</span><span class="op">$</span><span class="va">C</span><span class="op">[</span><span class="va">j</span>, <span class="op">]</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span>                        <span class="co"># repair conflicts with j</span></span>
+<span>  <span class="kw">while</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">z</span> <span class="op">*</span> <span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">)</span> <span class="op">&gt;</span> <span class="va">p</span><span class="op">$</span><span class="va">W</span><span class="op">)</span> <span class="op">{</span>                                <span class="co"># repair the weight</span></span>
+<span>    <span class="va">others</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html">which</a></span><span class="op">(</span><span class="va">z</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>, <span class="va">j</span><span class="op">)</span></span>
+<span>    <span class="va">z</span><span class="op">[</span><span class="va">others</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample.int</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">others</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">z</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;anneal <- function(z, p, temp = 10, cooling = 0.99, steps = 500) {&quot;,&quot;  best <- z; trace <- numeric(steps)&quot;,&quot;  for (i in 1:steps) {&quot;,&quot;    y <- tweak(z, p); delta <- score(y, p) - score(z, p)&quot;,&quot;    if (delta >= 0 || runif(1) < exp(delta / temp)) z <- y&quot;,&quot;    if (score(z, p) > score(best, p)) best <- z&quot;,&quot;    temp <- cooling * temp; trace[i] <- score(best, p)&quot;,&quot;  }&quot;,&quot;  list(solution = best, value = trace[steps], trace = trace) }&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">anneal</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">z</span>, <span class="va">p</span>, <span class="va">temp</span> <span class="op">=</span> <span class="fl">10</span>, <span class="va">cooling</span> <span class="op">=</span> <span class="fl">0.99</span>, <span class="va">steps</span> <span class="op">=</span> <span class="fl">500</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">best</span> <span class="op">&lt;-</span> <span class="va">z</span>; <span class="va">trace</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">numeric</a></span><span class="op">(</span><span class="va">steps</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">steps</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu">tweak</span><span class="op">(</span><span class="va">z</span>, <span class="va">p</span><span class="op">)</span>; <span class="va">delta</span> <span class="op">&lt;-</span> <span class="fu">score</span><span class="op">(</span><span class="va">y</span>, <span class="va">p</span><span class="op">)</span> <span class="op">-</span> <span class="fu">score</span><span class="op">(</span><span class="va">z</span>, <span class="va">p</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">delta</span> <span class="op">&gt;=</span> <span class="fl">0</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">delta</span> <span class="op">/</span> <span class="va">temp</span><span class="op">)</span><span class="op">)</span> <span class="va">z</span> <span class="op">&lt;-</span> <span class="va">y</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu">score</span><span class="op">(</span><span class="va">z</span>, <span class="va">p</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fu">score</span><span class="op">(</span><span class="va">best</span>, <span class="va">p</span><span class="op">)</span><span class="op">)</span> <span class="va">best</span> <span class="op">&lt;-</span> <span class="va">z</span></span>
+<span>    <span class="va">temp</span> <span class="op">&lt;-</span> <span class="va">cooling</span> <span class="op">*</span> <span class="va">temp</span>; <span class="va">trace</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu">score</span><span class="op">(</span><span class="va">best</span>, <span class="va">p</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>solution <span class="op">=</span> <span class="va">best</span>, value <span class="op">=</span> <span class="va">trace</span><span class="op">[</span><span class="va">steps</span><span class="op">]</span>, trace <span class="op">=</span> <span class="va">trace</span><span class="op">)</span> <span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section><section id="one-run-proves-nothing" class="slide level2"><h2>One Run Proves Nothing</h2>
+<p>100 runs with 500 steps each. Temperature almost zero turns annealing into <strong>hill climbing</strong>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6099)&quot;,&quot;runs <- function(temp) replicate(100, anneal(integer(10), ship, temp = temp)$value)&quot;,&quot;table(hill_climbing = runs(1e-9))&quot;,&quot;table(annealing = runs(10))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6099</span><span class="op">)</span></span>
+<span><span class="va">runs</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">temp</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fu">anneal</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html">integer</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span>, <span class="va">ship</span>, temp <span class="op">=</span> <span class="va">temp</span><span class="op">)</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span>hill_climbing <span class="op">=</span> <span class="fu">runs</span><span class="op">(</span><span class="fl">1e-9</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>hill_climbing
+49 57 
+50 50 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span>annealing <span class="op">=</span> <span class="fu">runs</span><span class="op">(</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>annealing
+49 53 57 
+10  2 88 </code></pre>
+</div>
+</div>
+<ul>
+<li>Hill climbing gets stuck at <span class="math inline">\(\{E,F,J\}\)</span> with value 49: every single flip, after the repair, is worse.</li>
+<li>Annealing usually leaves it, because a loss of a few points is accepted while <span class="math inline">\(T\)</span> is high.</li>
+<li>Report the <strong>distribution</strong> over seeds: best, median, share of runs at the best value.</li>
+</ul>
+<div class="question">
+<p>Which experiment would convince you that 500 steps are enough? Which plot would you look at?</p>
+</div>
+</section><section id="same-problem-four-methods-side-by-side" class="slide level2"><h2>Same Problem, Four Methods, Side by Side</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;record_nodes <- function(p, ord) {                             # best value after every node&quot;,&quot;  best <- 0; best_z <- integer(10); tr <- list()&quot;,&quot;  visit <- function(k, z, room, value) {&quot;,&quot;    if (value > best) { best <<- value; best_z <<- z }&quot;,&quot;    tr[[length(tr) + 1]] <<- best_z&quot;,&quot;    if (k > 10 || value + bound(ord[k:10], room, p) <= best) return(invisible()); j <- ord[k]&quot;,&quot;    if (p$w[j] <= room &amp;&amp; all(p$C[j, z == 1] == 0)) visit(k + 1, replace(z, j, 1L), room - p$w[j], value + p$v[j])&quot;,&quot;    visit(k + 1, z, room, value)&quot;,&quot;  }&quot;,&quot;  visit(1, integer(10), p$W, 0); do.call(rbind, tr)&quot;,&quot;}&quot;,&quot;record_brute <- function() { b <- 0 * loads; cur <- 0; bz <- loads[1, ]&quot;,&quot;  for (i in 1:1024) { if (values[i] > cur) { cur <- values[i]; bz <- loads[i, ] }; b[i, ] <- bz }; b }&quot;,&quot;record_greedy <- function() { z <- integer(10); out <- matrix(0, 10, 10)&quot;,&quot;  for (i in 1:10) { j <- rules$per_ton[i]; z[j] <- 1L; if (score(z, ship) == -Inf) z[j] <- 0L; out[i, ] <- z }; out }&quot;,&quot;record_anneal <- function() { z <- best <- integer(10); temp <- 10; out <- matrix(0, 500, 10)&quot;,&quot;  for (i in 1:500) { y <- tweak(z, ship); d <- score(y, ship) - score(z, ship)&quot;,&quot;    if (d >= 0 || runif(1) < exp(d / temp)) z <- y&quot;,&quot;    if (score(z, ship) > score(best, ship)) best <- z&quot;,&quot;    temp <- 0.99 * temp; out[i, ] <- best }; out }&quot;,&quot;set.seed(6099)&quot;,&quot;tr <- list(&quot;brute force&quot; = record_brute(), greedy = record_greedy(), backtracking = record_nodes(ship, by_value), annealing = record_anneal())&quot;,&quot;val <- lapply(tr, function(m) apply(m, 1, score, p = ship)); mcol <- c(&quot;grey45&quot;, &quot;#e36414&quot;, &quot;#F26BAA&quot;, &quot;#003366&quot;)&quot;,&quot;draw_race <- function(k) {&quot;,&quot;  layout(matrix(1:2, 1), widths = c(5, 4)); par(oma = c(0, 0, 3, 0), mar = c(5, 5.5, 1, 1))&quot;,&quot;  plot(NULL, xlim = c(1, 1024), ylim = c(0, 62), log = &quot;x&quot;, xlab = &quot;loads evaluated (log scale)&quot;, ylab = &quot;best value so far&quot;, cex.lab = 1.7, cex.axis = 1.5, las = 1)&quot;,&quot;  abline(h = max(values), lty = 2, lwd = 2, col = &quot;grey60&quot;); text(1, 60, &quot;optimum 57&quot;, pos = 4, cex = 1.5, col = &quot;grey40&quot;)&quot;,&quot;  for (m in 1:4) { s <- val[[m]]; e <- min(k, length(s)); lines(1:e, s[1:e], type = &quot;s&quot;, lwd = 5, col = mcol[m]); points(e, s[e], pch = if (k >= length(s)) 15 else 21, bg = mcol[m], col = mcol[m], cex = 2.5) }&quot;,&quot;  par(mar = c(5, 9, 1, 5))&quot;,&quot;  plot(NULL, xlim = c(0.5, 10.5), ylim = c(0.4, 4.6), axes = FALSE, xlab = &quot;best load so far&quot;, ylab = &quot;&quot;, cex.lab = 1.7)&quot;,&quot;  axis(1, 1:10, LETTERS[1:10], tick = FALSE, cex.axis = 1.6, line = -1, gap.axis = 0)&quot;,&quot;  for (m in 1:4) { e <- min(k, nrow(tr[[m]])); z <- tr[[m]][e, ]&quot;,&quot;    rect(1:10 - 0.45, 5 - m - 0.32, 1:10 + 0.45, 5 - m + 0.32, col = ifelse(z == 1, mcol[m], &quot;#EEEEEE&quot;), border = NA)&quot;,&quot;    mtext(names(tr)[m], 2, 0.3, at = 5 - m, las = 1, cex = 1.35, col = mcol[m], font = 2)&quot;,&quot;    mtext(val[[m]][e], 4, 0.5, at = 5 - m, las = 1, cex = 1.7, font = 2) }&quot;,&quot;  done <- names(tr)[sapply(tr, nrow) <= k]&quot;,&quot;  mtext(sprintf(&quot;After %d evaluation%s: %s&quot;, k, if (k == 1) &quot;&quot; else &quot;s&quot;, if (length(done)) paste(paste(done, collapse = &quot;, &quot;), if (length(done) == 1) &quot;has finished&quot; else &quot;have finished&quot;) else &quot;nobody has finished&quot;), 3, 0.7, outer = TRUE, cex = 1.7, font = 2)&quot;,&quot;}&quot;,&quot;for (k in c(1, 2, 3, 5, 8, 10, 20, 40, 60, 100, 200, 500, 1024)) draw_race(k)&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1600" style="width:94%">
+<div class="stepper-frames">
+<img src="./images/99-review/ship-anim-1.png" class="stepper-frame active" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 1 of 13)"><img src="./images/99-review/ship-anim-2.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 2 of 13)"><img src="./images/99-review/ship-anim-3.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 3 of 13)"><img src="./images/99-review/ship-anim-4.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 4 of 13)"><img src="./images/99-review/ship-anim-5.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 5 of 13)"><img src="./images/99-review/ship-anim-6.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 6 of 13)"><img src="./images/99-review/ship-anim-7.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 7 of 13)"><img src="./images/99-review/ship-anim-8.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 8 of 13)"><img src="./images/99-review/ship-anim-9.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 9 of 13)"><img src="./images/99-review/ship-anim-10.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 10 of 13)"><img src="./images/99-review/ship-anim-11.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 11 of 13)"><img src="./images/99-review/ship-anim-12.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 12 of 13)"><img src="./images/99-review/ship-anim-13.png" class="stepper-frame" alt="Best value found so far by brute force, greedy, backtracking and annealing as the number of evaluated loads grows (step 13 of 13)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="13" value="1" aria-label="Step"><span class="stepper-count">1 / 13</span>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>One evaluation is one complete load for brute force and annealing, one check for greedy, one node for backtracking. The comparison is fair to within a constant.</li>
+<li>Squares mark a method that has finished. Greedy is done after ten checks and will never improve. Brute force and backtracking finish with a proof. Annealing stops when the budget is used, without a proof, even when it holds the optimum.</li>
+<li>Ask: which method would you use for 10 instruments, for 40, for 4,000?</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="when-nobody-knows-the-optimum" class="slide level2"><h2>When Nobody Knows the Optimum</h2>
+<p>Now <strong>40</strong> instruments: <span class="math inline">\(2^{40}\approx10^{12}\)</span> loads, no oracle. The optimistic bound still works.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6099); n <- 40&quot;,&quot;fleet <- list(w = sample(2:9, n, TRUE), v = sample(3:20, n, TRUE), W = 60)&quot;,&quot;fleet$C <- matrix(0, n, n)&quot;,&quot;fleet$C[upper.tri(fleet$C)] <- rbinom(n * (n - 1) / 2, 1, 0.15)     # 15% of the pairs&quot;,&quot;fleet$C <- fleet$C + t(fleet$C)&quot;,&quot;sa <- replicate(20, anneal(integer(n), fleet, cooling = 0.998, steps = 4000)$value)&quot;,&quot;c(greedy = score(greedy_load(order(-fleet$v / fleet$w), fleet), fleet),&quot;,&quot;  sa = quantile(sa, c(0, 0.5, 1)), upper_bound = bound(1:n, fleet$W, fleet))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6099</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">40</span></span>
+<span><span class="va">fleet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">2</span><span class="op">:</span><span class="fl">9</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span>, v <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">3</span><span class="op">:</span><span class="fl">20</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span>, W <span class="op">=</span> <span class="fl">60</span><span class="op">)</span></span>
+<span><span class="va">fleet</span><span class="op">$</span><span class="va">C</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">n</span>, <span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">fleet</span><span class="op">$</span><span class="va">C</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lower.tri.html">upper.tri</a></span><span class="op">(</span><span class="va">fleet</span><span class="op">$</span><span class="va">C</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html">rbinom</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">0.15</span><span class="op">)</span>     <span class="co"># 15% of the pairs</span></span>
+<span><span class="va">fleet</span><span class="op">$</span><span class="va">C</span> <span class="op">&lt;-</span> <span class="va">fleet</span><span class="op">$</span><span class="va">C</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">fleet</span><span class="op">$</span><span class="va">C</span><span class="op">)</span></span>
+<span><span class="va">sa</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fu">anneal</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html">integer</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="va">fleet</span>, cooling <span class="op">=</span> <span class="fl">0.998</span>, steps <span class="op">=</span> <span class="fl">4000</span><span class="op">)</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>greedy <span class="op">=</span> <span class="fu">score</span><span class="op">(</span><span class="fu">greedy_load</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">fleet</span><span class="op">$</span><span class="va">v</span> <span class="op">/</span> <span class="va">fleet</span><span class="op">$</span><span class="va">w</span><span class="op">)</span>, <span class="va">fleet</span><span class="op">)</span>, <span class="va">fleet</span><span class="op">)</span>,</span>
+<span>  sa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html">quantile</a></span><span class="op">(</span><span class="va">sa</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, upper_bound <span class="op">=</span> <span class="fu">bound</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">n</span>, <span class="va">fleet</span><span class="op">$</span><span class="va">W</span>, <span class="va">fleet</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     greedy       sa.0%      sa.50%     sa.100% upper_bound 
+      168.0       176.0       182.0       182.0       216.8 </code></pre>
+</div>
+</div>
+<ul>
+<li>No load is better than the upper bound, so our best load is at most 16% below the optimum. That is a <strong>guarantee</strong>, although annealing gives none.</li>
+<li>More evidence: exact agreement on many small instances, <strong>feasibility checked by separate code</strong>, and the spread over seeds.</li>
+</ul>
+<div class="question">
+<p>18 of the 20 runs end at the same value. Is that a proof of optimality?</p>
+</div>
+<aside class="notes"><ul>
+<li>The bound is optimistic because removing constraints can only help. The true gap is smaller than it looks.</li>
+<li>Not a proof: all runs share the same tweak and the same cooling, so they can share the same blind spot. In this instance it happens to be the optimum: a branch and bound whose bound also skips blocked instruments finishes and confirms it.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="what-a-full-answer-looks-like-on-paper" class="slide level2"><h2>What a Full Answer Looks Like on Paper</h2>
+<div class="midi">
+<blockquote>
+<p><strong>Space.</strong> A candidate is a set of instruments, for example {C, G, H}; there are <span class="math inline">\(2^n\)</span>. <strong>Objective.</strong> Maximize the total value. <strong>Constraints.</strong> Total weight at most <span class="math inline">\(W\)</span>; no conflicting pair on board.</p>
+<p><strong>Algorithm.</strong> Simulated annealing. Start with the empty ship. Tweak: pick a random instrument; if it is on board, unload it; otherwise load it, unload everything that conflicts with it, and unload random others until the weight is at most <span class="math inline">\(W\)</span>. All states are feasible, and all feasible loads can be reached by unloading and loading. Accept a better load always and a worse one with probability <span class="math inline">\(e^{\Delta/T}\)</span>. <span class="math inline">\(T\)</span> starts near a typical loss and is multiplied by 0.99 in every step. Stop after a fixed number of steps and return the best load seen.</p>
+<p><strong>Cost.</strong> Each step checks one row of conflicts and the weight, <span class="math inline">\(O(n)\)</span>. <strong>Weakness.</strong> No guarantee; the result depends on the cooling.</p>
+<p><strong>Validation.</strong> For <span class="math inline">\(n\le15\)</span> compare with brute force on random instances. For large <span class="math inline">\(n\)</span> run 20 seeds, report best and median, compare with greedy and with the fractional bound, and check the weight and the conflicts of the final load with independent code.</p>
+</blockquote>
+</div>
+<ul>
+<li>About 190 words, ten minutes. Every design decision has a <strong>reason</strong> or a <strong>number</strong>.</li>
+</ul>
+<div class="question">
+<p>Take a red pen: which sentence would you delete, and which would cost points if it were missing?</p>
+</div>
+</section><section id="numerical-reliability-in-four-questions" class="slide level2"><h2>Numerical Reliability in Four Questions</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>1. Is the number even representable?</strong></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;0.1 + 0.2 == 0.3&quot;,&quot;isTRUE(all.equal(0.1 + 0.2, 0.3))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">==</span> <span class="fl">0.3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html">all.equal</a></span><span class="op">(</span><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span>, <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<p><strong>2. Does my formula cancel digits?</strong> Limit is 1/2:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;x <- 1e-8&quot;,&quot;c(bad  = (1 - cos(x)) / x^2,&quot;,&quot;  good = 2 * sin(x / 2)^2 / x^2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">1e-8</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>bad  <span class="op">=</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">cos</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span>,</span>
+<span>  good <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">sin</a></span><span class="op">(</span><span class="va">x</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> bad good 
+ 0.0  0.5 </code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><strong>3. Is the problem sensitive?</strong></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;H <- 1 / outer(1:10, 0:9, &quot;+&quot;)   # Hilbert&quot;,&quot;b <- H %*% rep(1, 10)&quot;,&quot;x_hat <- solve(H, b)&quot;,&quot;c(residual = max(abs(H %*% x_hat - b)),&quot;,&quot;  error    = max(abs(x_hat - 1)),&quot;,&quot;  kappa    = kappa(H, exact = TRUE))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">H</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html">outer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="fl">0</span><span class="op">:</span><span class="fl">9</span>, <span class="st">"+"</span><span class="op">)</span>   <span class="co"># Hilbert</span></span>
+<span><span class="va">b</span> <span class="op">&lt;-</span> <span class="va">H</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="va">x_hat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/solve.html">solve</a></span><span class="op">(</span><span class="va">H</span>, <span class="va">b</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>residual <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">H</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">x_hat</span> <span class="op">-</span> <span class="va">b</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  error    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">x_hat</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  kappa    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/kappa.html">kappa</a></span><span class="op">(</span><span class="va">H</span>, exact <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> residual     error     kappa 
+4.441e-16 1.692e-04 1.602e+13 </code></pre>
+</div>
+</div>
+<p><strong>4. Which of the two is guilty?</strong></p>
+<ul>
+<li>
+<strong>Conditioning</strong> belongs to the problem.</li>
+<li>
+<strong>Stability</strong> belongs to the algorithm.</li>
+</ul>
+</div></div>
+<div class="alert">
+<p>Rule of thumb: about <span class="math inline">\(\log_{10}\kappa\)</span> of the 16 digits are lost, even with a perfect algorithm. A small residual proves a small error only when <span class="math inline">\(\kappa\)</span> is small.</p>
+</div>
+</section><section id="iterative-methods-on-one-slide" class="slide level2"><h2>Iterative Methods on One Slide</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 40%">
+<col style="width: 40%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Power iteration (PageRank)</th>
+<th style="text-align: left;">Gradient descent</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Update</strong></td>
+<td style="text-align: left;"><span class="math inline">\(\mathbf{x}\leftarrow d\,\mathbf{P}\mathbf{x}+\frac{1-d}{n}\mathbf{1}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\boldsymbol \theta\leftarrow\boldsymbol \theta-\eta\,\nabla f(\boldsymbol \theta)\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Cost per step</strong></td>
+<td style="text-align: left;">
+<span class="math inline">\(O(\text{nnz}+n)\)</span> with a sparse <span class="math inline">\(\mathbf{P}\)</span>
+</td>
+<td style="text-align: left;">one gradient</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Speed</strong></td>
+<td style="text-align: left;">error shrinks by a factor <span class="math inline">\(d\)</span> per step</td>
+<td style="text-align: left;">depends on <span class="math inline">\(\eta\)</span> and the conditioning</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Danger</strong></td>
+<td style="text-align: left;">dangling pages, dense storage</td>
+<td style="text-align: left;">
+<span class="math inline">\(\eta\)</span> too large: divergence</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Stop when</strong></td>
+<td style="text-align: left;">the change is small, <strong>and</strong> report the reason</td>
+<td style="text-align: left;">gradient or change is small, or budget used</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Check</strong></td>
+<td style="text-align: left;">
+<span class="math inline">\(\sum_i x_i=1\)</span>, residual of the fixed point</td>
+<td style="text-align: left;">finite differences, loss trace</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;ceiling(log(1e-10) / log(0.85))                 # PageRank steps until 0.85^k < 1e-10&quot;,&quot;descend <- function(eta, x = 1) { for (k in 1:20) x <- x - eta * 4 * x; x }  # 2 x^2&quot;,&quot;sapply(c(&quot;0.1&quot; = 0.1, &quot;0.45&quot; = 0.45, &quot;0.5&quot; = 0.5, &quot;0.55&quot; = 0.55), descend)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">ceiling</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">1e-10</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">0.85</span><span class="op">)</span><span class="op">)</span>                 <span class="co"># PageRank steps until 0.85^k &lt; 1e-10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 142</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">descend</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">eta</span>, <span class="va">x</span> <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">{</span> <span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span> <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">x</span> <span class="op">-</span> <span class="va">eta</span> <span class="op">*</span> <span class="fl">4</span> <span class="op">*</span> <span class="va">x</span>; <span class="va">x</span> <span class="op">}</span>  <span class="co"># 2 x^2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"0.1"</span> <span class="op">=</span> <span class="fl">0.1</span>, <span class="st">"0.45"</span> <span class="op">=</span> <span class="fl">0.45</span>, <span class="st">"0.5"</span> <span class="op">=</span> <span class="fl">0.5</span>, <span class="st">"0.55"</span> <span class="op">=</span> <span class="fl">0.55</span><span class="op">)</span>, <span class="va">descend</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      0.1      0.45       0.5      0.55 
+3.656e-05 1.153e-02 1.000e+00 3.834e+01 </code></pre>
+</div>
+</div>
+<ul>
+<li>For <span class="math inline">\(f(x)=\frac{\lambda}{2}x^2\)</span> each step multiplies <span class="math inline">\(x\)</span> by <span class="math inline">\(1-\eta\lambda\)</span>: convergence only if <span class="math inline">\(\eta&lt;2/\lambda\)</span>, here <span class="math inline">\(\eta&lt;0.5\)</span>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>In the PageRank formula the columns of P sum to one, after the dangling pages have been repaired.</li>
+<li>Let them predict the four numbers: factor 0.6, -0.8, -1, -1.2 per step.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="performance-measure-then-decide" class="slide level2"><h2>Performance: Measure, Then Decide</h2>
+<div class="midi">
+<table class="caption-top">
+<colgroup>
+<col style="width: 30%">
+<col style="width: 26%">
+<col style="width: 30%">
+<col style="width: 13%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Symptom</th>
+<th style="text-align: left;">First tool</th>
+<th style="text-align: left;">Typical gain</th>
+<th style="text-align: center;">Lecture</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Time grows by 4 when <span class="math inline">\(n\)</span> doubles</td>
+<td style="text-align: left;">a better <strong>algorithm</strong>
+</td>
+<td style="text-align: left;">grows with <span class="math inline">\(n\)</span>
+</td>
+<td style="text-align: center;">5 to 12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">One line takes 90% of the time</td>
+<td style="text-align: left;">
+<code>profvis</code>, then rewrite <strong>that</strong> line</td>
+<td style="text-align: left;">up to 10 times</td>
+<td style="text-align: center;">18</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Scalar loops over vectors in R</td>
+<td style="text-align: left;">
+<strong>vectorize</strong>, matrix algebra</td>
+<td style="text-align: left;">constant factor</td>
+<td style="text-align: center;">18</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Loops with dependent steps (DP tables)</td>
+<td style="text-align: left;"><strong>Rcpp</strong></td>
+<td style="text-align: left;">constant factor</td>
+<td style="text-align: center;">19</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Matrix that is mostly zeros</td>
+<td style="text-align: left;">
+<strong>sparse</strong> storage</td>
+<td style="text-align: left;">about <span class="math inline">\(n^2/\text{nnz}\)</span>
+</td>
+<td style="text-align: center;">20</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;speedup <- function(share, factor) 1 / ((1 - share) + share / factor)&quot;,&quot;c(hot_line = speedup(0.90, 100), cold_line = speedup(0.10, 100))    # 100 times faster&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">speedup</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">share</span>, <span class="va">factor</span><span class="op">)</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">share</span><span class="op">)</span> <span class="op">+</span> <span class="va">share</span> <span class="op">/</span> <span class="va">factor</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>hot_line <span class="op">=</span> <span class="fu">speedup</span><span class="op">(</span><span class="fl">0.90</span>, <span class="fl">100</span><span class="op">)</span>, cold_line <span class="op">=</span> <span class="fu">speedup</span><span class="op">(</span><span class="fl">0.10</span>, <span class="fl">100</span><span class="op">)</span><span class="op">)</span>    <span class="co"># 100 times faster</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> hot_line cold_line 
+    9.174     1.110 </code></pre>
+</div>
+</div>
+<ul>
+<li>A line that takes 90% of the time limits the total gain to 10. A line that takes 10% is not worth your evening.</li>
+<li>Keep the slow, simple version in the tests: <code>expect_equal(fast(x), slow(x))</code>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>“Up to 10 times” in row two is the limit 1 / (1 - 0.9) for an infinitely fast line. With a line that is 100 times faster we get 9.2, the first number of the output.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="from-raw-inputs-to-a-prediction" class="slide level2"><h2>From Raw Inputs to a Prediction</h2>
+<p><strong>Example:</strong> predict the demand at a bike station in the next hour: low, normal or high.</p>
+<div class="columns">
+<div class="column" style="width:60%;">
+<div class="midi">
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 50%">
+<col style="width: 16%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Input</th>
+<th style="text-align: left;">Encoding</th>
+<th style="text-align: right;">Values</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">temperature</td>
+<td style="text-align: left;">subtract mean, divide by sd (<strong>training</strong> data)</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">hour, 0 to 23</td>
+<td style="text-align: left;">
+<span class="math inline">\(\sin\)</span> and <span class="math inline">\(\cos\)</span> of <span class="math inline">\(2\pi h/24\)</span>, so 23 is next to 0</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">weather: 4 types</td>
+<td style="text-align: left;">one-hot</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">weekend: yes, no</td>
+<td style="text-align: left;">0 or 1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rides in each of the last 24 hours</td>
+<td style="text-align: left;">log, then standardize</td>
+<td style="text-align: right;">24</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div><div class="column" style="width:40%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;encode <- function(&quot;,&quot;    temp, h, sky, weekend, rides) {&quot;,&quot;  a <- 2 * pi * h / 24&quot;,&quot;  c((temp - 12) / 9,&quot;,&quot;    sin(a), cos(a), sky == 1:4,&quot;,&quot;    weekend, log1p(rides) - 2)&quot;,&quot;}&quot;,&quot;rides <- rep(5, 24)&quot;,&quot;length(encode(20, 23, 2, 0, rides))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">encode</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span></span>
+<span>    <span class="va">temp</span>, <span class="va">h</span>, <span class="va">sky</span>, <span class="va">weekend</span>, <span class="va">rides</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">a</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">*</span> <span class="va">h</span> <span class="op">/</span> <span class="fl">24</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">(</span><span class="va">temp</span> <span class="op">-</span> <span class="fl">12</span><span class="op">)</span> <span class="op">/</span> <span class="fl">9</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">sin</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">cos</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="va">sky</span> <span class="op">==</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>
+<span>    <span class="va">weekend</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log1p</a></span><span class="op">(</span><span class="va">rides</span><span class="op">)</span> <span class="op">-</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">rides</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">24</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="fu">encode</span><span class="op">(</span><span class="fl">20</span>, <span class="fl">23</span>, <span class="fl">2</span>, <span class="fl">0</span>, <span class="va">rides</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 32</code></pre>
+</div>
+</div>
+</div></div>
+<ul>
+<li>
+<strong>Hidden layers:</strong> <span class="math inline">\(\mathbf{Z}=\mathbf{X}\mathbf{W}+\mathbf{b}\)</span>, then ReLU. Without the ReLU all layers collapse into <strong>one</strong> linear map.</li>
+<li>
+<strong>Output:</strong> 3 values, softmax turns them into probabilities, predict the largest. <strong>Loss:</strong> cross-entropy.</li>
+</ul>
+<div class="question">
+<p>Why not encode the weather as 1, 2, 3, 4 and the hour as 0 to 23?</p>
+</div>
+<aside class="notes"><ul>
+<li>Codes 1 to 4 claim an order and equal distances between weather types. Hour 23 and hour 0 are neighbors, but as numbers they are as far apart as possible.</li>
+<li>An r x c image is divided by 255 and enters as r c values (or keeps its shape in a convolutional network).</li>
+<li>Regression instead of classes: one linear output and mean squared error.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="one-training-step" class="slide level2"><h2>One Training Step</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6099)&quot;,&quot;X  <- matrix(rnorm(8 * 3), 8); Y <- diag(2)[rep(1:2, 4), ]   # 8 cases, 2 classes&quot;,&quot;W1 <- matrix(rnorm(12), 3, 4); W2 <- matrix(rnorm(8), 4, 2)  # no biases here&quot;,&quot;forward <- function(W1, W2) {&quot;,&quot;  H <- pmax(X %*% W1, 0); E <- exp(H %*% W2); P <- E / rowSums(E)&quot;,&quot;  list(H = H, P = P, loss = -mean(log(P[Y == 1]))) }&quot;,&quot;old <- forward(W1, W2)                                       # 1. forward, 2. loss&quot;,&quot;G2  <- crossprod(old$H, old$P - Y) / 8                       # 3. backward: last layer&quot;,&quot;G1  <- crossprod(X, ((old$P - Y) %*% t(W2)) * (old$H > 0)) / 8         # then the first&quot;,&quot;new <- forward(W1 - 0.1 * G1, W2 - 0.1 * G2)                 # 4. gradient step&quot;,&quot;c(before = old$loss, after = new$loss)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6099</span><span class="op">)</span></span>
+<span><span class="va">X</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">8</span> <span class="op">*</span> <span class="fl">3</span><span class="op">)</span>, <span class="fl">8</span><span class="op">)</span>; <span class="va">Y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html">diag</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span>, <span class="op">]</span>   <span class="co"># 8 cases, 2 classes</span></span>
+<span><span class="va">W1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>; <span class="va">W2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span>, <span class="fl">4</span>, <span class="fl">2</span><span class="op">)</span>  <span class="co"># no biases here</span></span>
+<span><span class="va">forward</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">W1</span>, <span class="va">W2</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">H</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="va">X</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">W1</span>, <span class="fl">0</span><span class="op">)</span>; <span class="va">E</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">H</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">W2</span><span class="op">)</span>; <span class="va">P</span> <span class="op">&lt;-</span> <span class="va">E</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="va">E</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>H <span class="op">=</span> <span class="va">H</span>, P <span class="op">=</span> <span class="va">P</span>, loss <span class="op">=</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">P</span><span class="op">[</span><span class="va">Y</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">}</span></span>
+<span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu">forward</span><span class="op">(</span><span class="va">W1</span>, <span class="va">W2</span><span class="op">)</span>                                       <span class="co"># 1. forward, 2. loss</span></span>
+<span><span class="va">G2</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">crossprod</a></span><span class="op">(</span><span class="va">old</span><span class="op">$</span><span class="va">H</span>, <span class="va">old</span><span class="op">$</span><span class="va">P</span> <span class="op">-</span> <span class="va">Y</span><span class="op">)</span> <span class="op">/</span> <span class="fl">8</span>                       <span class="co"># 3. backward: last layer</span></span>
+<span><span class="va">G1</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">crossprod</a></span><span class="op">(</span><span class="va">X</span>, <span class="op">(</span><span class="op">(</span><span class="va">old</span><span class="op">$</span><span class="va">P</span> <span class="op">-</span> <span class="va">Y</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="va">W2</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">old</span><span class="op">$</span><span class="va">H</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">8</span>         <span class="co"># then the first</span></span>
+<span><span class="va">new</span> <span class="op">&lt;-</span> <span class="fu">forward</span><span class="op">(</span><span class="va">W1</span> <span class="op">-</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">G1</span>, <span class="va">W2</span> <span class="op">-</span> <span class="fl">0.1</span> <span class="op">*</span> <span class="va">G2</span><span class="op">)</span>                 <span class="co"># 4. gradient step</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>before <span class="op">=</span> <span class="va">old</span><span class="op">$</span><span class="va">loss</span>, after <span class="op">=</span> <span class="va">new</span><span class="op">$</span><span class="va">loss</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>before  after 
+ 1.902  1.394 </code></pre>
+</div>
+</div>
+<div class="algo">
+<p><strong>In words:</strong> take a random mini-batch; compute the outputs and store the layer values (<strong>forward pass</strong>); compare with the labels (<strong>loss</strong>); apply the chain rule from the last layer to the first to get the gradient for every weight and bias (<strong>backpropagation</strong>); move them a small step against it. Only <strong>weights and biases</strong> change; the data, the sizes and the step size do not.</p>
+</div>
+<aside class="notes"><ul>
+<li>Students often write “backpropagation updates the weights”. It does not: it computes the gradient. The gradient step updates.</li>
+<li>Validate with a gradient check (Lecture 27) before training, and by overfitting ten cases on purpose.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="rare-classes-what-to-say" class="slide level2"><h2>Rare Classes: What to Say</h2>
+<ol type="1">
+<li>
+<strong>Baseline.</strong> With a share <span class="math inline">\(\pi\)</span> of positives, “always negative” has accuracy <span class="math inline">\(1-\pi\)</span>.</li>
+<li>
+<strong>Metrics.</strong> Recall <span class="math inline">\(=\frac{TP}{TP+FN}\)</span>, precision <span class="math inline">\(=\frac{TP}{TP+FP}\)</span>, the four counts, and a PR curve.</li>
+<li>
+<strong>Training.</strong> Weighted loss or a fixed share of positives per batch; scores are then no longer probabilities.</li>
+<li>
+<strong>Decision.</strong> Threshold from the costs on <strong>validation</strong> data; for calibrated scores <span class="math inline">\(t^*=\frac{c_{FP}}{c_{FP}+c_{FN}}\)</span>.</li>
+<li>
+<strong>Evidence.</strong> Test set used once, at the natural prevalence, split by unit, with an interval for recall.</li>
+<li>
+<strong>Several classes.</strong> Add up the probabilities of the classes that need action and compare the <strong>sum</strong> with the threshold. The class with the largest probability is almost always the common one.</li>
+</ol>
+<div class="question">
+<p>Recall 0.9, specificity 0.98, one positive in 200. What is the precision? Use 20,000 cases and count.</p>
+</div>
+<aside class="notes"><ul>
+<li>100 positives, 90 found; 19,900 negatives, 2% or 398 false alarms; 90/488 = 0.18.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="practice-short-answers" class="slide level2"><h2>Practice: Short Answers</h2>
+<p>About 3 minutes each, two or three sentences. <strong>1.</strong> What do these two snippets print?</p>
+<div class="columns">
+<div class="column" style="width:46%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">v</span> <span class="kw">in</span> <span class="va">x</span><span class="op">)</span> <span class="kw">if</span> <span class="op">(</span><span class="va">v</span> <span class="op">&lt;</span> <span class="va">m</span><span class="op">)</span> <span class="va">m</span> <span class="op">&lt;-</span> <span class="va">v</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="va">x</span> <span class="op">&gt;</span> <span class="va">m</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column" style="width:54%;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a aria-hidden="true" tabindex="-1"></a>words <span class="op">=</span> [<span class="st">"sum"</span>, <span class="st">"mean"</span>, <span class="st">"var"</span>, <span class="st">"median"</span>]</span>
+<span id="cb41-2"><a aria-hidden="true" tabindex="-1"></a>sizes <span class="op">=</span> [<span class="bu">len</span>(w) <span class="cf">for</span> w <span class="kw">in</span> words <span class="cf">if</span> <span class="st">"m"</span> <span class="kw">in</span> w]</span>
+<span id="cb41-3"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">max</span>(sizes) <span class="op">-</span> <span class="bu">min</span>(sizes))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div></div>
+<ol start="2" type="1">
+<li>Divide and conquer and dynamic programming both split a problem into smaller ones. What is the difference? Give a problem where storing the solutions of the subproblems gains <strong>nothing</strong>.</li>
+<li>Program A needs 2 s for <span class="math inline">\(n=1000\)</span> and 8 s for <span class="math inline">\(n=2000\)</span>. Program B needs 5 s and 10.5 s. Estimate both times for <span class="math inline">\(n=100{,}000\)</span>. Which one do you choose?</li>
+<li>A solver returns <span class="math inline">\(\hat{\mathbf{x}}\)</span> with residual <span class="math inline">\(10^{-14}\)</span>, but <span class="math inline">\(\hat{\mathbf{x}}\)</span> is wrong in the second digit. How is this possible, and what should the solver have reported?</li>
+<li>After a few steps the training loss of a network is <code>NaN</code>. Name three possible causes and a quick check for each.</li>
+</ol>
+<aside class="notes"><ul>
+<li>Answers are not on the slides on purpose. Discuss the reasoning, not only the result.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="practice-medium-questions" class="slide level2"><h2>Practice: Medium Questions</h2>
+<p>About 6 minutes each.</p>
+<ol start="6" type="1">
+<li>For a route through 20 stations, a tweak <strong>swaps two neighboring stations</strong> in the visiting order. A colleague says: “This tweak is bad because it cannot reach every route.” Is the colleague right? What is the real weakness, and what would you use instead?</li>
+<li>Your annealing runs end with very different values from seed to seed. Describe the two plots you would draw to find out whether the cooling is <strong>too fast</strong> or the budget <strong>too small</strong>. What would you see in each case?</li>
+<li>A bank checks notes with a scanner: recall 0.95, specificity 0.99. One note in 2,000 is counterfeit. (a) Compute the precision. (b) The manager wants “accuracy above 99.9%”. Explain in three sentences why this goal can be reached without finding a single counterfeit.</li>
+<li>A hospital predicts one of 5 discharge types from age, blood type (4 groups), arrival hour, smoker (yes/no) and 12 monthly blood pressure values. Give an encoding, the number of input values, the output layer, and the loss.</li>
+</ol></section><section id="practice-a-design-question" class="slide level2"><h2>Practice: A Design Question</h2>
+<div class="activity">
+<p><span class="timer" data-minutes="15"></span> &nbsp; Everybody writes alone for 10 minutes. Then exchange papers in groups of two or three and grade with the six headings: search space, objective, constraints, algorithm, cost, validation.</p>
+<p><strong>10.</strong> You must store <span class="math inline">\(N\)</span> files with sizes <span class="math inline">\(s_1,\dots,s_N\)</span> on identical backup disks of capacity <span class="math inline">\(K\)</span> (every <span class="math inline">\(s_i\le K\)</span>). A file cannot be split. Use as <strong>few disks</strong> as possible.</p>
+<ol type="a">
+<li>Describe the search space and write down one element for four files.</li>
+<li>Invent a greedy algorithm, and find an instance where it needs one disk too many.</li>
+<li>Describe a backtracking algorithm: how do you branch, when do you prune? Draw three levels for a small example.</li>
+<li>Design a tweak function that can reach every solution. The number of disks changes rarely; which <strong>score</strong> would guide the search better?</li>
+<li>Nobody knows the optimum for <span class="math inline">\(N=500\)</span>. Give a <strong>lower bound</strong> and one more piece of evidence that your solution is good.</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>Part d is the hard one. The plain number of disks gives a flat landscape, so almost every tweak has Delta = 0.</li>
+<li>Collect one good and one bad tweak on the board.</li>
+<li>Full solutions are with the instructor.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="summary-the-evening-before" class="slide level2"><h2>Summary: The Evening Before</h2>
+<ul>
+<li>Redraw the <strong>map</strong> from memory: problem, representation, algorithm, implementation, validation.</li>
+<li>Write the <strong>six headings</strong> and one full design answer with a pen.</li>
+<li>Say one <strong>training step</strong> in five sentences, and compute one <strong>precision</strong> by counting.</li>
+<li>Explain to a friend: exchange argument, valid bound, reachable tweak, condition number, leakage.</li>
+</ul>
+<div class="fact">
+<p>Every algorithm in this course came with the same question: <strong>how do you know it is right?</strong> If you can answer that for your own solution, you are ready.</p>
+</div>
+<div class="prep">
+<p><strong>Final exam:</strong> Monday, May 10, 2027, 10:30 am to 12:30 pm, in class, closed book. Bring a pen. All decks, the prep questions and the practice slides are linked from the <a href="https://mmadoliat.github.io/scicomp-s27/">course page</a>.</p>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/scicomp-s27/">mmadoliat.github.io/scicomp-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MSSC 6000 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/scicomp-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

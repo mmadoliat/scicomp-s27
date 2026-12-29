@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MSSC 6000 – Sparse Computation 🕸️</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-d696723cb6b06a1bcde26eed0242fee8.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Sparse Computation 🕸️ – MSSC 6000">
+<meta property="og:description" content="MSSC 6000 Scientific Computing">
+<meta property="og:site_name" content="MSSC 6000">
+<meta name="twitter:title" content="Sparse Computation 🕸️ – MSSC 6000">
+<meta name="twitter:description" content="MSSC 6000 Scientific Computing">
+<meta name="twitter:image" content="https://mmadoliat.github.io/scicomp-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Sparse Computation 🕸️</h1>
+  <p class="subtitle">MSSC 6000 Scientific Computing</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MSSC 6000 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-20-sparse-computation-and-pagerank" class="title-slide slide level1 center"><h1>Lecture 20: Sparse Computation and PageRank</h1>
+<h2>
+Store what exists, not every place where a zero could be
+</h2>
+<h2>
+Products that cost as much as the number of links
+</h2>
+<h2>
+PageRank: a random surfer and the power method
+</h2>
+<h2>
+The rank-one trick: use a dense matrix without forming it
+</h2>
+<aside class="notes"><ul>
+<li>Pacing (one 75-min lecture; Tuesday, so the first 10 minutes are the quiz): quiz ~10 | opening and storage formats ~12 | products and fill-in ~8 | random surfer, damping, rank-one trick ~12 | animation and oracle ~8 | group activity ~11 | convergence and the large web ~9 | wrap-up ~5.</li>
+<li>This is a full lecture for 65 minutes. Skip first “The Same Trick for Principal Components” (reading), then “Fill-In” (say its last box aloud). “Explain It Without a Computer” is for home.</li>
+<li>Convention for the whole lecture: columns are where a link starts, rows are where it ends. Many books and igraph use the transpose, so say it out loud.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-million-pages-ten-links-each" class="slide level2"><h2>A Million Pages, Ten Links Each</h2>
+<div class="columns">
+<div class="column" style="width:46%;">
+<p>Which page of this web is the most important?</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;n <- 1e6; links <- 10 * n&quot;,&quot;c(dense_GB  = 8 * n^2 / 1e9,&quot;,&quot;  sparse_GB = 12 * links / 1e9)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1e6</span>; <span class="va">links</span> <span class="op">&lt;-</span> <span class="fl">10</span> <span class="op">*</span> <span class="va">n</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>dense_GB  <span class="op">=</span> <span class="fl">8</span> <span class="op">*</span> <span class="va">n</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="fl">1e9</span>,</span>
+<span>  sparse_GB <span class="op">=</span> <span class="fl">12</span> <span class="op">*</span> <span class="va">links</span> <span class="op">/</span> <span class="fl">1e9</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> dense_GB sparse_GB 
+  8000.00      0.12 </code></pre>
+</div>
+</div>
+<ul>
+<li>Row <span class="math inline">\(i\)</span>, column <span class="math inline">\(j\)</span> says whether page <span class="math inline">\(j\)</span> links to page <span class="math inline">\(i\)</span>.</li>
+<li>Only 0.001% of the entries are not zero.</li>
+</ul>
+<div class="question">
+<p>A laptop has 16 GB of memory. What is the largest <span class="math inline">\(n\)</span> for which the <strong>dense</strong> matrix fits?</p>
+</div>
+</div><div class="column" style="width:54%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(4.5, 5, 2.5, 1))&quot;,&quot;nn <- 10^seq(3, 8, length.out = 100)&quot;,&quot;plot(nn, 8 * nn^2 / 1e9, type = &quot;l&quot;, log = &quot;xy&quot;, lwd = 5, col = &quot;#e36414&quot;, ylim = c(1e-4, 1e8),&quot;,&quot;     xlab = &quot;number of pages n&quot;, ylab = &quot;storage (GB)&quot;, main = &quot;Same matrix, two representations&quot;,&quot;,&quot;     cex.lab = 1.5, cex.axis = 1.3, cex.main = 1.5)&quot;,&quot;lines(nn, 12 * 10 * nn / 1e9, lwd = 5, col = &quot;#003366&quot;)&quot;,&quot;abline(h = 16, lty = 2, lwd = 2, col = &quot;grey40&quot;)&quot;,&quot;text(1e3, 45, &quot;16 GB laptop&quot;, pos = 4, cex = 1.4, col = &quot;grey30&quot;)&quot;,&quot;text(1.5e6, 2e6, &quot;dense&quot;, cex = 1.7, font = 2, col = &quot;#e36414&quot;)&quot;,&quot;text(1.2e8, 0.02, &quot;sparse, 10 links per page&quot;, pos = 2, cex = 1.5, font = 2, col = &quot;#003366&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/20-sparse/storage-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>Answer: 8 n^2 = 16e9 gives n = sqrt(2e9), about 44,700 pages. That is a small web.</li>
+<li>The 12 bytes per link are 8 for the value and 4 for the row index. We justify them on the next slides.</li>
+<li>Ask what “important” should mean. Students usually say “many links point to it”. Keep that answer for the random surfer slide: a link from an important page should count more.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>estimate <strong>dense and sparse storage</strong> before you allocate anything;</li>
+<li>read the <strong>triplet</strong> and <strong>compressed column</strong> formats and multiply with them;</li>
+<li>describe PageRank as a <strong>random surfer</strong>, including dangling pages and damping;</li>
+<li>run the <strong>power method</strong> without forming the dense Google matrix;</li>
+<li>predict the <strong>number of iterations</strong> and validate the answer on a small web.</li>
+</ol>
+<div class="alert">
+<p>Lecture 19 made each operation cheaper. Today we remove the operations that were never needed.</p>
+</div>
+</section></section><section><section id="storing-a-sparse-matrix" class="title-slide slide level1 center"><h1>Storing a Sparse Matrix</h1>
+
+</section><section id="triplets-row-column-value" class="slide level2"><h2>Triplets: Row, Column, Value</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;library(Matrix)&quot;,&quot;from <- c(1, 1, 2, 3, 3); to <- c(2, 3, 3, 1, 4)     # links 1 -> 2, 1 -> 3, 2 -> 3, ...&quot;,&quot;A <- sparseMatrix(i = to, j = from, x = 1, dims = c(4, 4))&quot;,&quot;A&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://Matrix.R-forge.R-project.org">Matrix</a></span><span class="op">)</span></span>
+<span><span class="va">from</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>; <span class="va">to</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>     <span class="co"># links 1 -&gt; 2, 1 -&gt; 3, 2 -&gt; 3, ...</span></span>
+<span><span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/sparseMatrix.html">sparseMatrix</a></span><span class="op">(</span>i <span class="op">=</span> <span class="va">to</span>, j <span class="op">=</span> <span class="va">from</span>, x <span class="op">=</span> <span class="fl">1</span>, dims <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">A</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>4 x 4 sparse Matrix of class "dgCMatrix"
+            
+[1,] . . 1 .
+[2,] 1 . . .
+[3,] 1 1 . .
+[4,] . . 1 .</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>Triplet</strong> (coordinate) format: three vectors of length <span class="math inline">\(\text{nnz}(A)\)</span>, the <strong>n</strong>umber of <strong>n</strong>on<strong>z</strong>eros.</li>
+<li>Easy to <strong>build</strong>: append a triplet for every new link, in any order.</li>
+<li>Slow to <strong>use</strong>: finding column 3 means scanning everything.</li>
+</ul>
+<div class="tip">
+<p>Always give <code>dims</code>. Without it, the empty column of page 4 (no links) would disappear.</p>
+</div>
+<aside class="notes"><ul>
+<li>Dots in the printout are entries that are not stored. A stored zero would be printed as 0.</li>
+<li>Let students read column 3: page 3 links to pages 1 and 4.</li>
+<li>Page 4 is a dangling page. We need it later, so point at the empty column now.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="compressed-columns-what-r-really-stores" class="slide level2"><h2>Compressed Columns: What R Really Stores</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;A@x        # the values&quot;,&quot;A@i        # their rows, from 0&quot;,&quot;A@p        # where each column starts&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">A</span><span class="op">@</span><span class="va">x</span>        <span class="co"># the values</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1 1 1 1 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">A</span><span class="op">@</span><span class="va">i</span>        <span class="co"># their rows, from 0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1 2 2 0 3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">A</span><span class="op">@</span><span class="va">p</span>        <span class="co"># where each column starts</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0 2 3 5 5</code></pre>
+</div>
+</div>
+<ul>
+<li>Sort the triplets by column. Then the column index is redundant.</li>
+<li>Column <span class="math inline">\(j\)</span>: positions <code>p[j]+1</code> to <code>p[j+1]</code>.</li>
+<li>Equal neighbors in <code>p</code>: an <strong>empty</strong> column.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(0, 0, 0, 0))&quot;,&quot;plot(NULL, xlim = c(-1.3, 5.9), ylim = c(-0.4, 5.1), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;)&quot;,&quot;cols <- c(&quot;#003366&quot;, &quot;#e36414&quot;, &quot;#FFCC00&quot;, &quot;#E0E0E0&quot;); own <- rep(1:4, diff(A@p))&quot;,&quot;text(-0.95, c(4.4, 3.2, 1.0), c(&quot;x&quot;, &quot;i&quot;, &quot;p&quot;), cex = 2.2, font = 2, family = &quot;mono&quot;)&quot;,&quot;for (k in 1:5) {&quot;,&quot;  rect(k - 1, 4, k, 4.8, col = cols[own[k]], border = &quot;white&quot;, lwd = 3)&quot;,&quot;  rect(k - 1, 2.8, k, 3.6, col = cols[own[k]], border = &quot;white&quot;, lwd = 3)&quot;,&quot;  tc <- if (own[k] == 3) &quot;black&quot; else &quot;white&quot;&quot;,&quot;  text(k - 0.5, c(4.4, 3.2), c(A@x[k], A@i[k]), cex = 2, font = 2, col = tc)&quot;,&quot;}&quot;,&quot;for (j in 1:5) {&quot;,&quot;  rect(j - 1, 0.6, j, 1.4, col = if (j < 5) cols[j] else &quot;white&quot;, border = if (j < 5) &quot;white&quot; else &quot;grey50&quot;, lwd = 3)&quot;,&quot;  text(j - 0.5, 1.0, A@p[j], cex = 2, font = 2, col = if (j %in% 1:2) &quot;white&quot; else &quot;black&quot;)&quot;,&quot;  if (j < 5) text(j - 0.5, 0.25, paste(&quot;page&quot;, j), cex = 1.4)&quot;,&quot;  arrows(j - 0.5, 1.5, A@p[j], 2.72, length = 0.12, lwd = 2, col = &quot;grey40&quot;)&quot;,&quot;}&quot;,&quot;text(4.5, 0.25, &quot;end&quot;, cex = 1.4)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/20-sparse/csc-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<p><span class="math display">\[\text{storage}=\underbrace{8\,\text{nnz}}_{\texttt{x}}+\underbrace{4\,\text{nnz}}_{\texttt{i}}+\underbrace{4(n+1)}_{\texttt{p}}\ \text{bytes}\]</span></p>
+<aside class="notes"><ul>
+<li>Decode one column together: column 3 uses positions p[3] + 1 = 4 to p[4] = 5, so rows 0 and 3 counted from zero, which are pages 1 and 4.</li>
+<li>Pages 4 and “end” have the same pointer, so page 4 has no links.</li>
+<li>Common wrong answer: p has n entries. It has n + 1, and the last one is nnz.</li>
+<li>R uses the C convention (from 0) inside these slots because the compiled code reads them directly.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="real-sizes-measured" class="slide level2"><h2>Real Sizes, Measured</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000)&quot;,&quot;measure <- function(density, n = 1000) {&quot;,&quot;  S <- rsparsematrix(n, n, density = density)&quot;,&quot;  c(density = density, dense_MB = as.numeric(object.size(as.matrix(S))) / 1e6,&quot;,&quot;    sparse_MB = as.numeric(object.size(S)) / 1e6)&quot;,&quot;}&quot;,&quot;t(sapply(c(0.001, 0.01, 0.1, 0.8), measure))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6000</span><span class="op">)</span></span>
+<span><span class="va">measure</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">density</span>, <span class="va">n</span> <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/rsparsematrix.html">rsparsematrix</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">n</span>, density <span class="op">=</span> <span class="va">density</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>density <span class="op">=</span> <span class="va">density</span>, dense_MB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html">object.size</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">S</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>,</span>
+<span>    sparse_MB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html">object.size</a></span><span class="op">(</span><span class="va">S</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/t.html">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.001</span>, <span class="fl">0.01</span>, <span class="fl">0.1</span>, <span class="fl">0.8</span><span class="op">)</span>, <span class="va">measure</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     density dense_MB sparse_MB
+[1,]   0.001        8    0.0175
+[2,]   0.010        8    0.1255
+[3,]   0.100        8    1.2055
+[4,]   0.800        8    9.6055</code></pre>
+</div>
+</div>
+<ul>
+<li>Dense storage does not care about the density. Sparse storage is <strong>proportional</strong> to it.</li>
+<li>Break-even: <span class="math inline">\(12\,\text{nnz}=8n^2\)</span>, that is a density of <strong>two thirds</strong>.</li>
+</ul>
+<div class="question">
+<p>A document-term matrix has 100,000 documents and 50,000 words. An average document uses 200 different words. How many GB, dense and sparse?</p>
+</div>
+<aside class="notes"><ul>
+<li>Dense: 8 x 1e5 x 5e4 = 4e10 bytes = 40 GB. Sparse: nnz = 1e5 x 200 = 2e7, times 12 = 0.24 GB.</li>
+<li>Being smaller in memory is not the same as being faster. At a density of 0.3 the sparse matrix is smaller, but a dense product is usually faster because the memory access is regular.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-product-that-skips-the-zeros" class="slide level2"><h2>A Product That Skips the Zeros</h2>
+<p><span class="math display">\[A\mathbf{x}=\sum_{j=1}^{n} x_j\, A_{\cdot j}\qquad\text{add up the columns, weighted by } x_j\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;csc_times <- function(A, x) {&quot;,&quot;  y <- numeric(nrow(A))&quot;,&quot;  for (j in seq_len(ncol(A))) {&quot;,&quot;    stored <- seq_len(A@p[j + 1] - A@p[j]) + A@p[j]      # positions of column j&quot;,&quot;    rows   <- A@i[stored] + 1&quot;,&quot;    y[rows] <- y[rows] + A@x[stored] * x[j]&quot;,&quot;  }&quot;,&quot;  y&quot;,&quot;}&quot;,&quot;rbind(ours = csc_times(A, 1:4), Matrix = as.vector(A %*% 1:4))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">csc_times</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span>, <span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">stored</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">A</span><span class="op">@</span><span class="va">p</span><span class="op">[</span><span class="va">j</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">A</span><span class="op">@</span><span class="va">p</span><span class="op">[</span><span class="va">j</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">A</span><span class="op">@</span><span class="va">p</span><span class="op">[</span><span class="va">j</span><span class="op">]</span>      <span class="co"># positions of column j</span></span>
+<span>    <span class="va">rows</span>   <span class="op">&lt;-</span> <span class="va">A</span><span class="op">@</span><span class="va">i</span><span class="op">[</span><span class="va">stored</span><span class="op">]</span> <span class="op">+</span> <span class="fl">1</span></span>
+<span>    <span class="va">y</span><span class="op">[</span><span class="va">rows</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">y</span><span class="op">[</span><span class="va">rows</span><span class="op">]</span> <span class="op">+</span> <span class="va">A</span><span class="op">@</span><span class="va">x</span><span class="op">[</span><span class="va">stored</span><span class="op">]</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span><span class="va">j</span><span class="op">]</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">y</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>ours <span class="op">=</span> <span class="fu">csc_times</span><span class="op">(</span><span class="va">A</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>, Matrix <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="va">A</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       [,1] [,2] [,3] [,4]
+ours      3    1    3    3
+Matrix    3    1    3    3</code></pre>
+</div>
+</div>
+<ul>
+<li>Every stored entry is used <strong>once</strong>: <span class="math inline">\(O(\text{nnz}(A)+n)\)</span> instead of <span class="math inline">\(O(n^2)\)</span>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Do the first column by hand: x[1] = 1 goes to rows 2 and 3.</li>
+<li>This is the column view of a matrix-vector product. The row view (dot products) needs the compressed row format, which SciPy calls CSR.</li>
+<li>Why is y[rows] + … safe? Row indices within one column are unique.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="does-it-pay-off" class="slide level2"><h2>Does It Pay Off?</h2>
+<p>A web with 4,000 pages and 20 links per page:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000); n <- 4000&quot;,&quot;from <- rep(1:n, each = 20); to <- sample(n, 20 * n, replace = TRUE)&quot;,&quot;S <- sparseMatrix(i = to, j = from, x = 1, dims = c(n, n))&quot;,&quot;D <- as.matrix(S); x <- runif(n)&quot;,&quot;ms <- function(M) system.time(for (r in 1:40) M %*% x)[[&quot;elapsed&quot;]] / 40 * 1000&quot;,&quot;time <- c(dense = ms(D), sparse = ms(S)); round(time, 2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6000</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">4000</span></span>
+<span><span class="va">from</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">n</span>, each <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>; <span class="va">to</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">20</span> <span class="op">*</span> <span class="va">n</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">S</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/sparseMatrix.html">sparseMatrix</a></span><span class="op">(</span>i <span class="op">=</span> <span class="va">to</span>, j <span class="op">=</span> <span class="va">from</span>, x <span class="op">=</span> <span class="fl">1</span>, dims <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">S</span><span class="op">)</span>; <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">ms</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">M</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html">system.time</a></span><span class="op">(</span><span class="kw">for</span> <span class="op">(</span><span class="va">r</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">40</span><span class="op">)</span> <span class="va">M</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">x</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span> <span class="op">/</span> <span class="fl">40</span> <span class="op">*</span> <span class="fl">1000</span></span>
+<span><span class="va">time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>dense <span class="op">=</span> <span class="fu">ms</span><span class="op">(</span><span class="va">D</span><span class="op">)</span>, sparse <span class="op">=</span> <span class="fu">ms</span><span class="op">(</span><span class="va">S</span><span class="op">)</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">time</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> dense sparse 
+ 35.62   0.10 </code></pre>
+</div>
+</div>
+<ul>
+<li>The operation count predicts a factor of <span class="math inline">\(n/20=\)</span> 200. The clock says about <strong>400</strong>.</li>
+</ul>
+<div class="danger">
+<p>One careless line can undo everything: <code>as.matrix(S)</code>, <code>S + 1</code>, <code>S - colMeans(S)</code> and <code>solve(S)</code> all return (almost) full matrices. Check <code><a href="https://rdrr.io/r/base/class.html">class()</a></code> and <code><a href="https://rdrr.io/r/utils/object.size.html">object.size()</a></code> after every step.</p>
+</div>
+<aside class="notes"><ul>
+<li>The ratio is not exactly 200 and changes from run to run. The dense product also suffers from cache misses, since D needs 128 MB.</li>
+<li>Let students guess which of the four operations are dangerous before you show the box. S * 2 and t(S) keep the pattern.</li>
+<li>S - colMeans(S) is also wrong as centering: R recycles the vector down the columns, so it subtracts the mean of column i from row i. The correct sweep() is dense too. “The Same Trick for Principal Components” shows the way out.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="fill-in-sparse-in-dense-out" class="slide level2"><h2>Fill-In: Sparse In, Dense Out</h2>
+<p>The same matrix in two orderings, and its Cholesky factor (used to solve <span class="math inline">\(A\mathbf{x}=\mathbf b\)</span>).</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;m <- 40&quot;,&quot;H <- diag(m + 1, m); H[1, ] <- H[, 1] <- 1; H[1, 1] <- m + 1&quot;,&quot;first <- as(H, &quot;CsparseMatrix&quot;); last <- first[m:1, m:1]&quot;,&quot;fac <- function(M) chol(forceSymmetric(M))&quot;,&quot;show_pattern <- function(M, title) {&quot;,&quot;  M <- as.matrix(M) != 0&quot;,&quot;  image(1:m, 1:m, t(M[m:1, ]) * 1, col = c(&quot;white&quot;, &quot;#003366&quot;), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;,&quot;,&quot;        main = sprintf(&quot;%s: %d nonzeros&quot;, title, sum(M)), cex.main = 2.4, asp = 1)&quot;,&quot;  rect(0.5, 0.5, m + 0.5, m + 0.5, border = &quot;grey50&quot;)&quot;,&quot;}&quot;,&quot;par(mfrow = c(1, 3), mar = c(1, 1, 3.5, 1))&quot;,&quot;show_pattern(first, &quot;Hub first&quot;)&quot;,&quot;show_pattern(fac(first), &quot;Its factor&quot;)&quot;,&quot;show_pattern(fac(last), &quot;Factor, hub last&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/20-sparse/fill-in-1.png" class="quarto-figure quarto-figure-center" style="width:72.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<strong>Fill-in</strong>: zeros of <span class="math inline">\(A\)</span> that become nonzeros in a factor or in the inverse.</li>
+<li>Eliminating the hub first connects <strong>everybody</strong> with everybody. Eliminating it last costs nothing.</li>
+</ul>
+<div class="alert">
+<p>For large sparse problems, prefer algorithms that only need products <span class="math inline">\(A\mathbf{x}\)</span>, like the power method.</p>
+</div>
+<aside class="notes"><ul>
+<li>The matrix is a star: one page connected with all others, plus the diagonal.</li>
+<li>Real sparse solvers reorder the matrix automatically (Matrix uses approximate minimum degree), but in general some fill-in remains.</li>
+<li>One slide only. The message is: factorizations and inverses can destroy sparsity. A product A x only reads A and never changes it.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="pagerank" class="title-slide slide level1 center"><h1>PageRank</h1>
+
+</section><section id="the-random-surfer" class="slide level2"><h2>The Random Surfer</h2>
+<div class="columns">
+<div class="column" style="width:47%;">
+<p>A surfer clicks a random link on the current page, forever. The <strong>rank</strong> of a page is the long-run share of time spent there.</p>
+<p><span class="math display">\[r_i=\sum_{j\to i}\frac{r_j}{m_j},\qquad m_j=\text{links leaving } j\]</span></p>
+<ul>
+<li>A link counts more if it comes from an <strong>important</strong> page…</li>
+<li>…and less if that page has <strong>many</strong> links.</li>
+<li>In matrix form <span class="math inline">\(\mathbf{r}=P\,\mathbf{r}\)</span> with <span class="math inline">\(P_{ij}=1/m_j\)</span> if <span class="math inline">\(j\to i\)</span>: an <strong>eigenvector</strong> with eigenvalue 1.</li>
+</ul>
+</div><div class="column" style="width:53%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;web8 <- rbind(c(1,2), c(1,3), c(2,3), c(3,1), c(3,4), c(4,3), c(4,8), c(5,3), c(5,6), c(6,5), c(7,1), c(7,3))&quot;,&quot;A8 <- sparseMatrix(i = web8[, 2], j = web8[, 1], x = 1, dims = c(8, 8))&quot;,&quot;xy8 <- cbind(c(2, 0.6, 4, 6.4, 5.4, 8, 1.6, 8.8), c(5.2, 3.2, 3, 4.9, 0.7, 0.9, 0.7, 4.9))&quot;,&quot;draw_web <- function(links, xy, r = rep(1 / nrow(xy), nrow(xy)), title = &quot;&quot;, scale = 1.4, value = TRUE,&quot;,&quot;                     label = seq_len(nrow(xy)), col = NULL, cex = 1.5) {&quot;,&quot;  rad <- sqrt(0.36^2 + scale^2 * r)&quot;,&quot;  if (is.null(col)) col <- colorRampPalette(c(&quot;#A7D5E8&quot;, &quot;#003366&quot;))(100)[pmin(100, 1 + floor(220 * r))]&quot;,&quot;  plot(NULL, xlim = range(xy[, 1]) + c(-1, 1), ylim = range(xy[, 2]) + if (value) c(-1.6, 1.3) else c(-0.8, 0.8), asp = 1, axes = FALSE,&quot;,&quot;       xlab = &quot;&quot;, ylab = &quot;&quot;, main = title, cex.main = 1.6)&quot;,&quot;  for (e in seq_len(nrow(links))) {&quot;,&quot;    a <- xy[links[e, 1], ]; b <- xy[links[e, 2], ]; u <- (b - a) / sqrt(sum((b - a)^2)); w <- c(-u[2], u[1]) * 0.13&quot;,&quot;    p <- a + u * rad[links[e, 1]] + w; q <- b - u * (rad[links[e, 2]] + 0.06) + w&quot;,&quot;    arrows(p[1], p[2], q[1], q[2], length = 0.13, lwd = 2.5, col = &quot;grey45&quot;)&quot;,&quot;  }&quot;,&quot;  symbols(xy[, 1], xy[, 2], circles = rad, inches = FALSE, add = TRUE, bg = col, fg = &quot;white&quot;, lwd = 2)&quot;,&quot;  dark <- colSums(col2rgb(col) * c(0.3, 0.6, 0.1)) < 130&quot;,&quot;  text(xy[, 1], xy[, 2], label, cex = cex, font = 2, col = ifelse(dark, &quot;white&quot;, &quot;black&quot;))&quot;,&quot;  up <- ifelse(xy[, 2] > 2.5, 1, -1)&quot;,&quot;  if (value) text(xy[, 1], xy[, 2] + up * (rad + 0.28), sprintf(&quot;%.0f%%&quot;, 100 * r), cex = cex * 0.8, col = &quot;#e36414&quot;, font = 2)&quot;,&quot;}&quot;,&quot;par(mar = c(0, 0, 2.5, 0))&quot;,&quot;draw_web(web8, xy8, value = FALSE, title = &quot;A web with eight pages&quot;, col = rep(c(&quot;#A7D5E8&quot;, &quot;#FFCC00&quot;), c(7, 1)), cex = 2)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/20-sparse/web-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<div class="question">
+<p>Page 8 (gold) is different from all others. What happens to a surfer who arrives there?</p>
+</div>
+<aside class="notes"><ul>
+<li>The definition is circular: ranks are defined by ranks. That is fine, it is an eigenvector equation.</li>
+<li>P has columns that sum to 1, except column 8, which is all zeros.</li>
+<li>Page 8 has no outgoing link, the surfer is stuck. Page 7 has no incoming link, nobody ever arrives there.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="two-ways-to-break-the-surfer" class="slide level2"><h2>Two Ways to Break the Surfer</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Dangling pages lose surfers</strong></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;out <- colSums(A8)               # m_j&quot;,&quot;w   <- ifelse(out > 0, 1 / out, 0)&quot;,&quot;P   <- A8 %*% Diagonal(x = w)&quot;,&quot;r   <- rep(1 / 8, 8); left <- 1&quot;,&quot;for (k in 1:30) {&quot;,&quot;  r <- as.vector(P %*% r)&quot;,&quot;  left[k + 1] <- sum(r)&quot;,&quot;}&quot;,&quot;round(left[c(1, 6, 11, 21, 31)], 3)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html">colSums</a></span><span class="op">(</span><span class="va">A8</span><span class="op">)</span>               <span class="co"># m_j</span></span>
+<span><span class="va">w</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html">ifelse</a></span><span class="op">(</span><span class="va">out</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="fl">1</span> <span class="op">/</span> <span class="va">out</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">P</span>   <span class="op">&lt;-</span> <span class="va">A8</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/Diagonal.html">Diagonal</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">w</span><span class="op">)</span></span>
+<span><span class="va">r</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fl">8</span>, <span class="fl">8</span><span class="op">)</span>; <span class="va">left</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">30</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="va">P</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">r</span><span class="op">)</span></span>
+<span>  <span class="va">left</span><span class="op">[</span><span class="va">k</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">left</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span>, <span class="fl">11</span>, <span class="fl">21</span>, <span class="fl">31</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.000 0.633 0.357 0.107 0.031</code></pre>
+</div>
+</div>
+<ul>
+<li>After 30 clicks almost everybody has disappeared through page 8.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Closed groups give many answers</strong></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;# 1 -> 2 -> 3 -> 1   and   4 <-> 5&quot;,&quot;B <- sparseMatrix(i = c(2, 3, 1, 5, 4),&quot;,&quot;                  j = 1:5, x = 1)&quot;,&quot;r1 <- c(1, 1, 1, 0, 0) / 3&quot;,&quot;r2 <- c(0, 0, 0, 1, 1) / 2&quot;,&quot;c(max(abs(B %*% r1 - r1)),&quot;,&quot;  max(abs(B %*% r2 - r2)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># 1 -&gt; 2 -&gt; 3 -&gt; 1   and   4 &lt;-&gt; 5</span></span>
+<span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/sparseMatrix.html">sparseMatrix</a></span><span class="op">(</span>i <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>                  j <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, x <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">r1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">/</span> <span class="fl">3</span></span>
+<span><span class="va">r2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">B</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">r1</span> <span class="op">-</span> <span class="va">r1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">B</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">r2</span> <span class="op">-</span> <span class="va">r2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0 0</code></pre>
+</div>
+</div>
+<ul>
+<li>Both satisfy <span class="math inline">\(\mathbf{r}=P\mathbf{r}\)</span>, but they rank the pages in <strong>opposite</strong> ways.</li>
+</ul>
+</div></div>
+<div class="alert">
+<p>A definition with zero or several solutions is not ready for a computer. Fix the <strong>model</strong> first, then the algorithm.</p>
+</div>
+<aside class="notes"><ul>
+<li>Left: the total rank is no longer 1, it decays to 0. The only solution of r = Pr on this web is r = 0.</li>
+<li>Right: the answer depends on where the surfer starts. A surfer who starts on page 1 is also periodic: the distribution never settles.</li>
+<li>Connection with Lecture 16: an ill-posed problem cannot be saved by a stable algorithm.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-repair-get-bored-and-jump" class="slide level2"><h2>The Repair: Get Bored and Jump</h2>
+<p>With probability <span class="math inline">\(d\)</span> the surfer clicks a link; with probability <span class="math inline">\(1-d\)</span> the surfer <strong>jumps to a random page</strong>. From a dangling page the surfer always jumps.</p>
+<p><span class="math display">\[
+G=d\,\Big(P+\tfrac1n\mathbf 1\mathbf a^{\text{T}}\Big)+\frac{1-d}{n}\mathbf 1\mathbf 1^{\text{T}},
+\qquad a_j=\begin{cases}1 &amp; \text{page } j \text{ is dangling}\\0&amp;\text{otherwise}\end{cases}
+\]</span></p>
+<ul>
+<li>The usual <strong>damping</strong> value is <span class="math inline">\(d=0.85\)</span>: on average one jump every <span class="math inline">\(1/(1-d)\approx 6.7\)</span> steps.</li>
+<li>All entries of <span class="math inline">\(G\)</span> are positive and every column sums to 1.</li>
+</ul>
+<div class="fact">
+<p>For such a matrix (Perron and Frobenius) there is exactly <strong>one</strong> probability vector with <span class="math inline">\(\mathbf{r}=G\mathbf{r}\)</span>, and <span class="math inline">\(\mathbf{r}^{(k+1)}=G\,\mathbf{r}^{(k)}\)</span> converges to it from <strong>every</strong> starting distribution.</p>
+</div>
+<aside class="notes"><ul>
+<li>The waiting time until a jump is geometric with success probability 1 - d, so its mean is 1/(1 - d).</li>
+<li>Ask: what does d = 0 give? All pages equal. d = 1? The broken surfer.</li>
+<li>Repeating r &lt;- G r is the power method for the largest eigenvalue. Here we know the eigenvalue is 1, so no normalization is needed.</li>
+<li>The repair created a new problem: G is completely dense. Let students say it before the next slide.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-rank-one-trick-never-form-g" class="slide level2"><h2>The Rank-One Trick: Never Form <span class="math inline">\(G\)</span>
+</h2>
+<p><span class="math inline">\(G\)</span> is dense, but it is a sparse matrix plus a matrix whose rows are all equal. For <span class="math inline">\(\sum_i r_i=1\)</span>,</p>
+<p><span class="math display">\[
+G\,\mathbf r=\underbrace{d\,P\mathbf r}_{\mathbf{y}\ :\ \text{sparse product}}
++\underbrace{\frac{d\,\mathbf a^{\text{T}}\mathbf r+(1-d)}{n}}_{\text{one number}}\mathbf 1 .
+\]</span></p>
+<ul>
+<li>The number is easy: everything that was not sent along links must be spread evenly, so it is <span class="math inline">\(\big(1-\sum_i y_i\big)/n\)</span>.</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;google_step <- function(P, r, d) {&quot;,&quot;  y <- d * as.vector(P %*% r)          # follow links: O(nnz)&quot;,&quot;  y + (1 - sum(y)) / length(y)         # dangling pages and random jumps: O(n)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">google_step</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">P</span>, <span class="va">r</span>, <span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="va">d</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="va">P</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">r</span><span class="op">)</span>          <span class="co"># follow links: O(nnz)</span></span>
+<span>  <span class="va">y</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>         <span class="co"># dangling pages and random jumps: O(n)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="algo">
+<p>Start with <span class="math inline">\(\mathbf r=\mathbf 1/n\)</span>. Repeat <code>r_new &lt;- google_step(P, r, d)</code> until <span class="math inline">\(\lVert \mathbf r_{\text{new}}-\mathbf r\rVert_1&lt;\varepsilon\)</span>.</p>
+</div>
+<aside class="notes"><ul>
+<li>Check the claim: the sum of y is d times (1 minus the dangling mass) = d - d a’r, so 1 - sum(y) = d a’r + 1 - d.&nbsp;Exactly the bracket above.</li>
+<li>Side benefit: the ranks sum to 1 in every iteration, by construction. No drift from rounding.</li>
+<li>The two kinds of repair (dangling pages and jumps) cost one line together.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="pagerank-in-ten-lines" class="slide level2"><h2>PageRank in Ten Lines</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;pagerank <- function(A, d = 0.85, tol = 1e-10, max_iter = 1000) {&quot;,&quot;  out <- colSums(A)                                   # links leaving each page&quot;,&quot;  P   <- A %*% Diagonal(x = ifelse(out > 0, 1 / out, 0))&quot;,&quot;  r   <- rep(1 / nrow(A), nrow(A)); change <- numeric(0)&quot;,&quot;  for (k in seq_len(max_iter)) {&quot;,&quot;    r_new <- google_step(P, r, d)&quot;,&quot;    change[k] <- sum(abs(r_new - r)); r <- r_new&quot;,&quot;    if (change[k] < tol) break&quot;,&quot;  }&quot;,&quot;  list(solution = r, value = change[k], evals = k, trace = change)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pagerank</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span>, <span class="va">d</span> <span class="op">=</span> <span class="fl">0.85</span>, <span class="va">tol</span> <span class="op">=</span> <span class="fl">1e-10</span>, <span class="va">max_iter</span> <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html">colSums</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span>                                   <span class="co"># links leaving each page</span></span>
+<span>  <span class="va">P</span>   <span class="op">&lt;-</span> <span class="va">A</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/Diagonal.html">Diagonal</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html">ifelse</a></span><span class="op">(</span><span class="va">out</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="fl">1</span> <span class="op">/</span> <span class="va">out</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">r</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span><span class="op">)</span>; <span class="va">change</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">numeric</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">max_iter</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">r_new</span> <span class="op">&lt;-</span> <span class="fu">google_step</span><span class="op">(</span><span class="va">P</span>, <span class="va">r</span>, <span class="va">d</span><span class="op">)</span></span>
+<span>    <span class="va">change</span><span class="op">[</span><span class="va">k</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">r_new</span> <span class="op">-</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span>; <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">r_new</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">change</span><span class="op">[</span><span class="va">k</span><span class="op">]</span> <span class="op">&lt;</span> <span class="va">tol</span><span class="op">)</span> <span class="kw">break</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>solution <span class="op">=</span> <span class="va">r</span>, value <span class="op">=</span> <span class="va">change</span><span class="op">[</span><span class="va">k</span><span class="op">]</span>, evals <span class="op">=</span> <span class="va">k</span>, trace <span class="op">=</span> <span class="va">change</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;fit <- pagerank(A8); round(fit$solution, 3)&quot;,&quot;c(best = which.max(fit$solution), iterations = fit$evals)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">pagerank</span><span class="op">(</span><span class="va">A8</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">solution</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.169 0.101 0.301 0.157 0.084 0.064 0.029 0.096</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>best <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html">which.max</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">solution</span><span class="op">)</span>, iterations <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">evals</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      best iterations 
+         3         43 </code></pre>
+</div>
+</div>
+<div class="question">
+<p>The loop can also stop because <code>max_iter</code> is reached. How would the caller notice?</p>
+</div>
+<aside class="notes"><ul>
+<li>The caller compares value with tol, or evals with max_iter. The package version also gives a warning.</li>
+<li>Point out that A is never converted. P has the same pattern as A.</li>
+<li>Page 3 wins: five pages link to it (1, 2, 4, 5 and 7). Count them on the picture.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="watching-the-rank-flow" class="slide level2"><h2>Watching the Rank Flow</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P8 <- A8 %*% Diagonal(x = ifelse(colSums(A8) > 0, 1 / colSums(A8), 0))&quot;,&quot;r <- as.numeric(1:8 == 7); chg <- numeric(0); K <- 14&quot;,&quot;for (k in 0:K) {&quot;,&quot;  if (k > 0) { new <- google_step(P8, r, 0.85); chg[k] <- sum(abs(new - r)); r <- new }&quot;,&quot;  layout(matrix(1:2, 1), widths = c(1.75, 1)); par(mar = c(0, 0, 3, 0))&quot;,&quot;  lead <- which(r > max(r) - 1e-9)&quot;,&quot;  draw_web(web8, xy8, r, title = if (k == 0) &quot;Start: every surfer is on page 7&quot; else&quot;,&quot;    sprintf(&quot;Iteration %d: total change %.4f. %s %s&quot;, k, chg[k], if (length(lead) > 1) &quot;Leaders: pages&quot; else &quot;Leader: page&quot;, paste(lead, collapse = &quot; and &quot;)), scale = 1.25, cex = 1.7)&quot;,&quot;  par(mar = c(5, 5, 3, 1))&quot;,&quot;  plot(NULL, xlim = c(1, K), ylim = c(1e-4, 2.5), log = &quot;y&quot;, xlab = &quot;iteration&quot;, ylab = &quot;change&quot;, yaxt = &quot;n&quot;,&quot;,&quot;       cex.lab = 1.6, cex.axis = 1.4, main = &quot;Change per iteration&quot;, cex.main = 1.5)&quot;,&quot;  axis(2, 10^(-4:0), c(&quot;0.0001&quot;, &quot;0.001&quot;, &quot;0.01&quot;, &quot;0.1&quot;, &quot;1&quot;), cex.axis = 1.3)&quot;,&quot;  lines(1:K, 2 * 0.85^(0:(K - 1)), lty = 2, lwd = 3, col = &quot;#e36414&quot;)&quot;,&quot;  text(K, 1.3, expression(&quot;bound &quot; * 2 %.% 0.85^{k - 1}), cex = 1.5, col = &quot;#e36414&quot;, pos = 2)&quot;,&quot;  if (k > 0) lines(seq_len(k), chg, type = &quot;b&quot;, pch = 19, lwd = 3, cex = 1.4, col = &quot;#003366&quot;)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1400" style="width:92%">
+<div class="stepper-frames">
+<img src="./images/20-sparse/pagerank-anim-1.png" class="stepper-frame active" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 1 of 15)"><img src="./images/20-sparse/pagerank-anim-2.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 2 of 15)"><img src="./images/20-sparse/pagerank-anim-3.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 3 of 15)"><img src="./images/20-sparse/pagerank-anim-4.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 4 of 15)"><img src="./images/20-sparse/pagerank-anim-5.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 5 of 15)"><img src="./images/20-sparse/pagerank-anim-6.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 6 of 15)"><img src="./images/20-sparse/pagerank-anim-7.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 7 of 15)"><img src="./images/20-sparse/pagerank-anim-8.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 8 of 15)"><img src="./images/20-sparse/pagerank-anim-9.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 9 of 15)"><img src="./images/20-sparse/pagerank-anim-10.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 10 of 15)"><img src="./images/20-sparse/pagerank-anim-11.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 11 of 15)"><img src="./images/20-sparse/pagerank-anim-12.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 12 of 15)"><img src="./images/20-sparse/pagerank-anim-13.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 13 of 15)"><img src="./images/20-sparse/pagerank-anim-14.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 14 of 15)"><img src="./images/20-sparse/pagerank-anim-15.png" class="stepper-frame" alt="PageRank on eight pages, starting with all surfers on page 7; node size and color show the current rank, a second panel shows the change per iteration (step 15 of 15)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="15" value="1" aria-label="Step"><span class="stepper-count">1 / 15</span>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>We start from the worst possible place: everybody on the page that nobody links to.</li>
+<li>Before iteration 1 ask: where do the 100% go? 42.5% each to pages 1 and 3, the remaining 15% are spread over all eight pages.</li>
+<li>After iteration 1 pages 1 and 3 share the lead; from iteration 2 on page 3 leads alone. The order is often stable long before the values are.</li>
+<li>Right panel: on a log scale the change falls roughly along a straight line and stays below the dashed bound. We prove the bound in a few minutes.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="validate-against-a-dense-oracle" class="slide level2"><h2>Validate Against a Dense Oracle</h2>
+<p>For a small web we may form <span class="math inline">\(G\)</span> and ask <code><a href="https://rdrr.io/r/base/eigen.html">eigen()</a></code>:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;google_matrix <- function(A, d = 0.85) {&quot;,&quot;  A <- as.matrix(A); n <- nrow(A); out <- colSums(A)&quot;,&quot;  P <- sapply(1:n, function(j) if (out[j] > 0) A[, j] / out[j] else rep(1 / n, n))&quot;,&quot;  d * P + (1 - d) / n&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">google_matrix</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span>, <span class="va">d</span> <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span>; <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html">colSums</a></span><span class="op">(</span><span class="va">A</span><span class="op">)</span></span>
+<span>  <span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">n</span>, <span class="kw">function</span><span class="op">(</span><span class="va">j</span><span class="op">)</span> <span class="kw">if</span> <span class="op">(</span><span class="va">out</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span> <span class="va">A</span><span class="op">[</span>, <span class="va">j</span><span class="op">]</span> <span class="op">/</span> <span class="va">out</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="kw">else</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">n</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">d</span> <span class="op">*</span> <span class="va">P</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">d</span><span class="op">)</span> <span class="op">/</span> <span class="va">n</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;oracle <- function(A) { v <- Re(eigen(google_matrix(A))$vectors[, 1]); v / sum(v) }&quot;,&quot;set.seed(6000)&quot;,&quot;error <- replicate(100, {&quot;,&quot;  W <- matrix(rbinom(50^2, 1, 0.03), 50)               # about 1 page in 5 is dangling&quot;,&quot;  max(abs(oracle(W) - pagerank(W)$solution))&quot;,&quot;})&quot;,&quot;max(error)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">oracle</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">A</span><span class="op">)</span> <span class="op">{</span> <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/complex.html">Re</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/eigen.html">eigen</a></span><span class="op">(</span><span class="fu">google_matrix</span><span class="op">(</span><span class="va">A</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">vectors</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span>; <span class="va">v</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6000</span><span class="op">)</span></span>
+<span><span class="va">error</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">100</span>, <span class="op">{</span></span>
+<span>  <span class="va">W</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html">rbinom</a></span><span class="op">(</span><span class="fl">50</span><span class="op">^</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">0.03</span><span class="op">)</span>, <span class="fl">50</span><span class="op">)</span>               <span class="co"># about 1 page in 5 is dangling</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="fu">oracle</span><span class="op">(</span><span class="va">W</span><span class="op">)</span> <span class="op">-</span> <span class="fu">pagerank</span><span class="op">(</span><span class="va">W</span><span class="op">)</span><span class="op">$</span><span class="va">solution</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">error</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2.718e-10</code></pre>
+</div>
+</div>
+<ul>
+<li>A slow and <strong>independent</strong> referee, as in Lecture 7. It costs <span class="math inline">\(O(n^3)\)</span>: small webs only.</li>
+<li>For large webs, <strong>invariants</strong> remain: sum 1, all ranks at least <span class="math inline">\((1-d)/n\)</span>, small <span class="math inline">\(\lVert G\mathbf r-\mathbf r\rVert_1\)</span>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>With 50 pages and link probability 0.03 the probability of an empty column is 0.97^50 = 0.22.</li>
+<li>Random small webs contain the hard cases: dangling pages, closed groups, pages without incoming links, isolated pages.</li>
+<li>An independent check in R is igraph::page_rank(). Remember that igraph’s adjacency matrix is the transpose of ours.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-two-iterations-by-hand" class="slide level2"><h2>Group Activity: Two Iterations by Hand</h2>
+<div class="columns">
+<div class="column" style="width:64%;">
+<div class="activity">
+<p><span class="timer" data-minutes="10"></span> &nbsp; Groups of three (in a pair, audit together). 100 surfers, 25 on each page, damping <span class="math inline">\(d=0.8\)</span>.</p>
+<ol type="1">
+<li>
+<strong>Clicker:</strong> move the surfers of pages 1, 2, 3 along their links (split evenly).</li>
+<li>
+<strong>Jumper:</strong> spread the surfers of page 4 evenly over <strong>all four</strong> pages. Then multiply every total by 0.8 and add the random jumps, 5 per page.</li>
+<li>
+<strong>Auditor:</strong> check that the total is 100. Swap roles and do iteration 2.</li>
+</ol>
+<p><strong>Deliverable:</strong> the two vectors <span class="math inline">\(\mathbf r^{(1)}\)</span> and <span class="math inline">\(\mathbf r^{(2)}\)</span>, the best page, and an answer to this: how many of the 100 surfers are lost after two iterations if a programmer <strong>forgets</strong> the dangling page?</p>
+</div>
+</div><div class="column" style="width:36%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;web4 <- rbind(c(1, 2), c(1, 3), c(2, 3), c(3, 1), c(3, 4))&quot;,&quot;par(mar = c(0, 0, 0, 0))&quot;,&quot;draw_web(web4, cbind(c(0, 0, 3.4, 3.4), c(3.4, 0, 3.4, 0)), value = FALSE, scale = 1.3,&quot;,&quot;         col = rep(c(&quot;#A7D5E8&quot;, &quot;#FFCC00&quot;), c(3, 1)), cex = 2.6)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/20-sparse/activity-web-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>After both iterations all numbers are whole and the sum is 100, so most arithmetic mistakes show up at once.</li>
+<li>Iteration 1 before damping: 18.75, 18.75, 43.75, 18.75. After damping: 20, 20, 40, 20.</li>
+<li>Iteration 2 before damping: 25, 15, 35, 25. After damping: 25, 17, 33, 25.</li>
+<li>Without the dangling correction: 15, 15, 35, 15 (sum 80), then 19, 11, 23, 19 (sum 72). So 28 surfers are lost.</li>
+<li>Good extra question: why do pages 1 and 4 always have the same rank? Both receive exactly half of page 3.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity-with-code" class="slide level2"><h2>Checking the Activity With Code</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;A4 <- sparseMatrix(i = c(2, 3, 3, 1, 4), j = c(1, 1, 2, 3, 3), x = 1, dims = c(4, 4))&quot;,&quot;P4 <- A4 %*% Diagonal(x = c(1/2, 1, 1/2, 0))&quot;,&quot;r0 <- rep(25, 4)&quot;,&quot;step_right <- function(r) { y <- 0.8 * as.vector(P4 %*% r); y + (100 - sum(y)) / 4 }&quot;,&quot;step_wrong <- function(r) 0.8 * as.vector(P4 %*% r) + 5     # page 4 is forgotten&quot;,&quot;rbind(right_1 = step_right(r0), right_2 = step_right(step_right(r0)),&quot;,&quot;      wrong_1 = step_wrong(r0), wrong_2 = step_wrong(step_wrong(r0)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">A4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/sparseMatrix.html">sparseMatrix</a></span><span class="op">(</span>i <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>, j <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span>, x <span class="op">=</span> <span class="fl">1</span>, dims <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">P4</span> <span class="op">&lt;-</span> <span class="va">A4</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/Diagonal.html">Diagonal</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">r0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">25</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">step_right</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">{</span> <span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="va">P4</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">r</span><span class="op">)</span>; <span class="va">y</span> <span class="op">+</span> <span class="op">(</span><span class="fl">100</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">4</span> <span class="op">}</span></span>
+<span><span class="va">step_wrong</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="va">P4</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">r</span><span class="op">)</span> <span class="op">+</span> <span class="fl">5</span>     <span class="co"># page 4 is forgotten</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>right_1 <span class="op">=</span> <span class="fu">step_right</span><span class="op">(</span><span class="va">r0</span><span class="op">)</span>, right_2 <span class="op">=</span> <span class="fu">step_right</span><span class="op">(</span><span class="fu">step_right</span><span class="op">(</span><span class="va">r0</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      wrong_1 <span class="op">=</span> <span class="fu">step_wrong</span><span class="op">(</span><span class="va">r0</span><span class="op">)</span>, wrong_2 <span class="op">=</span> <span class="fu">step_wrong</span><span class="op">(</span><span class="fu">step_wrong</span><span class="op">(</span><span class="va">r0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        [,1] [,2] [,3] [,4]
+right_1   20   20   40   20
+right_2   25   17   33   25
+wrong_1   15   15   35   15
+wrong_2   19   11   23   19</code></pre>
+</div>
+</div>
+<ul>
+<li>Correct code keeps 100 surfers in every step. The wrong version keeps 80, then 72.</li>
+<li>The wrong ranks still <strong>look</strong> plausible, and page 3 still wins. Only the <strong>sum</strong> reveals the bug.</li>
+</ul>
+<div class="alert">
+<p><code>stopifnot(abs(sum(r) - 1) &lt; 1e-12)</code> costs one line and catches this mistake for a web of any size.</p>
+</div>
+<aside class="notes"><ul>
+<li>The limit is 23.4, 19.0, 34.2, 23.4: after two iterations we are already within 2 surfers of the answer.</li>
+<li>Ask what else the auditor could check: no rank may be smaller than the random jump, 5 surfers.</li>
+<li>For a sharp student: in the limit the wrong vector is the right one times a constant (its sum is 51.7 instead of 100), because both solve r = 0.8 P r + constant. Dividing by the sum would repair it. That works only because our dangling pages jump uniformly, and only if somebody notices the sum.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="how-fast-how-large" class="title-slide slide level1 center"><h1>How Fast, How Large?</h1>
+
+</section><section id="why-the-error-shrinks-by-the-factor-d-or-more" class="slide level2"><h2>Why the Error Shrinks by the Factor <span class="math inline">\(d\)</span> or More</h2>
+<p>Let <span class="math inline">\(S=P+\frac1n\mathbf 1\mathbf a^{\text{T}}\)</span>, so <span class="math inline">\(G=dS+\frac{1-d}{n}\mathbf 1\mathbf 1^{\text{T}}\)</span>. The error <span class="math inline">\(\mathbf e^{(k)}=\mathbf r^{(k)}-\mathbf r\)</span> sums to <span class="math inline">\(1-1=0\)</span>.</p>
+<p><span class="math display">\[
+\mathbf e^{(k+1)}=G\,\mathbf e^{(k)}=d\,S\,\mathbf e^{(k)}
+\quad\Longrightarrow\quad
+\lVert \mathbf e^{(k+1)}\rVert_1\le d\,\lVert \mathbf e^{(k)}\rVert_1
+\quad\Longrightarrow\quad
+\lVert \mathbf e^{(k)}\rVert_1\le 2\,d^{\,k}
+\]</span></p>
+<ul>
+<li>The jump term <strong>vanishes</strong> on <span class="math inline">\(\mathbf e\)</span>. The columns of <span class="math inline">\(S\)</span> are probabilities, so <span class="math inline">\(\lVert S\mathbf e\rVert_1\le\lVert\mathbf e\rVert_1\)</span>.</li>
+<li>For accuracy <span class="math inline">\(\varepsilon\)</span>, <span class="math inline">\(k=\log(\varepsilon/2)/\log d\)</span> iterations are enough. The size <span class="math inline">\(n\)</span> <strong>does not appear</strong>.</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;d <- c(0.5, 0.85, 0.95, 0.99)&quot;,&quot;data.frame(d, iterations = ceiling(log(1e-10 / 2) / log(d)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.85</span>, <span class="fl">0.95</span>, <span class="fl">0.99</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="va">d</span>, iterations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">ceiling</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">1e-10</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     d iterations
+1 0.50         35
+2 0.85        146
+3 0.95        463
+4 0.99       2361</code></pre>
+</div>
+</div>
+<div class="question">
+<p>A colleague proposes <span class="math inline">\(d=0.99\)</span> because “it respects the real links more”. What does it cost?</p>
+</div>
+<aside class="notes"><ul>
+<li>Norm argument: |S e|_1 &lt;= sum over j of |e_j| times the column sum, which is 1.</li>
+<li>Two probability vectors are never farther apart than 2 in this norm. That is the constant.</li>
+<li>About 16 times more iterations for d = 0.99 than for d = 0.85, and the ranking becomes sensitive to small changes in the links.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-bound-and-two-real-traces" class="slide level2"><h2>The Bound and Two Real Traces</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000); g <- rep(1:2, each = 30)&quot;,&quot;two <- matrix(rbinom(3600, 1, 0.2), 60) * outer(g, g, &quot;==&quot;); two[45, 3] <- two[50, 9] <- 1&quot;,&quot;f1 <- pagerank(A8); f2 <- pagerank(two)&quot;,&quot;rate <- function(f) { x <- f$trace; k <- length(x); (x[k] / x[k - 10])^(1 / 10) }&quot;,&quot;par(mfrow = c(1, 2), mar = c(5, 5.5, 3, 1))&quot;,&quot;plot(NULL, xlim = c(1, 140), ylim = c(1e-10, 5), log = &quot;y&quot;, xlab = &quot;iteration&quot;, ylab = &quot;change&quot;, yaxt = &quot;n&quot;,&quot;,&quot;     cex.lab = 1.7, cex.axis = 1.5, main = &quot;Damping 0.85, two different webs&quot;, cex.main = 1.7)&quot;,&quot;axis(2, 10^c(-10, -5, 0), expression(10^-10, 10^-5, 1), cex.axis = 1.5)&quot;,&quot;lines(1:140, 2 * 0.85^(0:139), lty = 2, lwd = 4, col = &quot;#e36414&quot;)&quot;,&quot;lines(f1$trace, lwd = 5, col = &quot;#003366&quot;); lines(f2$trace, lwd = 5, col = &quot;#F26BAA&quot;)&quot;,&quot;legend(&quot;topright&quot;, c(&quot;bound&quot;, &quot;two almost closed groups&quot;, &quot;eight pages&quot;), lwd = 4, lty = c(2, 1, 1),&quot;,&quot;       col = c(&quot;#e36414&quot;, &quot;#F26BAA&quot;, &quot;#003366&quot;), cex = 1.5, bty = &quot;n&quot;)&quot;,&quot;dd <- c(0.5, 0.85, 0.95); cl <- c(&quot;#A7D5E8&quot;, &quot;#F26BAA&quot;, &quot;#003366&quot;)&quot;,&quot;plot(NULL, xlim = c(1, 420), ylim = c(1e-10, 5), log = &quot;y&quot;, xlab = &quot;iteration&quot;, ylab = &quot;change&quot;, yaxt = &quot;n&quot;,&quot;,&quot;     cex.lab = 1.7, cex.axis = 1.5, main = &quot;Two almost closed groups&quot;, cex.main = 1.7)&quot;,&quot;axis(2, 10^c(-10, -5, 0), expression(10^-10, 10^-5, 1), cex.axis = 1.5)&quot;,&quot;for (i in 1:3) lines(pagerank(two, d = dd[i])$trace, lwd = 5, col = cl[i])&quot;,&quot;legend(&quot;topright&quot;, paste(&quot;d =&quot;, dd), lwd = 5, col = cl, cex = 1.5, bty = &quot;n&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/20-sparse/rates-1.png" class="quarto-figure quarto-figure-center" style="width:82.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Straight lines on a log scale: each iteration multiplies the change by the <strong>same factor</strong>.</li>
+<li>Measured: 0.59 for the eight pages, 0.845 for two groups of 30 pages joined by two links.</li>
+<li>This factor is the <strong>second largest eigenvalue</strong> of <span class="math inline">\(G\)</span> (in absolute value), never more than <span class="math inline">\(d\)</span>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The eigenvalues of G are 1 and d times the other eigenvalues of S. With two closed groups S has the eigenvalue 1 twice, so the second eigenvalue of G is exactly d.&nbsp;With two almost closed groups it is a little less than d.</li>
+<li>Real webs consist of many almost closed groups (a university, a company), so in practice the rate is close to d.</li>
+<li>A straight line on a log scale is called linear convergence. We use such plots as diagnostics in Lecture 23.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-large-random-web" class="slide level2"><h2>A Large Random Web</h2>
+<p>One million pages in sites of 100. Eight links out of ten stay on the site; 5% of the pages are dangling.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000); n <- 1e6; m <- 1e7                       # pages and links&quot;,&quot;from <- sample.int(0.95 * n, m, replace = TRUE)&quot;,&quot;site <- 100 * ((from - 1) %/% 100)                       # site of the page&quot;,&quot;to   <- ifelse(runif(m) < 0.8, site + ceiling(100 * runif(m)^2), ceiling(n * runif(m)^3))&quot;,&quot;web  <- sparseMatrix(i = to, j = from, x = 1, dims = c(n, n))&quot;,&quot;time <- system.time(big <- pagerank(web))[[&quot;elapsed&quot;]]&quot;,&quot;c(GB = as.numeric(object.size(web)) / 1e9, iterations = big$evals, seconds = time)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6000</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1e6</span>; <span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">1e7</span>                       <span class="co"># pages and links</span></span>
+<span><span class="va">from</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample.int</a></span><span class="op">(</span><span class="fl">0.95</span> <span class="op">*</span> <span class="va">n</span>, <span class="va">m</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">site</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="op">(</span><span class="op">(</span><span class="va">from</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html">%/%</a></span> <span class="fl">100</span><span class="op">)</span>                       <span class="co"># site of the page</span></span>
+<span><span class="va">to</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.8</span>, <span class="va">site</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">ceiling</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">ceiling</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">^</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">web</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/sparseMatrix.html">sparseMatrix</a></span><span class="op">(</span>i <span class="op">=</span> <span class="va">to</span>, j <span class="op">=</span> <span class="va">from</span>, x <span class="op">=</span> <span class="fl">1</span>, dims <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">time</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html">system.time</a></span><span class="op">(</span><span class="va">big</span> <span class="op">&lt;-</span> <span class="fu">pagerank</span><span class="op">(</span><span class="va">web</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>GB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html">object.size</a></span><span class="op">(</span><span class="va">web</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e9</span>, iterations <span class="op">=</span> <span class="va">big</span><span class="op">$</span><span class="va">evals</span>, seconds <span class="op">=</span> <span class="va">time</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        GB iterations    seconds 
+    0.1165    62.0000     2.5390 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;P <- web %*% Diagonal(x = 1 / pmax(colSums(web), 1)); r <- big$solution&quot;,&quot;c(sum = sum(r), smallest = min(r) * n / 0.15,&quot;,&quot;  residual = sum(abs(google_step(P, r, 0.85) - r)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">P</span> <span class="op">&lt;-</span> <span class="va">web</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/Diagonal.html">Diagonal</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html">colSums</a></span><span class="op">(</span><span class="va">web</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>; <span class="va">r</span> <span class="op">&lt;-</span> <span class="va">big</span><span class="op">$</span><span class="va">solution</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>sum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span>, smallest <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">r</span><span class="op">)</span> <span class="op">*</span> <span class="va">n</span> <span class="op">/</span> <span class="fl">0.15</span>,</span>
+<span>  residual <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="fu">google_step</span><span class="op">(</span><span class="va">P</span>, <span class="va">r</span>, <span class="fl">0.85</span><span class="op">)</span> <span class="op">-</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      sum  smallest  residual 
+1.000e+00 1.061e+00 6.971e-11 </code></pre>
+</div>
+</div>
+<ul>
+<li>The dense matrix would need <strong>8,000 GB</strong>, and one dense product <span class="math inline">\(10^{12}\)</span> multiplications.</li>
+<li>All three invariants hold. No oracle exists at this size, so the small webs matter.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The second output is scaled: smallest should be at least 1, because no page can have less than (1 - d)/n.</li>
+<li>62 iterations for a million pages, 43 for eight pages, and the bound of the previous slides is 146: the size hardly matters.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-same-trick-for-principal-components" class="slide level2"><h2>The Same Trick for Principal Components</h2>
+<p>Centering a sparse data matrix makes it dense: <span class="math inline">\(\;X_c=X-\mathbf 1\,\bar{\mathbf{x}}^{\text{T}}\)</span>. So we do <strong>not</strong> center it:</p>
+<p><span class="math display">\[X_c\,\mathbf{v}=X\mathbf{v}-\mathbf 1\,(\bar{\mathbf{x}}^{\text{T}}\mathbf{v})\qquad\text{sparse product minus one number}\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000)&quot;,&quot;X <- rsparsematrix(1e5, 5000, density = 0.002)         # 100,000 documents, 5,000 words&quot;,&quot;xbar <- colMeans(X); v <- rnorm(5000)&quot;,&quot;centered_times <- function(X, xbar, v) as.vector(X %*% v) - sum(xbar * v)&quot;,&quot;sub <- 1:500                                           # check on 500 documents&quot;,&quot;check <- as.vector(sweep(as.matrix(X[sub, ]), 2, xbar) %*% v)&quot;,&quot;c(sparse_MB = as.numeric(object.size(X)) / 1e6, dense_MB = 8 * 1e5 * 5000 / 1e6,&quot;,&quot;  error = max(abs(check - centered_times(X[sub, ], xbar, v))))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6000</span><span class="op">)</span></span>
+<span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/rsparsematrix.html">rsparsematrix</a></span><span class="op">(</span><span class="fl">1e5</span>, <span class="fl">5000</span>, density <span class="op">=</span> <span class="fl">0.002</span><span class="op">)</span>         <span class="co"># 100,000 documents, 5,000 words</span></span>
+<span><span class="va">xbar</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/Matrix/man/colSums-methods.html">colMeans</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>; <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">5000</span><span class="op">)</span></span>
+<span><span class="va">centered_times</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">X</span>, <span class="va">xbar</span>, <span class="va">v</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="va">X</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">v</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">xbar</span> <span class="op">*</span> <span class="va">v</span><span class="op">)</span></span>
+<span><span class="va">sub</span> <span class="op">&lt;-</span> <span class="fl">1</span><span class="op">:</span><span class="fl">500</span>                                           <span class="co"># check on 500 documents</span></span>
+<span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sweep.html">sweep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">X</span><span class="op">[</span><span class="va">sub</span>, <span class="op">]</span><span class="op">)</span>, <span class="fl">2</span>, <span class="va">xbar</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="va">v</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>sparse_MB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/object.size.html">object.size</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1e6</span>, dense_MB <span class="op">=</span> <span class="fl">8</span> <span class="op">*</span> <span class="fl">1e5</span> <span class="op">*</span> <span class="fl">5000</span> <span class="op">/</span> <span class="fl">1e6</span>,</span>
+<span>  error <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">check</span> <span class="op">-</span> <span class="fu">centered_times</span><span class="op">(</span><span class="va">X</span><span class="op">[</span><span class="va">sub</span>, <span class="op">]</span>, <span class="va">xbar</span>, <span class="va">v</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>sparse_MB  dense_MB     error 
+1.202e+01 4.000e+03 3.553e-14 </code></pre>
+</div>
+</div>
+<div class="alert">
+<p>Sparse plus low rank is a pattern: PageRank, centered PCA, covariance models. Store the pieces, multiply by the pieces.</p>
+</div>
+<aside class="notes"><ul>
+<li>The first principal component is the power method on t(Xc) %*% Xc, using two such products per iteration. It is one of the homework ideas.</li>
+<li>This is what irlba and svds do with their center argument.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="explain-it-without-a-computer" class="slide level2"><h2>Explain It Without a Computer</h2>
+<p>Practice for the exams: <strong>closed book, no code</strong>, about 10 minutes.</p>
+<div class="question">
+<p>A museum has <span class="math inline">\(n\)</span> rooms connected by <strong>one-way</strong> doors. A visitor leaves a room through a door chosen at random. With probability 0.2 the visitor opens the museum app instead and is sent to a random room (possibly the same one).</p>
+<ol type="1">
+<li>The curator wants the long-run share of visitors in each room. Which matrix describes the visitors, and which equation does the share satisfy?</li>
+<li>Three rooms, doors <span class="math inline">\(A\to B\)</span>, <span class="math inline">\(A\to C\)</span>, <span class="math inline">\(B\to C\)</span>, <span class="math inline">\(C\to A\)</span>. Do <strong>one iteration</strong> by hand from equal shares.</li>
+<li>The museum closes the only exit door of room <span class="math inline">\(B\)</span>. What goes wrong without the app, and how do you repair it?</li>
+<li>For 100,000 rooms with 5 doors each, compare dense and sparse storage and the cost of one iteration.</li>
+<li>How would you <strong>test</strong> an implementation?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>Item 2: A = 0.8 x 1/3 + 0.2/3 = 1/3, B = 0.8 x 1/6 + 0.2/3 = 1/5, C = 0.8 x 1/2 + 0.2/3 = 7/15. Sum is 1.</li>
+<li>Item 4: dense 8 x 1e10 bytes = 80 GB and 1e10 multiplications; sparse 5e5 x 12 bytes = 6 MB and 5e5 multiplications.</li>
+<li>A full answer names the state, the transition rule, the update, the cost and the checks.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-scicomp-0.0.20" class="slide level2"><h2>Into the Package: <code>SciComp</code> 0.0.20</h2>
+<div class="checkpoint">
+<p>Two functions in <code>R/lec20-pagerank.R</code>, and a new package to <strong>import</strong>: <code>Matrix</code>.</p>
+<ul>
+<li>
+<code>pagerank(A, damping, tol, max_iter)</code> returns <code>solution</code>, <code>value</code>, <code>evals</code> and <code>trace</code>; it warns if it stops too early</li>
+<li>
+<code>google_matrix(A, damping)</code> forms the dense matrix, for teaching and testing only</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;test_that(&quot;sparse PageRank agrees with the dense eigenvector&quot;, {&quot;,&quot;  set.seed(20)&quot;,&quot;  for (i in 1:20) {&quot;,&quot;    A <- matrix(rbinom(400, 1, 0.08), 20)                   # some pages are dangling&quot;,&quot;    v <- Re(eigen(google_matrix(A))$vectors[, 1])&quot;,&quot;    expect_equal(pagerank(A)$solution, v / sum(v), tolerance = 1e-8)&quot;,&quot;  }&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">test_that</span><span class="op">(</span><span class="st">"sparse PageRank agrees with the dense eigenvector"</span>, <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html">rbinom</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">1</span>, <span class="fl">0.08</span><span class="op">)</span>, <span class="fl">20</span><span class="op">)</span>                   <span class="co"># some pages are dangling</span></span>
+<span>    <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/complex.html">Re</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/eigen.html">eigen</a></span><span class="op">(</span><span class="fu">google_matrix</span><span class="op">(</span><span class="va">A</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">vectors</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="fu">expect_equal</span><span class="op">(</span><span class="fu">pagerank</span><span class="op">(</span><span class="va">A</span><span class="op">)</span><span class="op">$</span><span class="va">solution</span>, <span class="va">v</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>, tolerance <span class="op">=</span> <span class="fl">1e-8</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>DESCRIPTION</code> gets the line <code>Imports: Matrix</code>. <code>Matrix</code> is a recommended package, so every R installation has it.</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pagerank(A, d<span class="op">=</span><span class="fl">0.85</span>, tol<span class="op">=</span><span class="fl">1e-10</span>, max_iter<span class="op">=</span><span class="dv">1000</span>):</span>
+<span id="cb41-2"><a aria-hidden="true" tabindex="-1"></a>    <span class="co">"""A[i, j] = 1 if page j links to page i (scipy.sparse, column = source)."""</span></span>
+<span id="cb41-3"><a aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> A.shape[<span class="dv">0</span>]</span>
+<span id="cb41-4"><a aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> np.asarray(A.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">0</span>)).ravel()</span>
+<span id="cb41-5"><a aria-hidden="true" tabindex="-1"></a>    P <span class="op">=</span> A <span class="op">@</span> sparse.diags(np.where(out <span class="op">&gt;</span> <span class="dv">0</span>, <span class="dv">1</span> <span class="op">/</span> np.maximum(out, <span class="dv">1</span>), <span class="fl">0.0</span>))</span>
+<span id="cb41-6"><a aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> np.full(n, <span class="dv">1</span> <span class="op">/</span> n)</span>
+<span id="cb41-7"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, max_iter <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb41-8"><a aria-hidden="true" tabindex="-1"></a>        y <span class="op">=</span> d <span class="op">*</span> (P <span class="op">@</span> r)                       <span class="co"># follow links</span></span>
+<span id="cb41-9"><a aria-hidden="true" tabindex="-1"></a>        r_new <span class="op">=</span> y <span class="op">+</span> (<span class="dv">1</span> <span class="op">-</span> y.<span class="bu">sum</span>()) <span class="op">/</span> n         <span class="co"># dangling pages and random jumps</span></span>
+<span id="cb41-10"><a aria-hidden="true" tabindex="-1"></a>        change <span class="op">=</span> np.<span class="bu">abs</span>(r_new <span class="op">-</span> r).<span class="bu">sum</span>()</span>
+<span id="cb41-11"><a aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> r_new</span>
+<span id="cb41-12"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> change <span class="op">&lt;</span> tol:</span>
+<span id="cb41-13"><a aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb41-14"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> r, change, k</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>scipy.sparse</code> offers <code>coo_array</code>, <code>csc_array</code> and <code>csr_array</code>; build with the first, compute with the others.</li>
+<li>The full script, with the dense check and the hand computation, is <code>python/20-sparse.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>Sparse storage costs <strong>12 bytes per nonzero</strong> instead of 8 bytes per entry; a product costs <span class="math inline">\(O(\text{nnz})\)</span>.</li>
+<li>
+<strong>Triplets</strong> to build, <strong>compressed columns</strong> to compute. Watch for silent conversions and fill-in.</li>
+<li>
+<strong>PageRank</strong> is the long-run share of a random surfer who sometimes jumps.</li>
+<li>
+<strong>Rank-one trick</strong>: sparse product plus one number, never a dense <span class="math inline">\(G\)</span>.</li>
+<li>The error shrinks at least by the factor <span class="math inline">\(d\)</span> per iteration, for a web of <strong>any</strong> size.</li>
+<li>Dense oracle for small webs, <strong>invariants</strong> for large ones.</li>
+</ul>
+<div class="prep">
+<p><strong>Gradient-based iteration (Lecture 21).</strong> Read the pages linked on the <a href="https://mmadoliat.github.io/scicomp-s27/prep.html">prep page</a> and be ready to answer:</p>
+<ol type="1">
+<li>For <span class="math inline">\(f(x)=(x-3)^2\)</span> and <span class="math inline">\(x_0=0\)</span>, where does one gradient step with step size 0.1 end?</li>
+<li>Which step size would reach the minimum of this <span class="math inline">\(f\)</span> in a single step?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/scicomp-s27/">mmadoliat.github.io/scicomp-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MSSC 6000 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/scicomp-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

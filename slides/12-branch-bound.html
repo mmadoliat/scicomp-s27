@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MSSC 6000 – Branch and Bound ✂️</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-d696723cb6b06a1bcde26eed0242fee8.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Branch and Bound ✂️ – MSSC 6000">
+<meta property="og:description" content="MSSC 6000 Scientific Computing">
+<meta property="og:site_name" content="MSSC 6000">
+<meta name="twitter:title" content="Branch and Bound ✂️ – MSSC 6000">
+<meta name="twitter:description" content="MSSC 6000 Scientific Computing">
+<meta name="twitter:image" content="https://mmadoliat.github.io/scicomp-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Branch and Bound ✂️</h1>
+  <p class="subtitle">MSSC 6000 Scientific Computing</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MSSC 6000 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-12-branch-and-bound" class="title-slide slide level1 center"><h1>Lecture 12: Branch and Bound</h1>
+<h2>
+Cut a branch because it can no longer win
+</h2>
+<h2>
+Optimistic bounds from an easier problem
+</h2>
+<h2>
+A wrong bound loses the optimum without a warning
+</h2>
+<h2>
+Loose and tight bounds, depth first and best first
+</h2>
+<aside class="notes"><ul>
+<li>Pacing (one 75-min lecture, no quiz): opening and the two reasons to cut ~8 | relaxation and bound ~10 | tree animation and code ~14 | validation, the lying bound, loose and tight ~11 | group activity and its check ~15 | order, early stopping, DP or B&amp;B ~11 | package, Python, wrap-up ~6.</li>
+<li>If time is short, skip “Best First in R” and show only the results slide. Next candidate: “Choosing an Exact Method” (assign it as reading).</li>
+<li>For the 5-minute activity “An AI Made It Faster”, leave “Best First in R” and “Same Answer, Different Work” as reading.</li>
+<li>“Explain It Without a Computer” is homework. Discuss the key in the next class.</li>
+<li>Node convention as in Lecture 11: a node is a feasible partial solution that we visit, including the empty one. Infeasible children are never visited, so they are not counted.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="is-this-branch-still-worth-it" class="slide level2"><h2>Is This Branch Still Worth It?</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<p>The balloon of Lecture 10 again: 7 kg.</p>
+<ul>
+<li>We already hold a bag worth <strong>25</strong>.</li>
+<li>Now we look at one partial solution: GPS <strong>in</strong>, camera <strong>out</strong>. Value 5, room 6 kg.</li>
+<li>The spectrometer (11) and the air sampler (8) are undecided.</li>
+</ul>
+<div class="question">
+<p>Nothing is illegal so far. Should we look at the bags below this node? Answer without trying them.</p>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;item <- c(&quot;GPS&quot;, &quot;camera&quot;, &quot;spectrometer&quot;, &quot;air sampler&quot;)&quot;,&quot;w <- c(1, 3, 4, 5); v <- c(5, 14, 11, 8); W <- 7&quot;,&quot;par(mar = c(0, 0, 0, 0)); plot(NULL, xlim = c(0, 10), ylim = c(0.2, 7), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;)&quot;,&quot;nd <- function(x, y, a, b, bg, tc = &quot;black&quot;) { rect(x - 1.35, y - 0.55, x + 1.35, y + 0.55, col = bg, border = &quot;#003366&quot;, lwd = 3)&quot;,&quot;  text(x, y + 0.2, a, cex = 1.55, font = 2, col = tc); text(x, y - 0.25, b, cex = 1.25, col = tc) }&quot;,&quot;segments(c(5, 3, 3), c(6.3, 4.6, 4.6), c(3, 1.4, 4.8), c(4.6, 2.9, 2.9), lwd = 4, col = c(&quot;#003366&quot;, &quot;grey70&quot;, &quot;#003366&quot;))&quot;,&quot;segments(5, 6.3, 7.6, 4.6, lwd = 4, col = &quot;grey70&quot;)&quot;,&quot;segments(c(4.8, 4.8), 2.9, c(3.9, 5.7), 1.4, lwd = 4, col = &quot;grey70&quot;, lty = 3)&quot;,&quot;nd(5, 6.3, &quot;value 0&quot;, &quot;room 7&quot;, &quot;white&quot;); nd(3, 4.6, &quot;value 5&quot;, &quot;room 6&quot;, &quot;#A7D5E8&quot;); nd(7.6, 4.6, &quot;value 0&quot;, &quot;room 7&quot;, &quot;white&quot;)&quot;,&quot;nd(1.4, 2.9, &quot;value 19&quot;, &quot;room 3&quot;, &quot;white&quot;); nd(4.8, 2.9, &quot;value 5&quot;, &quot;room 6&quot;, &quot;#FFCC00&quot;)&quot;,&quot;text(c(3.6, 6.7), 5.6, c(&quot;GPS&quot;, &quot;no GPS&quot;), cex = 1.4, pos = c(2, 4), col = &quot;grey30&quot;); text(c(1.8, 4.3), 3.85, c(&quot;camera&quot;, &quot;no camera&quot;), cex = 1.4, pos = c(2, 4), col = &quot;grey30&quot;)&quot;,&quot;text(4.8, 0.95, &quot;?&quot;, cex = 4, font = 2, col = &quot;#e36414&quot;); text(8.1, 1.3, &quot;best bag so far: 25&quot;, cex = 1.6, font = 2, col = &quot;#003366&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/12-branch-bound/branch-question-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>The quick answer: even if both remaining instruments could fly, the value would be 5 + 11 + 8 = 24, less than 25. So the whole subtree is hopeless. No need to check that they do not fit together.</li>
+<li>This is the whole lecture in one sentence: compare the best that is still possible with the best that we already have.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>name the four ingredients: branching rule, <strong>incumbent</strong>, <strong>bound</strong>, pruning rule;</li>
+<li>build a bound by <strong>relaxing</strong> a constraint, and argue that it is <strong>valid</strong>;</li>
+<li>trace a branch-and-bound tree <strong>by hand</strong>;</li>
+<li>explain what goes wrong when a bound is not valid;</li>
+<li>choose between brute force, dynamic programming and branch and bound.</li>
+</ol>
+<div class="alert">
+<p>Backtracking asks: “Is it still <strong>legal</strong>?” Branch and bound also asks: “Can it still <strong>win</strong>?”</p>
+</div>
+</section><section id="two-reasons-to-cut" class="slide level2"><h2>Two Reasons to Cut</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 30%">
+<col style="width: 47%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Infeasible</th>
+<th style="text-align: left;">Hopeless</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Question</strong></td>
+<td style="text-align: left;">Does it break a constraint?</td>
+<td style="text-align: left;">Can any completion beat the best known solution?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>What we need</strong></td>
+<td style="text-align: left;">the constraints</td>
+<td style="text-align: left;">an <strong>incumbent</strong> and a <strong>bound</strong>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Example</strong></td>
+<td style="text-align: left;">camera + spectrometer + GPS = 8 kg</td>
+<td style="text-align: left;">at most 24 is possible, we have 25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Known since</strong></td>
+<td style="text-align: left;">Lecture 11</td>
+<td style="text-align: left;">today</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Works for</strong></td>
+<td style="text-align: left;">any search problem</td>
+<td style="text-align: left;">
+<strong>optimization</strong> problems</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>
+<strong>Incumbent:</strong> the best <strong>complete, legal</strong> solution found so far. It gets better during the search.</li>
+<li>
+<strong>Upper bound</strong> (when we maximize): a number that <strong>no completion</strong> of this node can exceed.</li>
+</ul>
+<div class="question">
+<p>We minimize instead. What does the bound have to be, and when do we cut?</p>
+</div>
+<aside class="notes"><ul>
+<li>For minimization we need a lower bound: no completion can cost less. Cut if the lower bound is at least the incumbent. The group activity uses this version.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-algorithm" class="slide level2"><h2>The Algorithm</h2>
+<div class="algo">
+<p>Keep the <strong>incumbent</strong> (at the start: any legal solution, or nothing). Visit a node:</p>
+<ol type="1">
+<li>If the node is a legal solution and better than the incumbent, <strong>update</strong> the incumbent.</li>
+<li>Compute the <strong>bound</strong> of the node. If bound <span class="math inline">\(\le\)</span> incumbent: <strong>cut</strong>, go back.</li>
+<li>Otherwise <strong>branch</strong>: create the children, skip the infeasible ones, and visit the others.</li>
+</ol>
+<p>When no node is left, the incumbent is <strong>optimal</strong>.</p>
+</div>
+<ul>
+<li>
+<strong>Why optimal?</strong> Every solution was either looked at, or it lies below a cut node. Below a cut node nothing is better than the incumbent.</li>
+<li>This argument uses only one property: the bound is <strong>valid</strong>. It says nothing about speed.</li>
+</ul>
+<aside class="notes"><ul>
+<li>For the knapsack problem every feasible node is already a legal solution: leave all undecided items at home. In other problems only the leaves are complete.</li>
+<li>The bound may be as bad as it likes, as long as it is valid. A bad bound costs time, not correctness.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-bound-from-an-easier-problem" class="slide level2"><h2>A Bound From an Easier Problem</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<p><strong>Relax</strong> the problem: allow <strong>slices</strong> of an item. A slice keeps its share of the value.</p>
+<ul>
+<li>Fill the bag in the order of value per kg, and cut the first item that does not fit.</li>
+</ul>
+<p><span class="math display">\[5+14+\tfrac{3}{4}\cdot 11=27.25\]</span></p>
+<ul>
+<li>No legal bag can be worth more than 27.25.</li>
+</ul>
+<div class="question">
+<p>We dropped a rule. Why can the optimum only go <strong>up</strong>?</p>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;x <- c(0, cumsum(w)); h <- v / w&quot;,&quot;par(mar = c(4.5, 4.8, 2.6, 0.5))&quot;,&quot;plot(NULL, xlim = c(0, sum(w)), ylim = c(0, 5.7), xlab = &quot;weight (kg)&quot;, ylab = &quot;value per kg&quot;, bty = &quot;n&quot;, xaxs = &quot;i&quot;, yaxs = &quot;i&quot;,&quot;,&quot;     main = &quot;Area left of the line = bound&quot;, cex.lab = 1.5, cex.axis = 1.3, cex.main = 1.7)&quot;,&quot;rect(x[-5], 0, x[-1], h, col = &quot;#E0E0E0&quot;, border = &quot;white&quot;, lwd = 3)&quot;,&quot;rect(x[-5], 0, pmin(x[-1], W), ifelse(x[-5] < W, h, 0), col = c(&quot;#003366&quot;, &quot;#A7D5E8&quot;, &quot;#FFCC00&quot;, NA), border = &quot;white&quot;, lwd = 3)&quot;,&quot;text((x[-1] + x[-5]) / 2, h, item, pos = 3, cex = 1.4, xpd = NA, offset = 0.3)&quot;,&quot;text(c(0.5, 2.5, 5.5, 10.5), h / 2, c(&quot;5&quot;, &quot;14&quot;, &quot;8.25&quot;, &quot;8&quot;), cex = 2, font = 2, col = c(&quot;white&quot;, &quot;black&quot;, &quot;black&quot;, &quot;grey55&quot;)); text(7.5, h[3] / 2, &quot;2.75&quot;, cex = 1.5, col = &quot;grey55&quot;)&quot;,&quot;abline(v = W, col = &quot;#e36414&quot;, lwd = 5, lty = 2)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/12-branch-bound/relax-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>The larger the set over which we maximize, the larger the maximum. Every legal bag is also legal in the relaxed problem.</li>
+<li>Filling by ratio is optimal for the relaxed problem. Exchange argument from Lecture 7: replace a gram of a worse item by a gram of a better one and the value does not go down. Greedy is wrong for the 0/1 problem and right for its relaxation.</li>
+<li>This is preparation question 1.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-fractional-bound-in-r" class="slide level2"><h2>The Fractional Bound in R</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;frac_bound <- function(i, room, w, v) {        # items i..n are undecided, sorted by v/w&quot;,&quot;  total <- 0&quot;,&quot;  while (i <= length(w) &amp;&amp; w[i] <= room) {     # whole items as long as they fit&quot;,&quot;    total <- total + v[i]; room <- room - w[i]; i <- i + 1&quot;,&quot;  }&quot;,&quot;  if (i <= length(w)) total <- total + v[i] * room / w[i]      # a slice of the next one&quot;,&quot;  total&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">frac_bound</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span>, <span class="va">room</span>, <span class="va">w</span>, <span class="va">v</span><span class="op">)</span> <span class="op">{</span>        <span class="co"># items i..n are undecided, sorted by v/w</span></span>
+<span>  <span class="va">total</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>  <span class="kw">while</span> <span class="op">(</span><span class="va">i</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="va">w</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">room</span><span class="op">)</span> <span class="op">{</span>     <span class="co"># whole items as long as they fit</span></span>
+<span>    <span class="va">total</span> <span class="op">&lt;-</span> <span class="va">total</span> <span class="op">+</span> <span class="va">v</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>; <span class="va">room</span> <span class="op">&lt;-</span> <span class="va">room</span> <span class="op">-</span> <span class="va">w</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>; <span class="va">i</span> <span class="op">&lt;-</span> <span class="va">i</span> <span class="op">+</span> <span class="fl">1</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">i</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span><span class="op">)</span> <span class="va">total</span> <span class="op">&lt;-</span> <span class="va">total</span> <span class="op">+</span> <span class="va">v</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">*</span> <span class="va">room</span> <span class="op">/</span> <span class="va">w</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>      <span class="co"># a slice of the next one</span></span>
+<span>  <span class="va">total</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;c(root          = 0 + frac_bound(1, room = 7, w, v),&quot;,&quot;  gps_no_camera = 5 + frac_bound(3, room = 6, w, v),&quot;,&quot;  no_gps        = 0 + frac_bound(2, room = 7, w, v))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>root          <span class="op">=</span> <span class="fl">0</span> <span class="op">+</span> <span class="fu">frac_bound</span><span class="op">(</span><span class="fl">1</span>, room <span class="op">=</span> <span class="fl">7</span>, <span class="va">w</span>, <span class="va">v</span><span class="op">)</span>,</span>
+<span>  gps_no_camera <span class="op">=</span> <span class="fl">5</span> <span class="op">+</span> <span class="fu">frac_bound</span><span class="op">(</span><span class="fl">3</span>, room <span class="op">=</span> <span class="fl">6</span>, <span class="va">w</span>, <span class="va">v</span><span class="op">)</span>,</span>
+<span>  no_gps        <span class="op">=</span> <span class="fl">0</span> <span class="op">+</span> <span class="fu">frac_bound</span><span class="op">(</span><span class="fl">2</span>, room <span class="op">=</span> <span class="fl">7</span>, <span class="va">w</span>, <span class="va">v</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         root gps_no_camera        no_gps 
+        27.25         19.20         25.00 </code></pre>
+</div>
+</div>
+<ul>
+<li>Bound of a node = <strong>value so far</strong> + fractional value of the <strong>undecided</strong> items in the room that is left.</li>
+<li>The balloon items are already sorted by ratio. In general: sort first.</li>
+</ul>
+<div class="question">
+<p>The node “GPS, no camera” has the bound 19.2, and all values are whole numbers. What can we conclude?</p>
+</div>
+<aside class="notes"><ul>
+<li>Hand computation for “GPS, no camera”: 5 + 11 + (2/5) 8 = 19.2. With whole-number values no completion can exceed 19. If the incumbent is 19 we may cut at once. Our code does not use this trick; it is a homework problem.</li>
+<li>Quick check with the class: “no GPS” gives 14 + 11 = 25 with no slice at all. When the relaxed solution needs no slice, it is a legal bag, so the bound is reached.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-tree-node-by-node" class="slide level2"><h2>The Tree, Node by Node</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;log <- list(); best <- 0; bag <- &quot;empty bag&quot;&quot;,&quot;put <- function(...) { log[[length(log) + 1]] <<- list(...); length(log) }&quot;,&quot;go <- function(S, room, val, par) {&quot;,&quot;  i <- length(S); ub <- val + frac_bound(i + 1, room, w, v); new <- val > best&quot;,&quot;  if (new) { best <<- val; bag <<- paste(item[which(S == 1)], collapse = &quot; + &quot;) }&quot;,&quot;  cut <- i < 4 &amp;&amp; ub <= best&quot;,&quot;  id <- put(S = S, val = val, ub = ub, par = par, kind = if (i == 4) &quot;leaf&quot; else if (cut) &quot;cut&quot; else &quot;open&quot;, new = new, best = best, bag = bag, ok = TRUE)&quot;,&quot;  if (i == 4 || cut) return(invisible())&quot;,&quot;  if (w[i + 1] <= room) go(c(S, 1), room - w[i + 1], val + v[i + 1], id) else put(S = c(S, 1), par = id, ok = FALSE)&quot;,&quot;  go(c(S, 0), room, val, id)&quot;,&quot;}&quot;,&quot;go(numeric(0), W, 0, 0)&quot;,&quot;pr <- sapply(log, `[[`, &quot;par&quot;); ok <- sapply(log, `[[`, &quot;ok&quot;); dp <- sapply(log, function(z) length(z$S))&quot;,&quot;xx <- numeric(length(log)); lf <- 0&quot;,&quot;for (i in seq_along(log)) if (!i %in% pr) { lf <- lf + 1; xx[i] <- lf }&quot;,&quot;for (i in rev(seq_along(log))) if (i %in% pr) xx[i] <- mean(xx[pr == i])&quot;,&quot;num <- cumsum(ok)&quot;,&quot;draw_bb <- function(upto, title, z) {&quot;,&quot;  par(mar = c(0.2, 8.6, 2.9, 0.2))&quot;,&quot;  plot(NULL, xlim = c(0.35, lf + 0.6), ylim = c(-4.75, 0.5), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;, main = &quot;&quot;)&quot;,&quot;  mtext(title, 3, line = 0.8, cex = 1.7, font = 2, at = (lf - 1) / 2)&quot;,&quot;  mtext(paste0(item, &quot;?&quot;), 2, at = -(1:4) + 0.5, las = 1, line = 0, cex = 1.35, col = &quot;grey40&quot;)&quot;,&quot;  s <- seq_len(upto); e <- s[pr[s] > 0]&quot;,&quot;  segments(xx[e], -dp[e], xx[pr[e]], -dp[pr[e]], lwd = 3, col = &quot;grey65&quot;)&quot;,&quot;  bad <- s[!ok[s]]&quot;,&quot;  if (length(bad)) { points(xx[bad], -dp[bad], pch = 4, cex = 2.4, lwd = 5, col = &quot;#e36414&quot;); text(xx[bad], -dp[bad] - 0.36, &quot;too heavy&quot;, cex = 1.1, col = &quot;#e36414&quot;) }&quot;,&quot;  for (k in s[ok[s]]) {&quot;,&quot;    q <- log[[k]]; bg <- if (k == z) &quot;#FFCC00&quot; else if (q$new &amp;&amp; q$val == log[[z]]$best) &quot;#003366&quot; else if (q$kind == &quot;cut&quot;) &quot;#F3B08C&quot; else &quot;#A7D5E8&quot;&quot;,&quot;    rect(xx[k] - 0.43, -dp[k] - 0.33, xx[k] + 0.43, -dp[k] + 0.33, col = bg, border = &quot;grey30&quot;, lwd = if (k == z) 4 else 1.5)&quot;,&quot;    tc <- if (bg == &quot;#003366&quot;) &quot;white&quot; else &quot;black&quot;&quot;,&quot;    text(xx[k], -dp[k] + 0.13, q$val, cex = 1.55, font = 2, col = tc); text(xx[k], -dp[k] - 0.16, sprintf(&quot;max %.4g&quot;, q$ub), cex = 1.1, col = tc)&quot;,&quot;  }&quot;,&quot;  text(lf - 0.7, 0.2, sprintf(&quot;incumbent: %g&quot;, log[[z]]$best), cex = 1.7, font = 2, col = &quot;#003366&quot;); text(lf - 0.7, -0.18, log[[z]]$bag, cex = 1.3, col = &quot;#003366&quot;)&quot;,&quot;}&quot;,&quot;for (k in which(ok)) {&quot;,&quot;  q <- log[[k]]; after <- k; while (after < length(log) &amp;&amp; !ok[after + 1]) after <- after + 1&quot;,&quot;  what <- if (q$kind == &quot;leaf&quot;) sprintf(&quot;all items decided, value %g&quot;, q$val) else if (q$new &amp;&amp; q$kind == &quot;cut&quot;) sprintf(&quot;value %g, new incumbent. Bound %.4g: nothing better below, cut&quot;, q$val, q$ub) else&quot;,&quot;    if (q$kind == &quot;cut&quot;) sprintf(&quot;bound %.4g is not above %g. Cut!&quot;, q$ub, q$best) else if (q$new) sprintf(&quot;value %g is a new incumbent. Bound %.4g: branch&quot;, q$val, q$ub) else&quot;,&quot;      sprintf(&quot;bound %.4g is above the incumbent %g: branch&quot;, q$ub, q$best)&quot;,&quot;  draw_bb(after, sprintf(&quot;Node %d: %s&quot;, num[k], what), k)&quot;,&quot;}&quot;,&quot;draw_bb(length(log), sprintf(&quot;Every branch is finished or cut: %g is optimal, proved with %d nodes&quot;, best, sum(ok)), which(sapply(log, function(z) z$ok &amp;&amp; z$val == 25))[1])&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="2400" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/12-branch-bound/bb-anim-1.png" class="stepper-frame active" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 1 of 15)"><img src="./images/12-branch-bound/bb-anim-2.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 2 of 15)"><img src="./images/12-branch-bound/bb-anim-3.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 3 of 15)"><img src="./images/12-branch-bound/bb-anim-4.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 4 of 15)"><img src="./images/12-branch-bound/bb-anim-5.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 5 of 15)"><img src="./images/12-branch-bound/bb-anim-6.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 6 of 15)"><img src="./images/12-branch-bound/bb-anim-7.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 7 of 15)"><img src="./images/12-branch-bound/bb-anim-8.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 8 of 15)"><img src="./images/12-branch-bound/bb-anim-9.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 9 of 15)"><img src="./images/12-branch-bound/bb-anim-10.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 10 of 15)"><img src="./images/12-branch-bound/bb-anim-11.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 11 of 15)"><img src="./images/12-branch-bound/bb-anim-12.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 12 of 15)"><img src="./images/12-branch-bound/bb-anim-13.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 13 of 15)"><img src="./images/12-branch-bound/bb-anim-14.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 14 of 15)"><img src="./images/12-branch-bound/bb-anim-15.png" class="stepper-frame" alt="Branch and bound tree of the four-item knapsack with values, bounds, incumbent updates and cuts, one node per frame (step 15 of 15)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="15" value="1" aria-label="Step"><span class="stepper-count">1 / 15</span>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>In each box: the value so far, and below it the bound (“max”). Left child: take the item. Right child: leave it. Navy: the incumbent. Orange: cut by the bound.</li>
+<li>Before each click ask: branch or cut? Let them compute the bounds of nodes 6 and 10 on paper.</li>
+<li>Node 6 (GPS, no camera): bound 19.2 against 19. We branch and find nothing. With whole-number values we could have cut.</li>
+<li>Node 9: the first cut by the bound. Nodes 10 to 12: the optimum lies in the “no GPS” half, which greedy never sees.</li>
+<li>Node 12 finds 25 and the bounds of nodes 13 and 14 are now below the incumbent. The better the incumbent, the more we cut.</li>
+<li>The full tree of all partial decisions has 2^5 - 1 = 31 nodes.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="eleven-lines-of-r" class="slide level2"><h2>Eleven Lines of R</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;knapsack_bb <- function(w, v, W, bound = frac_bound, best = 0) {   # items sorted by v/w&quot;,&quot;  n <- length(w); bag <- integer(0); nodes <- 0&quot;,&quot;  visit <- function(i, S, room, val) {           # items 1..i decided, S = chosen&quot;,&quot;    nodes <<- nodes + 1&quot;,&quot;    if (val > best) { best <<- val; bag <<- S }                       # new incumbent&quot;,&quot;    if (i == n || val + bound(i + 1, room, w, v) <= best) return()    # hopeless: cut&quot;,&quot;    if (w[i + 1] <= room) visit(i + 1, c(S, i + 1), room - w[i + 1], val + v[i + 1])&quot;,&quot;    visit(i + 1, S, room, val)                                        # leave item i + 1&quot;,&quot;  }&quot;,&quot;  visit(0, integer(0), W, 0); list(solution = bag, value = best, nodes = nodes)&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">knapsack_bb</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span>, <span class="va">v</span>, <span class="va">W</span>, <span class="va">bound</span> <span class="op">=</span> <span class="va">frac_bound</span>, <span class="va">best</span> <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span>   <span class="co"># items sorted by v/w</span></span>
+<span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span>; <span class="va">bag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>; <span class="va">nodes</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>  <span class="va">visit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span>, <span class="va">S</span>, <span class="va">room</span>, <span class="va">val</span><span class="op">)</span> <span class="op">{</span>           <span class="co"># items 1..i decided, S = chosen</span></span>
+<span>    <span class="va">nodes</span> <span class="op">&lt;&lt;-</span> <span class="va">nodes</span> <span class="op">+</span> <span class="fl">1</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">val</span> <span class="op">&gt;</span> <span class="va">best</span><span class="op">)</span> <span class="op">{</span> <span class="va">best</span> <span class="op">&lt;&lt;-</span> <span class="va">val</span>; <span class="va">bag</span> <span class="op">&lt;&lt;-</span> <span class="va">S</span> <span class="op">}</span>                       <span class="co"># new incumbent</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">i</span> <span class="op">==</span> <span class="va">n</span> <span class="op">||</span> <span class="va">val</span> <span class="op">+</span> <span class="fu">bound</span><span class="op">(</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span>, <span class="va">room</span>, <span class="va">w</span>, <span class="va">v</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">best</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="op">)</span>    <span class="co"># hopeless: cut</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">w</span><span class="op">[</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">room</span><span class="op">)</span> <span class="fu">visit</span><span class="op">(</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">S</span>, <span class="va">i</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span>, <span class="va">room</span> <span class="op">-</span> <span class="va">w</span><span class="op">[</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span>, <span class="va">val</span> <span class="op">+</span> <span class="va">v</span><span class="op">[</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="fu">visit</span><span class="op">(</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span>, <span class="va">S</span>, <span class="va">room</span>, <span class="va">val</span><span class="op">)</span>                                        <span class="co"># leave item i + 1</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu">visit</span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/integer.html">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, <span class="va">W</span>, <span class="fl">0</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>solution <span class="op">=</span> <span class="va">bag</span>, value <span class="op">=</span> <span class="va">best</span>, nodes <span class="op">=</span> <span class="va">nodes</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="str(knapsack_bb(w, v, W))">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html">str</a></span><span class="op">(</span><span class="fu">knapsack_bb</span><span class="op">(</span><span class="va">w</span>, <span class="va">v</span>, <span class="va">W</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 3
+ $ solution: num [1:2] 2 3
+ $ value   : num 25
+ $ nodes   : num 14</code></pre>
+</div>
+</div>
+<ul>
+<li>Two different tests: <code>bound() &lt;= best</code> cuts what is <strong>hopeless</strong>, <code>w[i+1] &lt;= room</code> what is <strong>infeasible</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>best is an argument, so that we can start with a known solution (for example the greedy bag). If the start value is already optimal, bag stays empty. The package version handles this.</li>
+<li>Compare the structure with n_queens() and subset_sum() in Lecture 11. Only the bound is new.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="can-we-trust-the-bound" class="title-slide slide level1 center"><h1>Can We Trust the Bound?</h1>
+
+</section><section id="right-on-random-instances" class="slide level2"><h2>Right on Random Instances</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;random_instance <- function(n) {&quot;,&quot;  w <- sample(20, n, TRUE); v <- sample(20, n, TRUE); o <- order(-v / w)&quot;,&quot;  list(w = w[o], v = v[o], W = sum(w) %/% 2)&quot;,&quot;}&quot;,&quot;bb    <- function(p, ...) knapsack_bb(p$w, p$v, p$W, ...)&quot;,&quot;brute <- function(p) knapsack_brute(p$w, p$v, p$W)                # Lectures 6 and 10&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">random_instance</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">20</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span>; <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">20</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span>; <span class="va">o</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">v</span> <span class="op">/</span> <span class="va">w</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>w <span class="op">=</span> <span class="va">w</span><span class="op">[</span><span class="va">o</span><span class="op">]</span>, v <span class="op">=</span> <span class="va">v</span><span class="op">[</span><span class="va">o</span><span class="op">]</span>, W <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html">%/%</a></span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">bb</span>    <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span>, <span class="va">...</span><span class="op">)</span> <span class="fu">knapsack_bb</span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">w</span>, <span class="va">p</span><span class="op">$</span><span class="va">v</span>, <span class="va">p</span><span class="op">$</span><span class="va">W</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="va">brute</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu">knapsack_brute</span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">w</span>, <span class="va">p</span><span class="op">$</span><span class="va">v</span>, <span class="va">p</span><span class="op">$</span><span class="va">W</span><span class="op">)</span>                <span class="co"># Lectures 6 and 10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000)&quot;,&quot;cases <- replicate(500, random_instance(8), simplify = FALSE)&quot;,&quot;c(correct      = mean(sapply(cases, function(p) bb(p)$value == brute(p))),&quot;,&quot;  median_nodes = median(sapply(cases, function(p) bb(p)$nodes)),&quot;,&quot;  most_nodes   = max(sapply(cases, function(p) bb(p)$nodes)), full_tree = 2^9 - 1)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6000</span><span class="op">)</span></span>
+<span><span class="va">cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fu">random_instance</span><span class="op">(</span><span class="fl">8</span><span class="op">)</span>, simplify <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>correct      <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">cases</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu">bb</span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">$</span><span class="va">value</span> <span class="op">==</span> <span class="fu">brute</span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  median_nodes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html">median</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">cases</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu">bb</span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">$</span><span class="va">nodes</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  most_nodes   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">cases</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu">bb</span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">$</span><span class="va">nodes</span><span class="op">)</span><span class="op">)</span>, full_tree <span class="op">=</span> <span class="fl">2</span><span class="op">^</span><span class="fl">9</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     correct median_nodes   most_nodes    full_tree 
+           1           17           80          511 </code></pre>
+</div>
+</div>
+<ul>
+<li>Same optimum as brute force on all 500 instances, with a small part of the tree.</li>
+<li>The size of the tree now depends on the <strong>data</strong>, not only on <span class="math inline">\(n\)</span>: compare the median with the maximum.</li>
+</ul></section><section id="a-bound-that-lies" class="slide level2"><h2>A Bound That Lies</h2>
+<p>A tempting shortcut: complete the bag <strong>greedily with whole items</strong> and call that value the bound.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;greedy_fill <- function(i, room, w, v) {&quot;,&quot;  total <- 0&quot;,&quot;  for (j in seq_along(w)) if (j >= i &amp;&amp; w[j] <= room) {&quot;,&quot;    total <- total + v[j]; room <- room - w[j]&quot;,&quot;  }&quot;,&quot;  total&quot;,&quot;}&quot;,&quot;p2 <- list(w = c(1, 4, 4, 6), v = c(10, 10, 9, 13), W = 8)&quot;,&quot;c(greedy = bb(p2, greedy_fill)$value, fractional = bb(p2)$value)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">greedy_fill</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span>, <span class="va">room</span>, <span class="va">w</span>, <span class="va">v</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">total</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span><span class="op">)</span> <span class="kw">if</span> <span class="op">(</span><span class="va">j</span> <span class="op">&gt;=</span> <span class="va">i</span> <span class="op">&amp;&amp;</span> <span class="va">w</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">room</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">total</span> <span class="op">&lt;-</span> <span class="va">total</span> <span class="op">+</span> <span class="va">v</span><span class="op">[</span><span class="va">j</span><span class="op">]</span>; <span class="va">room</span> <span class="op">&lt;-</span> <span class="va">room</span> <span class="op">-</span> <span class="va">w</span><span class="op">[</span><span class="va">j</span><span class="op">]</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">total</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">p2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>w <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, v <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">10</span>, <span class="fl">9</span>, <span class="fl">13</span><span class="op">)</span>, W <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>greedy <span class="op">=</span> <span class="fu">bb</span><span class="op">(</span><span class="va">p2</span>, <span class="va">greedy_fill</span><span class="op">)</span><span class="op">$</span><span class="va">value</span>, fractional <span class="op">=</span> <span class="fu">bb</span><span class="op">(</span><span class="va">p2</span><span class="op">)</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    greedy fractional 
+        20         23 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="mean(sapply(cases, function(p) bb(p, greedy_fill)$value < brute(p)))  # share wrong">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">cases</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu">bb</span><span class="op">(</span><span class="va">p</span>, <span class="va">greedy_fill</span><span class="op">)</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;</span> <span class="fu">brute</span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>  <span class="co"># share wrong</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.02</code></pre>
+</div>
+</div>
+<div class="danger">
+<p>Rarely wrong, and never with an error message. A greedy bag is <strong>one</strong> completion. The bound must be at least as good as <strong>every</strong> completion.</p>
+</div>
+<aside class="notes"><ul>
+<li>Walk through the small instance on the board: incumbent 20 = items 1 and 2. Node “1 in, 2 out” has value 10 and room 7. Greedy takes item 3 (4 kg, 9), then item 4 does not fit: 19 &lt; 20, cut. But 10 + 13 = 23.</li>
+<li>For maximization a feasible completion is a lower bound on the optimum of the node. It is a good way to improve the incumbent, and a wrong way to cut.</li>
+<li>Ask how a referee would find this bug: 500 random instances, about 2% wrong. Ten instances would probably miss it.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="test-the-bound-not-only-the-answer" class="slide level2"><h2>Test the Bound, Not Only the Answer</h2>
+<p>We rely on one property: at <strong>every</strong> node, bound <span class="math inline">\(\ge\)</span> best completion. For small <span class="math inline">\(n\)</span>, check it directly.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;never_too_low <- function(bound, p) {&quot;,&quot;  n <- length(p$w); i <- sample(2:n, 1); room <- sample(0:p$W, 1)    # a random node&quot;,&quot;  rest <- i:n&quot;,&quot;  bound(i, room, p$w, p$v) >= knapsack_brute(p$w[rest], p$v[rest], room) - 1e-9&quot;,&quot;}&quot;,&quot;sum_bound <- function(i, room, w, v) sum(v[seq_along(v) >= i])       # ignore weights&quot;,&quot;set.seed(6012)&quot;,&quot;sapply(list(fractional = frac_bound, sum = sum_bound, greedy = greedy_fill),&quot;,&quot;       function(b) mean(sapply(cases, function(p) never_too_low(b, p))))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">never_too_low</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">bound</span>, <span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">)</span>; <span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">2</span><span class="op">:</span><span class="va">n</span>, <span class="fl">1</span><span class="op">)</span>; <span class="va">room</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="va">p</span><span class="op">$</span><span class="va">W</span>, <span class="fl">1</span><span class="op">)</span>    <span class="co"># a random node</span></span>
+<span>  <span class="va">rest</span> <span class="op">&lt;-</span> <span class="va">i</span><span class="op">:</span><span class="va">n</span></span>
+<span>  <span class="fu">bound</span><span class="op">(</span><span class="va">i</span>, <span class="va">room</span>, <span class="va">p</span><span class="op">$</span><span class="va">w</span>, <span class="va">p</span><span class="op">$</span><span class="va">v</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fu">knapsack_brute</span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">w</span><span class="op">[</span><span class="va">rest</span><span class="op">]</span>, <span class="va">p</span><span class="op">$</span><span class="va">v</span><span class="op">[</span><span class="va">rest</span><span class="op">]</span>, <span class="va">room</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1e-9</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">sum_bound</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span>, <span class="va">room</span>, <span class="va">w</span>, <span class="va">v</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">v</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="va">i</span><span class="op">]</span><span class="op">)</span>       <span class="co"># ignore weights</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6012</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>fractional <span class="op">=</span> <span class="va">frac_bound</span>, sum <span class="op">=</span> <span class="va">sum_bound</span>, greedy <span class="op">=</span> <span class="va">greedy_fill</span><span class="op">)</span>,</span>
+<span>       <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">cases</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu">never_too_low</span><span class="op">(</span><span class="va">b</span>, <span class="va">p</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>fractional        sum     greedy 
+     1.000      1.000      0.886 </code></pre>
+</div>
+</div>
+<ul>
+<li>Valid bounds score exactly 1. The greedy “bound” is exposed much <strong>faster</strong> than by comparing final answers.</li>
+<li>
+<code>sum_bound</code> drops the capacity completely: “everything that is left might still fit”. Valid, but is it useful?</li>
+</ul>
+<aside class="notes"><ul>
+<li>This is unit testing at the right level: test the assumption of the proof. Most violations of the bound do not change the final answer, so tests of the final answer are a weak detector.</li>
+<li>The small tolerance 1e-9 protects against rounding in the fraction.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="loose-or-tight" class="slide level2"><h2>Loose or Tight?</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;hard_instance <- function(n) {                   # value close to weight: ratios are similar&quot;,&quot;  w <- sample(10:60, n, TRUE); v <- w + sample(0:20, n, TRUE); o <- order(-v / w)&quot;,&quot;  list(w = w[o], v = v[o], W = sum(w) %/% 2)&quot;,&quot;}&quot;,&quot;set.seed(6000); ns <- seq(6, 16, 2)&quot;,&quot;med <- sapply(ns, function(n) {&quot;,&quot;  m <- replicate(15, { p <- hard_instance(n); c(bb(p, sum_bound)$nodes, bb(p)$nodes) })&quot;,&quot;  c(full = 2^(n + 1) - 1, sum = median(m[1, ]), frac = median(m[2, ]))&quot;,&quot;})&quot;,&quot;par(mar = c(4.5, 6, 0.5, 13))&quot;,&quot;matplot(ns, t(med), log = &quot;y&quot;, type = &quot;b&quot;, pch = 16, lty = 1, lwd = 5, cex = 1.8, col = c(&quot;#e36414&quot;, &quot;#A7D5E8&quot;, &quot;#003366&quot;), las = 1,&quot;,&quot;        xlab = &quot;number of items n&quot;, ylab = &quot;&quot;, cex.lab = 1.6, cex.axis = 1.4, yaxt = &quot;n&quot;)&quot;,&quot;axis(2, at = 10^(1:5), labels = format(10^(1:5), big.mark = &quot;,&quot;, scientific = FALSE, trim = TRUE), las = 1, cex.axis = 1.4); mtext(&quot;nodes visited&quot;, 2, line = 5, cex = 1.6)&quot;,&quot;text(16.5, med[, 6], c(&quot;full tree&quot;, &quot;sum bound&quot;, &quot;fractional bound&quot;), pos = 4, xpd = NA, cex = 1.5, font = 2, col = c(&quot;#e36414&quot;, &quot;#5BA3BF&quot;, &quot;#003366&quot;))&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/12-branch-bound/loose-tight-1.png" class="quarto-figure quarto-figure-center" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Both are valid, so both give the <strong>same answer</strong>. At <span class="math inline">\(n=16\)</span> the tight bound visits about 100 nodes, the loose one more than 10,000.</li>
+<li>The tight bound costs more <strong>per node</strong>: <span class="math inline">\(O(n)\)</span> against <span class="math inline">\(O(1)\)</span>. It usually wins, because it saves whole <strong>subtrees</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Medians of 15 random instances for each n.&nbsp;The value is the weight plus a number from 0 to 20, so the ratios are similar and the problem is not easy.</li>
+<li>The trade-off: the perfect bound is the optimum of the subproblem. It would cut everything at once, and computing it is as hard as the problem itself.</li>
+<li>Our sum_bound sums again at every node. A stored cumulative sum from the right makes it O(1), as rest[] in Lecture 11.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="an-ai-made-it-faster.-is-it-still-right" class="slide level2"><h2>An AI Made It Faster. Is It Still Right?</h2>
+<p><strong>Prompt:</strong> <em>Make my branch and bound for the knapsack problem faster.</em> The AI changes one line:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ub</span> <span class="op">&lt;-</span> <span class="va">val</span> <span class="op">+</span> <span class="fu">bound</span><span class="op">(</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span>, <span class="va">room</span>, <span class="va">w</span>, <span class="va">v</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="va">i</span> <span class="op">==</span> <span class="va">n</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">floor</a></span><span class="op">(</span><span class="va">ub</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="va">best</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="op">)</span>           <span class="co"># was: ub &lt;= best</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="aisays">
+<p>“Rounding the bound down cuts more branches. The answer is always still optimal.”</p>
+</div>
+<p>On our balloon data it visits 11 nodes instead of 14 and finds the same bag.</p>
+<div class="activity">
+<p><span class="timer" data-minutes="5"></span> &nbsp; Groups of three, paper only.</p>
+<ol type="1">
+<li>
+<strong>(2 min)</strong> Why can it be legal to round a bound <strong>down</strong>? Which property of the data does the argument use?</li>
+<li>
+<strong>(2 min)</strong> “Always”? Prove it in one sentence, or find <strong>two items</strong> that break it.</li>
+<li>
+<strong>(1 min)</strong> Which test from today would settle the question without a proof?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>The answers are in the private lecture notes, not here.</li>
+<li>The extra homework problem on rounding the bound uses the same idea. Do not assign it as well.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-four-technicians-four-repairs" class="slide level2"><h2>Group Activity: Four Technicians, Four Repairs</h2>
+<div class="activity">
+<p><span class="timer" data-minutes="12"></span> &nbsp; Groups of three (in a pair, share the third role), paper only: <strong>bounder</strong>, <strong>searcher</strong>, <strong>referee</strong>.</p>
+<p>Each technician does one repair, each repair is done once. <strong>Minimize</strong> the total hours.</p>
+<ol type="1">
+<li>
+<strong>Searcher (1 min):</strong> get an incumbent: technicians 1, 2, 3, 4 in turn take their fastest free repair.</li>
+<li>
+<strong>Bounder (4 min):</strong> some technicians already have a repair. Invent a <strong>lower</strong> bound for the total. (Which rule can you drop?) Compute it for the empty node.</li>
+<li>
+<strong>All (3 min):</strong> compute the bound for each of the four choices of technician 1. Which are cut?</li>
+<li>
+<strong>All (4 min):</strong> finish the search. <strong>Referee:</strong> state in one sentence why the result is optimal.</li>
+</ol>
+</div>
+<div class="small">
+<table class="caption-top">
+<thead><tr class="header">
+<th style="text-align: left;">hours</th>
+<th style="text-align: center;">repair 1</th>
+<th style="text-align: center;">repair 2</th>
+<th style="text-align: center;">repair 3</th>
+<th style="text-align: center;">repair 4</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">technician 1</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">technician 2</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">technician 3</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">technician 4</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<aside class="notes"><ul>
+<li>Incumbent: 2 + 5 + 1 + 7 = 15 (repairs 2, 1, 4, 3).</li>
+<li>Bound: hours so far + for each remaining technician the smallest entry in the row among the free repairs. We drop the rule that two technicians cannot take the same repair. Root: 2 + 5 + 1 + 2 = 10.</li>
+<li>Technician 1 takes repair 1: 6 + 7 + 1 + 2 = 16, cut. Repair 2: 2 + 5 + 1 + 2 = 10. Repair 3: 5 + 5 + 1 + 2 = 13. Repair 4: 4 + 5 + 2 + 5 = 16, cut.</li>
+<li>Follow repair 2: technician 2 takes repair 1 (5), then technician 3 repair 3 (2), technician 4 repair 4 (2): total 11. New incumbent. Repair 3 for technician 1 has the bound 13, which is not below 11: cut. Optimal: 11.</li>
+<li>Common mistake: they use the row minima of the full table, including repairs that are already taken. The result is still a valid bound, only looser. Praise it and ask which one is better.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity-the-bound" class="slide level2"><h2>Checking the Activity: The Bound</h2>
+<p>Drop the rule “each repair only once”. Then every remaining technician takes the <strong>smallest free entry</strong> of the row.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;hours <- rbind(c(6, 2, 5, 4), c(5, 8, 7, 8), c(3, 7, 2, 1), c(6, 5, 7, 2))&quot;,&quot;lower <- function(a) {                       # a = repairs of technicians 1..length(a)&quot;,&quot;  i <- length(a); done <- sum(hours[cbind(seq_len(i), a)])&quot;,&quot;  if (i == 4) return(done)&quot;,&quot;  done + sum(apply(hours[(i + 1):4, setdiff(1:4, a), drop = FALSE], 1, min))&quot;,&quot;}&quot;,&quot;sapply(list(empty = integer(0), rep_1 = 1, rep_2 = 2, rep_3 = 3, rep_4 = 4), lower)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">hours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">8</span>, <span class="fl">7</span>, <span class="fl">8</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">7</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">7</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">lower</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">{</span>                       <span class="co"># a = repairs of technicians 1..length(a)</span></span>
+<span>  <span class="va">i</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>; <span class="va">done</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">hours</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">i</span><span class="op">)</span>, <span class="va">a</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">i</span> <span class="op">==</span> <span class="fl">4</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="va">done</span><span class="op">)</span></span>
+<span>  <span class="va">done</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">hours</span><span class="op">[</span><span class="op">(</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">:</span><span class="fl">4</span>, <span class="fu"><a href="https://rdrr.io/r/base/sets.html">setdiff</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="va">a</span><span class="op">)</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>, <span class="fl">1</span>, <span class="va">min</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>empty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span>, rep_1 <span class="op">=</span> <span class="fl">1</span>, rep_2 <span class="op">=</span> <span class="fl">2</span>, rep_3 <span class="op">=</span> <span class="fl">3</span>, rep_4 <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, <span class="va">lower</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>empty rep_1 rep_2 rep_3 rep_4 
+   10    16    10    13    16 </code></pre>
+</div>
+</div>
+<ul>
+<li>With the incumbent 15, repairs 1 and 4 for technician 1 are <strong>cut</strong> at once.</li>
+</ul>
+<div class="question">
+<p>Is the smallest entry over <strong>all</strong> repairs, also those already taken, a valid bound? Is it a better one?</p>
+</div>
+<aside class="notes"><ul>
+<li>It is valid: a minimum over more entries can only be smaller, so it is still a lower bound. It is looser, so it cuts less. Its advantage: the row minima are computed once.</li>
+<li>Two technicians may take the same repair in the relaxed problem. At the root, technicians 3 and 4 both take repair 4.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity-the-search" class="slide level2"><h2>Checking the Activity: The Search</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;assign_bb <- function(best = Inf) {&quot;,&quot;  nodes <- 0; plan <- NULL&quot;,&quot;  visit <- function(a) {&quot;,&quot;    nodes <<- nodes + 1; lb <- lower(a)&quot;,&quot;    if (lb >= best) return()                 # minimize: cut if the bound is not below&quot;,&quot;    if (length(a) == 4) { best <<- lb; plan <<- a }&quot;,&quot;    else for (j in setdiff(1:4, a)) visit(c(a, j))&quot;,&quot;  }&quot;,&quot;  visit(integer(0)); list(plan = toString(plan), hours = best, nodes = nodes)&quot;,&quot;}&quot;,&quot;rbind(start_at_15 = assign_bb(15), start_empty = assign_bb())&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">assign_bb</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">best</span> <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">nodes</span> <span class="op">&lt;-</span> <span class="fl">0</span>; <span class="va">plan</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span>  <span class="va">visit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">nodes</span> <span class="op">&lt;&lt;-</span> <span class="va">nodes</span> <span class="op">+</span> <span class="fl">1</span>; <span class="va">lb</span> <span class="op">&lt;-</span> <span class="fu">lower</span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">lb</span> <span class="op">&gt;=</span> <span class="va">best</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="op">)</span>                 <span class="co"># minimize: cut if the bound is not below</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">==</span> <span class="fl">4</span><span class="op">)</span> <span class="op">{</span> <span class="va">best</span> <span class="op">&lt;&lt;-</span> <span class="va">lb</span>; <span class="va">plan</span> <span class="op">&lt;&lt;-</span> <span class="va">a</span> <span class="op">}</span></span>
+<span>    <span class="kw">else</span> <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html">setdiff</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="va">a</span><span class="op">)</span><span class="op">)</span> <span class="fu">visit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">j</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu">visit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html">integer</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>plan <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/toString.html">toString</a></span><span class="op">(</span><span class="va">plan</span><span class="op">)</span>, hours <span class="op">=</span> <span class="va">best</span>, nodes <span class="op">=</span> <span class="va">nodes</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>start_at_15 <span class="op">=</span> <span class="fu">assign_bb</span><span class="op">(</span><span class="fl">15</span><span class="op">)</span>, start_empty <span class="op">=</span> <span class="fu">assign_bb</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>            plan         hours nodes
+start_at_15 "2, 1, 3, 4" 11    11   
+start_empty "2, 1, 3, 4" 11    19   </code></pre>
+</div>
+</div>
+<ul>
+<li>Technicians 1, 2, 3, 4 do repairs 2, 1, 3, 4: <strong>11 hours</strong>.</li>
+<li>A good incumbent from the start saves work: here the greedy plan with 15 hours.</li>
+<li>The full tree of partial plans has <span class="math inline">\(1+4+12+24+24=65\)</span> nodes.</li>
+</ul>
+<aside class="notes"><ul>
+<li>A complete plan has the bound “its own cost”, so the same test handles leaves and inner nodes.</li>
+<li>Optimal, because every other plan lies below a node whose lower bound is at least 11.</li>
+<li>The assignment problem has a polynomial algorithm (Hungarian method). Branch and bound is the tool when extra rules destroy this structure.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="order-memory-and-stopping-early" class="title-slide slide level1 center"><h1>Order, Memory, and Stopping Early</h1>
+
+</section><section id="which-node-next" class="slide level2"><h2>Which Node Next?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Depth first</strong> (our code)</p>
+<ul>
+<li>Follow one branch to the end, then go back.</li>
+<li>Memory: one path, <span class="math inline">\(O(n)\)</span>.</li>
+<li>Finds complete solutions early, not always good ones.</li>
+<li>Easy to write as a recursion.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Best first</strong></p>
+<ul>
+<li>Always open the node with the <strong>best bound</strong>.</li>
+<li>Memory: all open nodes, possibly very many.</li>
+<li>Never opens a node whose bound is worse than the optimum.</li>
+<li>Needs a priority queue of open nodes.</li>
+</ul>
+</div></div>
+<div class="alert">
+<p>Neither order changes the answer. Correctness comes from the <strong>bound</strong>. Speed comes from the bound, the incumbent, <strong>and</strong> the order.</p>
+</div>
+<ul>
+<li>A good <strong>incumbent</strong> helps both: start with a greedy solution, or complete <strong>every</strong> node greedily and check for a new record.</li>
+</ul>
+<div class="question">
+<p>Earlier today the greedy completion was a wrong bound. Why is it welcome here?</p>
+</div>
+<aside class="notes"><ul>
+<li>The greedy completion is a legal bag, so its value is on the safe side for an incumbent (not larger than the optimum) and on the wrong side for a bound. Know on which side of the optimum your number is.</li>
+<li>Best first never opens a node whose bound is below the optimum, because the optimal solution always has an open ancestor with a bound at least as large.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="best-first-in-r" class="slide level2"><h2>Best First in R</h2>
+<div class="midi">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;best_first <- function(w, v, W) {                             # items sorted by v/w&quot;,&quot;  node <- function(i, room, val)&quot;,&quot;    c(i = i, room = room, val = val, ub = val + frac_bound(i + 1, room, w, v))&quot;,&quot;  open <- rbind(node(0, W, 0)); best <- 0; path <- NULL&quot;,&quot;  while (nrow(open) > 0 &amp;&amp; max(open[, &quot;ub&quot;]) > best) {&quot;,&quot;    k <- which.max(open[, &quot;ub&quot;]); p <- as.list(open[k, ]); open <- open[-k, , drop = FALSE]&quot;,&quot;    i <- p$i + 1; best <- max(best, p$val + greedy_fill(i, p$room, w, v))    # a legal bag&quot;,&quot;    path <- rbind(path, c(best = best, ub = p$ub, open = nrow(open) + 1))&quot;,&quot;    for (z in 1:0) if (i <= length(w) &amp;&amp; z * w[i] <= p$room)                 # take, leave&quot;,&quot;      open <- rbind(open, node(i, p$room - z * w[i], p$val + z * v[i]))&quot;,&quot;  }&quot;,&quot;  list(value = best, nodes = nrow(path), path = as.data.frame(path))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">best_first</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span>, <span class="va">v</span>, <span class="va">W</span><span class="op">)</span> <span class="op">{</span>                             <span class="co"># items sorted by v/w</span></span>
+<span>  <span class="va">node</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span>, <span class="va">room</span>, <span class="va">val</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>i <span class="op">=</span> <span class="va">i</span>, room <span class="op">=</span> <span class="va">room</span>, val <span class="op">=</span> <span class="va">val</span>, ub <span class="op">=</span> <span class="va">val</span> <span class="op">+</span> <span class="fu">frac_bound</span><span class="op">(</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span>, <span class="va">room</span>, <span class="va">w</span>, <span class="va">v</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">open</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="fu">node</span><span class="op">(</span><span class="fl">0</span>, <span class="va">W</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>; <span class="va">best</span> <span class="op">&lt;-</span> <span class="fl">0</span>; <span class="va">path</span> <span class="op">&lt;-</span> <span class="cn">NULL</span></span>
+<span>  <span class="kw">while</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">open</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">open</span><span class="op">[</span>, <span class="st">"ub"</span><span class="op">]</span><span class="op">)</span> <span class="op">&gt;</span> <span class="va">best</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">k</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.min.html">which.max</a></span><span class="op">(</span><span class="va">open</span><span class="op">[</span>, <span class="st">"ub"</span><span class="op">]</span><span class="op">)</span>; <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">as.list</a></span><span class="op">(</span><span class="va">open</span><span class="op">[</span><span class="va">k</span>, <span class="op">]</span><span class="op">)</span>; <span class="va">open</span> <span class="op">&lt;-</span> <span class="va">open</span><span class="op">[</span><span class="op">-</span><span class="va">k</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span>    <span class="va">i</span> <span class="op">&lt;-</span> <span class="va">p</span><span class="op">$</span><span class="va">i</span> <span class="op">+</span> <span class="fl">1</span>; <span class="va">best</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">best</span>, <span class="va">p</span><span class="op">$</span><span class="va">val</span> <span class="op">+</span> <span class="fu">greedy_fill</span><span class="op">(</span><span class="va">i</span>, <span class="va">p</span><span class="op">$</span><span class="va">room</span>, <span class="va">w</span>, <span class="va">v</span><span class="op">)</span><span class="op">)</span>    <span class="co"># a legal bag</span></span>
+<span>    <span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="va">path</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>best <span class="op">=</span> <span class="va">best</span>, ub <span class="op">=</span> <span class="va">p</span><span class="op">$</span><span class="va">ub</span>, open <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">open</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">z</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">0</span><span class="op">)</span> <span class="kw">if</span> <span class="op">(</span><span class="va">i</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="va">z</span> <span class="op">*</span> <span class="va">w</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">p</span><span class="op">$</span><span class="va">room</span><span class="op">)</span>                 <span class="co"># take, leave</span></span>
+<span>      <span class="va">open</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="va">open</span>, <span class="fu">node</span><span class="op">(</span><span class="va">i</span>, <span class="va">p</span><span class="op">$</span><span class="va">room</span> <span class="op">-</span> <span class="va">z</span> <span class="op">*</span> <span class="va">w</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, <span class="va">p</span><span class="op">$</span><span class="va">val</span> <span class="op">+</span> <span class="va">z</span> <span class="op">*</span> <span class="va">v</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>value <span class="op">=</span> <span class="va">best</span>, nodes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span>, path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<ul>
+<li>
+<code>open</code> is the list of nodes that wait. The loop takes the one with the largest bound.</li>
+<li>It stops when the best open bound is no better than the incumbent: then <strong>no</strong> open node can win.</li>
+</ul>
+<aside class="notes"><ul>
+<li>z = 1 means “take item i”, z = 0 means “leave it”.</li>
+<li>A matrix with which.max() is a slow priority queue: each step costs time proportional to the number of open nodes. A heap needs only O(log m). The Python slide uses one.</li>
+<li>path records what we need for the picture two slides ahead.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="same-answer-different-work" class="slide level2"><h2>Same Answer, Different Work</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000)&quot;,&quot;runs <- replicate(20, {&quot;,&quot;  p <- hard_instance(30)                     # 30 items, value = weight + 0 to 20&quot;,&quot;  start <- greedy_fill(1, p$W, p$w, p$v)&quot;,&quot;  dfs <- bb(p); bf <- best_first(p$w, p$v, p$W); stopifnot(dfs$value == bf$value)&quot;,&quot;  c(depth_first = dfs$nodes, with_greedy_start = bb(p, best = start)$nodes,&quot;,&quot;    best_first = bf$nodes, max_open = max(bf$path$open))&quot;,&quot;})&quot;,&quot;apply(runs, 1, median)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6000</span><span class="op">)</span></span>
+<span><span class="va">runs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">20</span>, <span class="op">{</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">hard_instance</span><span class="op">(</span><span class="fl">30</span><span class="op">)</span>                     <span class="co"># 30 items, value = weight + 0 to 20</span></span>
+<span>  <span class="va">start</span> <span class="op">&lt;-</span> <span class="fu">greedy_fill</span><span class="op">(</span><span class="fl">1</span>, <span class="va">p</span><span class="op">$</span><span class="va">W</span>, <span class="va">p</span><span class="op">$</span><span class="va">w</span>, <span class="va">p</span><span class="op">$</span><span class="va">v</span><span class="op">)</span></span>
+<span>  <span class="va">dfs</span> <span class="op">&lt;-</span> <span class="fu">bb</span><span class="op">(</span><span class="va">p</span><span class="op">)</span>; <span class="va">bf</span> <span class="op">&lt;-</span> <span class="fu">best_first</span><span class="op">(</span><span class="va">p</span><span class="op">$</span><span class="va">w</span>, <span class="va">p</span><span class="op">$</span><span class="va">v</span>, <span class="va">p</span><span class="op">$</span><span class="va">W</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span><span class="va">dfs</span><span class="op">$</span><span class="va">value</span> <span class="op">==</span> <span class="va">bf</span><span class="op">$</span><span class="va">value</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>depth_first <span class="op">=</span> <span class="va">dfs</span><span class="op">$</span><span class="va">nodes</span>, with_greedy_start <span class="op">=</span> <span class="fu">bb</span><span class="op">(</span><span class="va">p</span>, best <span class="op">=</span> <span class="va">start</span><span class="op">)</span><span class="op">$</span><span class="va">nodes</span>,</span>
+<span>    best_first <span class="op">=</span> <span class="va">bf</span><span class="op">$</span><span class="va">nodes</span>, max_open <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">bf</span><span class="op">$</span><span class="va">path</span><span class="op">$</span><span class="va">open</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/apply.html">apply</a></span><span class="op">(</span><span class="va">runs</span>, <span class="fl">1</span>, <span class="va">median</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      depth_first with_greedy_start        best_first          max_open 
+            170.5             170.5              91.5              37.5 </code></pre>
+</div>
+</div>
+<ul>
+<li>The full tree has <span class="math inline">\(2^{31}-1\approx 2\times 10^9\)</span> nodes. The median is below 200 for all three searches.</li>
+<li>The greedy <strong>start</strong> buys nothing in this case. Can you see why? (Which bag does depth first find first?)</li>
+<li>Best first opens fewer nodes, but it must <strong>store</strong> the open ones. Depth first stores one path.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Median over 20 random instances with 30 items.</li>
+<li>The items are sorted and we take first, so the first path of depth first is exactly the greedy bag. In the technician problem the first path was not greedy, and there the start helped.</li>
+<li>max_open is the largest number of nodes that best first stores at the same time.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="stop-early-with-a-guarantee" class="slide level2"><h2>Stop Early, With a Guarantee</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6021); wg <- sample(10:100, 40, TRUE); vg <- wg + 10; og <- order(-vg / wg)&quot;,&quot;bf <- best_first(wg[og], vg[og], sum(wg) %/% 2); pa <- bf$path; k <- seq_len(nrow(pa)); gap <- (pa$ub - pa$best) / pa$best&quot;,&quot;par(mar = c(4.5, 6, 0.5, 0.5))&quot;,&quot;plot(NULL, log = &quot;x&quot;, xlim = c(1, 12000), xaxt = &quot;n&quot;, ylim = range(pa$best, pa$ub) + c(-7, 3), xlab = &quot;nodes visited (log scale)&quot;, ylab = &quot;&quot;, cex.lab = 1.5, cex.axis = 1.3, las = 1)&quot;,&quot;mtext(&quot;value&quot;, 2, line = 4.2, cex = 1.5); axis(1, at = 10^(0:4), labels = c(&quot;1&quot;, &quot;10&quot;, &quot;100&quot;, &quot;1,000&quot;, &quot;10,000&quot;), cex.axis = 1.3)&quot;,&quot;polygon(c(k, rev(k)), c(pa$ub, rev(pa$best)), col = &quot;#FFCC0066&quot;, border = NA)&quot;,&quot;lines(k, pa$ub, type = &quot;s&quot;, lwd = 5, col = &quot;#e36414&quot;); lines(k, pa$best, type = &quot;s&quot;, lwd = 5, col = &quot;#003366&quot;)&quot;,&quot;text(1.2, 1291, &quot;best open bound: nothing can be better&quot;, pos = 4, cex = 1.5, font = 2, col = &quot;#e36414&quot;)&quot;,&quot;text(1.2, 1249.5, &quot;incumbent: this bag we already have&quot;, pos = 4, cex = 1.5, font = 2, col = &quot;#003366&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/12-branch-bound/gap-1.png" class="quarto-figure quarto-figure-center" style="width:79.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>At any moment: <span class="math inline">\(\;\text{incumbent}\le\text{optimum}\le\text{best open bound}\)</span>. The <strong>gap</strong> between them is known.</p>
+<ul>
+<li>40 items: gap 3.2% after <strong>one</strong> node, below 1% after 1,485 nodes, zero after 7,434.</li>
+<li>Solvers for integer programs report exactly this gap, and you can tell them when it is good enough.</li>
+<li>Local search (Lectures 13, 14) finds good solutions fast, but <strong>without</strong> such a certificate.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Gap = (bound - incumbent) / incumbent. The instance has 40 items with value = weight + 10, a well-known hard type: all ratios are similar.</li>
+<li>Read the picture from left to right: the orange line only goes down, the blue line only goes up, and the optimum is always between them.</li>
+<li>The last percent is the expensive part. This is typical.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="dynamic-programming-or-branch-and-bound" class="slide level2"><h2>Dynamic Programming or Branch and Bound?</h2>
+<p><strong>Real weights, 40 items:</strong> no table exists. Branch and bound does not care.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6000)&quot;,&quot;w <- runif(40, 10, 100); v <- w * runif(40, 0.8, 1.2); o <- order(-v / w)&quot;,&quot;knapsack_bb(w[o], v[o], sum(w) / 2)$nodes&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6000</span><span class="op">)</span></span>
+<span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">10</span>, <span class="fl">100</span><span class="op">)</span>; <span class="va">v</span> <span class="op">&lt;-</span> <span class="va">w</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">40</span>, <span class="fl">0.8</span>, <span class="fl">1.2</span><span class="op">)</span>; <span class="va">o</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">v</span> <span class="op">/</span> <span class="va">w</span><span class="op">)</span></span>
+<span><span class="fu">knapsack_bb</span><span class="op">(</span><span class="va">w</span><span class="op">[</span><span class="va">o</span><span class="op">]</span>, <span class="va">v</span><span class="op">[</span><span class="va">o</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span><span class="op">$</span><span class="va">nodes</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 506</code></pre>
+</div>
+</div>
+<p><strong><span class="math inline">\(n\)</span> equal items</strong> of weight 2 and value 2, odd capacity <span class="math inline">\(n+1\)</span>:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;n <- seq(8, 16, 2)&quot;,&quot;even <- function(n) knapsack_bb(rep(2, n), rep(2, n), n + 1)$nodes&quot;,&quot;rbind(n = n, bb_nodes = sapply(n, even), dp_cells = (n + 1) * (n + 2))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">16</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">even</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu">knapsack_bb</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">2</span>, <span class="va">n</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">2</span>, <span class="va">n</span><span class="op">)</span>, <span class="va">n</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">nodes</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>n <span class="op">=</span> <span class="va">n</span>, bb_nodes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">n</span>, <span class="va">even</span><span class="op">)</span>, dp_cells <span class="op">=</span> <span class="op">(</span><span class="va">n</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">n</span> <span class="op">+</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         [,1] [,2] [,3] [,4]  [,5]
+n           8   10   12   14    16
+bb_nodes  195  713 2639 9866 37179
+dp_cells   90  132  182  240   306</code></pre>
+</div>
+</div>
+<ul>
+<li>The bound always hopes for half an item more, so it cuts <strong>very late</strong>. The DP table is tiny.</li>
+<li>No exact method wins everywhere. The knapsack problem is NP-hard, and each method has its bad inputs.</li>
+</ul>
+<aside class="notes"><ul>
+<li>For even n with capacity n + 1, the best bag has n / 2 items and value n, but the fractional bound says n + 1. So no node with room for more items can be cut, and the search tries very many equal combinations.</li>
+<li>Repair: with whole-number values, round the bound down (n + 1 stays n + 1 here, so this does not help); note that all values are even, so a bag is worth at most n; or treat equal items as one group (symmetry, Lecture 11).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="choosing-an-exact-method" class="slide level2"><h2>Choosing an Exact Method</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 22%">
+<col style="width: 20%">
+<col style="width: 26%">
+<col style="width: 32%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Brute force</th>
+<th style="text-align: left;">Dynamic programming</th>
+<th style="text-align: left;">Branch and bound</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Work</strong></td>
+<td style="text-align: left;">always <span class="math inline">\(2^n\)</span>
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(O(nW)\)</span>, predictable</td>
+<td style="text-align: left;">depends on the data, worst case <span class="math inline">\(2^n\)</span>
+</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Needs</strong></td>
+<td style="text-align: left;">a list of all candidates</td>
+<td style="text-align: left;">small state, whole numbers</td>
+<td style="text-align: left;">a valid, tight <strong>bound</strong>
+</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Memory</strong></td>
+<td style="text-align: left;">small</td>
+<td style="text-align: left;">the table</td>
+<td style="text-align: left;">depth first: small</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Stopped early</strong></td>
+<td style="text-align: left;">best so far, no guarantee</td>
+<td style="text-align: left;">nothing useful</td>
+<td style="text-align: left;">a solution and a <strong>gap</strong>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="question">
+<p>Which one do you choose? (a) <span class="math inline">\(n=12\)</span>, any data. (b) <span class="math inline">\(n=200\)</span>, whole weights up to 50. (c) <span class="math inline">\(n=60\)</span>, real weights. (d) <span class="math inline">\(n=60\)</span>, two capacity limits and “at most 5 items”.</p>
+</div>
+<ul>
+<li>Whatever you choose: test it on small instances against <strong>one of the others</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li><ol type="a">
+<li>Brute force: 4096 subsets, nothing to get wrong. (b) DP: the capacity is at most 10,000, about two million cells. (c) Branch and bound. (d) Branch and bound: extra constraints only make more children infeasible, while each one multiplies the DP table.</li>
+</ol></li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="explain-it-without-a-computer" class="slide level2"><h2>Explain It Without a Computer</h2>
+<p>Practice for the exams: <strong>closed book, no code</strong>, about 12 minutes.</p>
+<div class="question">
+<p>You want the best regression model with exactly <strong>two</strong> of four predictors: the pair with the smallest residual sum of squares (RSS). Removing a predictor can never <strong>reduce</strong> the RSS. A node is a set of predictors that are still allowed.</p>
+<ol type="1">
+<li>Describe the <strong>search space</strong> and the <strong>branching rule</strong>, starting from the full set <span class="math inline">\(\{1,2,3,4\}\)</span>.</li>
+<li>Why is RSS<span class="math inline">\((S)\)</span> a valid <strong>lower bound</strong> for every pair inside <span class="math inline">\(S\)</span>?</li>
+<li>The pair <span class="math inline">\(\{1,4\}\)</span> has RSS 25. Known: RSS<span class="math inline">\(\{2,3,4\}=40\)</span>, RSS<span class="math inline">\(\{1,2,3\}=30\)</span>, RSS<span class="math inline">\(\{1,3,4\}=12\)</span>, RSS<span class="math inline">\(\{1,2,4\}=15\)</span>. Which pairs can be excluded <strong>without fitting</strong> them?</li>
+<li>Is <span class="math inline">\(\{1,4\}\)</span> optimal? What would change if RSS<span class="math inline">\(\{1,2,3\}\)</span> were 22?</li>
+<li>How would you <strong>test</strong> an implementation?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>Search space: the 6 pairs. Branching: remove one predictor from S until two are left.</li>
+<li>Bound: every pair inside S comes from S by removing predictors, and this never reduces the RSS.</li>
+<li>From {2, 3, 4} (40): the pairs 23, 24, 34 are at least 40. From {1, 2, 3} (30): 12, 13, 23 are at least 30. That excludes 5 pairs; only {1, 4} is left, so it is optimal.</li>
+<li>With RSS{1, 2, 3} = 22 the pairs {1, 2} and {1, 3} could still be better than 25 and must be fitted.</li>
+<li>This is the “leaps and bounds” idea of Furnival and Wilson (1974), used in the R package leaps.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-scicomp-0.0.12" class="slide level2"><h2>Into the Package: <code>SciComp</code> 0.0.12</h2>
+<div class="checkpoint">
+<p>One function and its tests move into <code>R/lec12-branchbound.R</code>:</p>
+<ul>
+<li>
+<code>knapsack_bb(weight, value, capacity, bound = c("fractional", "sum"))</code> returns <code>list(solution, value, nodes, trace)</code>; it sorts the items itself and accepts <strong>real</strong> weights</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;test_that(&quot;both bounds agree with brute force and with dynamic programming&quot;, {&quot;,&quot;  set.seed(1)&quot;,&quot;  for (i in 1:100) {&quot;,&quot;    w <- sample(1:12, 8, TRUE); v <- sample(1:20, 8, TRUE); W <- sample(0:50, 1)&quot;,&quot;    frac <- knapsack_bb(w, v, W); loose <- knapsack_bb(w, v, W, bound = &quot;sum&quot;)&quot;,&quot;    expect_equal(c(frac$value, loose$value), rep(knapsack_dp(w, v, W)$value, 2))&quot;,&quot;    expect_lte(sum(w[frac$solution]), W)&quot;,&quot;    expect_lte(frac$nodes, loose$nodes)&quot;,&quot;  }&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">test_that</span><span class="op">(</span><span class="st">"both bounds agree with brute force and with dynamic programming"</span>, <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">100</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span>, <span class="fl">8</span>, <span class="cn">TRUE</span><span class="op">)</span>; <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, <span class="fl">8</span>, <span class="cn">TRUE</span><span class="op">)</span>; <span class="va">W</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">50</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>    <span class="va">frac</span> <span class="op">&lt;-</span> <span class="fu">knapsack_bb</span><span class="op">(</span><span class="va">w</span>, <span class="va">v</span>, <span class="va">W</span><span class="op">)</span>; <span class="va">loose</span> <span class="op">&lt;-</span> <span class="fu">knapsack_bb</span><span class="op">(</span><span class="va">w</span>, <span class="va">v</span>, <span class="va">W</span>, bound <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span></span>
+<span>    <span class="fu">expect_equal</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">frac</span><span class="op">$</span><span class="va">value</span>, <span class="va">loose</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fu">knapsack_dp</span><span class="op">(</span><span class="va">w</span>, <span class="va">v</span>, <span class="va">W</span><span class="op">)</span><span class="op">$</span><span class="va">value</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu">expect_lte</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">w</span><span class="op">[</span><span class="va">frac</span><span class="op">$</span><span class="va">solution</span><span class="op">]</span><span class="op">)</span>, <span class="va">W</span><span class="op">)</span></span>
+<span>    <span class="fu">expect_lte</span><span class="op">(</span><span class="va">frac</span><span class="op">$</span><span class="va">nodes</span>, <span class="va">loose</span><span class="op">$</span><span class="va">nodes</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>Two independent exact methods in one package check <strong>each other</strong>.</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a aria-hidden="true" tabindex="-1"></a><span class="im">import</span> heapq</span>
+<span id="cb29-2"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> knapsack_best_first(weight, value, capacity):</span>
+<span id="cb29-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Best bound first. Items must be sorted by value / weight."""</span></span>
+<span id="cb29-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> node(i, room, val):                             <span class="co"># smallest key = largest bound</span></span>
+<span id="cb29-6"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> (<span class="op">-</span>val <span class="op">-</span> frac_bound(i, room, weight, value), i, room, val)</span>
+<span id="cb29-7"><a aria-hidden="true" tabindex="-1"></a>    heap, best <span class="op">=</span> [node(<span class="dv">0</span>, capacity, <span class="dv">0</span>)], <span class="dv">0</span></span>
+<span id="cb29-8"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> heap <span class="kw">and</span> <span class="op">-</span>heap[<span class="dv">0</span>][<span class="dv">0</span>] <span class="op">&gt;</span> best:                  <span class="co"># heap[0]: the best open node</span></span>
+<span id="cb29-9"><a aria-hidden="true" tabindex="-1"></a>        _, i, room, val <span class="op">=</span> heapq.heappop(heap)</span>
+<span id="cb29-10"><a aria-hidden="true" tabindex="-1"></a>        best <span class="op">=</span> <span class="bu">max</span>(best, val)</span>
+<span id="cb29-11"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> z <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">0</span>):                                <span class="co"># take item i, or leave it</span></span>
+<span id="cb29-12"><a aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> i <span class="op">&lt;</span> <span class="bu">len</span>(weight) <span class="kw">and</span> z <span class="op">*</span> weight[i] <span class="op">&lt;=</span> room:</span>
+<span id="cb29-13"><a aria-hidden="true" tabindex="-1"></a>                heapq.heappush(heap, node(i <span class="op">+</span> <span class="dv">1</span>, room <span class="op">-</span> z <span class="op">*</span> weight[i], val <span class="op">+</span> z <span class="op">*</span> value[i]))</span>
+<span id="cb29-14"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>heapq</code> is a real priority queue: the best of <span class="math inline">\(m\)</span> open nodes in <span class="math inline">\(O(\log m)\)</span> time.</li>
+<li>Full script with <code>frac_bound()</code>, depth first and the technicians: <code>python/12-branch-bound.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>Branch and bound = backtracking + <strong>incumbent</strong> + <strong>optimistic bound</strong>.</li>
+<li>Get a bound by <strong>dropping a rule</strong>. It must be at least as good as <strong>every</strong> completion.</li>
+<li>An invalid bound loses the optimum <strong>silently</strong>: test the bound itself.</li>
+<li>Tighter bounds and better incumbents cut more. The order changes the work, not the answer.</li>
+</ul>
+<div class="prep">
+<p><strong>Local search and hill climbing (Lecture 13; it starts with a quiz).</strong> Read the short section linked on the <a href="https://mmadoliat.github.io/scicomp-s27/prep.html">prep page</a> and be ready to answer:</p>
+<ol type="1">
+<li>A solution is a <strong>tour</strong> through 6 cities, written as an order such as (3, 1, 6, 2, 5, 4). Describe one small random change (a “tweak”) that always gives another legal tour.</li>
+<li>A search accepts a tweak only if the tour gets shorter. When does it stop, and is the result optimal?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/scicomp-s27/">mmadoliat.github.io/scicomp-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MSSC 6000 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/scicomp-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

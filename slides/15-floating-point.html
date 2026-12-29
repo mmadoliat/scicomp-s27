@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MSSC 6000 – Floating-Point Computation 🔢</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-d696723cb6b06a1bcde26eed0242fee8.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Floating-Point Computation 🔢 – MSSC 6000">
+<meta property="og:description" content="MSSC 6000 Scientific Computing">
+<meta property="og:site_name" content="MSSC 6000">
+<meta name="twitter:title" content="Floating-Point Computation 🔢 – MSSC 6000">
+<meta name="twitter:description" content="MSSC 6000 Scientific Computing">
+<meta name="twitter:image" content="https://mmadoliat.github.io/scicomp-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Floating-Point Computation 🔢</h1>
+  <p class="subtitle">MSSC 6000 Scientific Computing</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MSSC 6000 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-15-floating-point-computation" class="title-slide slide level1 center"><h1>Lecture 15: Floating-Point Computation</h1>
+<h2>
+Real numbers on a finite machine: bits, gaps and rounding
+</h2>
+<h2>
+Cancellation: where digits disappear, how to rewrite
+</h2>
+<h2>
+Summing carefully: Kahan and Welford
+</h2>
+<h2>
+Comparing computed numbers without fooling yourself
+</h2>
+<aside class="notes"><ul>
+<li>Pacing (75 min; Tuesday, so the first 10 minutes are the quiz): quiz ~10 | opening ~5 | bits, toy computer, spacing ~15 | comparing ~4 | overflow and log-sum-exp ~5 | cancellation and rewriting ~9 | group activity + check ~13 | Kahan and Welford ~10 | wrap-up ~4.</li>
+<li>This plan leaves out “Integers Have Limits Too” and “Two Real Incidents” (both read well alone).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-standard-deviation-of-nan" class="slide level2"><h2>A Standard Deviation of NaN</h2>
+<p>A detector logs 12 events. The clock counts <strong>seconds since 1970</strong>, so every reading is near <span class="math inline">\(1.8\times 10^9\)</span>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6009)&quot;,&quot;clock <- 1.8e9 + cumsum(rexp(12, 5))&quot;,&quot;par(mar = c(4.2, 1, 0.5, 1))&quot;,&quot;plot(clock - 1.8e9, rep(1, 12), pch = &quot;|&quot;, cex = 3, col = &quot;#003366&quot;, yaxt = &quot;n&quot;, ylab = &quot;&quot;, bty = &quot;n&quot;,&quot;,&quot;     xlab = &quot;seconds after 1,800,000,000&quot;, xlim = c(0, max(clock - 1.8e9) * 1.05), cex.lab = 1.5, cex.axis = 1.4)&quot;,&quot;abline(h = 1, col = &quot;grey70&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/15-floating-point/clock-plot-1.png" class="quarto-figure quarto-figure-center" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The variance, with the formula from every introductory statistics book, <span class="math inline">\(\;s^2=\dfrac{\sum x_i^2-n\bar x^2}{n-1}\)</span>:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;textbook_var <- function(x) { n <- length(x); (sum(x^2) - n * mean(x)^2) / (n - 1) }&quot;,&quot;v <- textbook_var(clock)&quot;,&quot;c(variance = v, sd = sqrt(v), R_says = var(clock))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">textbook_var</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span> <span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>; <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">-</span> <span class="va">n</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">}</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu">textbook_var</span><span class="op">(</span><span class="va">clock</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>variance <span class="op">=</span> <span class="va">v</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span>, R_says <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">var</a></span><span class="op">(</span><span class="va">clock</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> variance        sd    R_says 
+-744.7273       NaN    0.2698 </code></pre>
+</div>
+</div>
+<div class="question">
+<p>The algebra is correct and the code is a faithful copy of the formula. How can a sum of squares be <strong>negative</strong>?</p>
+</div>
+<aside class="notes"><ul>
+<li>One minute alone, one minute with a neighbor. Collect hypotheses: “a bug”, “too large numbers”, “rounding”. Do not resolve it; we come back twice.</li>
+<li>Other seeds give 0, about +745 or about -745, almost never the right value. The next slides explain why the errors come in such large steps.</li>
+<li>The warning about sqrt of a negative number is silenced on the slide; in class, run it in the console so that students see it.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>explain what a double stores, and why <span class="math inline">\(0.1\)</span> is not one of the stored numbers;</li>
+<li>predict the <strong>gap</strong> between neighboring doubles at any magnitude, and the size of one rounding error;</li>
+<li>recognize <strong>catastrophic cancellation</strong> and rewrite a formula to avoid it;</li>
+<li>explain how <strong>compensated summation</strong> recovers what rounding throws away;</li>
+<li>compare computed numbers with a sensible <strong>tolerance</strong>.</li>
+</ol>
+<div class="alert">
+<p>Rounding errors are not random accidents. They follow simple rules, so you can <strong>predict</strong> them, <strong>measure</strong> them and <strong>design around</strong> them.</p>
+</div>
+</section></section><section><section id="numbers-in-64-bits" class="title-slide slide level1 center"><h1>Numbers in 64 Bits</h1>
+
+</section><section id="fractions-in-binary" class="slide level2"><h2>Fractions in Binary</h2>
+<p><span class="math display">\[0.625=\tfrac12+\tfrac18=(0.101)_2\]</span></p>
+<p>To get the binary digits of a fraction, double it again and again and keep the integer parts:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;frac_bits <- function(x, k) {&quot;,&quot;  bits <- integer(k)&quot;,&quot;  for (i in 1:k) { x <- 2 * x; bits[i] <- floor(x); x <- x - bits[i] }&quot;,&quot;  paste(bits, collapse = &quot;&quot;)&quot;,&quot;}&quot;,&quot;c(frac_bits(0.625, 24), frac_bits(0.1, 24))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">frac_bits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">k</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">bits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">integer</a></span><span class="op">(</span><span class="va">k</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span> <span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">x</span>; <span class="va">bits</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">floor</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>; <span class="va">x</span> <span class="op">&lt;-</span> <span class="va">x</span> <span class="op">-</span> <span class="va">bits</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">bits</span>, collapse <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu">frac_bits</span><span class="op">(</span><span class="fl">0.625</span>, <span class="fl">24</span><span class="op">)</span>, <span class="fu">frac_bits</span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">24</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "101000000000000000000000" "000110011001100110011001"</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<span class="math inline">\(0.625\)</span> stops after three digits. <span class="math inline">\(0.1\)</span> repeats <code>0011</code> forever, like <span class="math inline">\(1/3 = 0.333\ldots\)</span> in decimal.</li>
+</ul>
+<div class="fact">
+<p>A fraction <span class="math inline">\(p/q\)</span> in lowest terms has a finite binary expansion only if <span class="math inline">\(q\)</span> is a power of 2.</p>
+</div>
+<div class="question">
+<p>Which of these can be stored exactly: <span class="math inline">\(\;0.5,\quad 0.2,\quad 0.75,\quad 1/3,\quad 3/1024\;\)</span>?</p>
+</div>
+<aside class="notes"><ul>
+<li>Exact: 0.5, 0.75, 3/1024. Not exact: 0.2 = 1/5 and 1/3.</li>
+<li>Do 0.375 by hand on the board: 0.75, 1.5, 1.0, so the digits are 0, 1, 1 and 0.375 = 1/4 + 1/8.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="sign-exponent-fraction" class="slide level2"><h2>Sign, Exponent, Fraction</h2>
+<p><span class="math display">\[x=(-1)^{s}\times(1.f_1f_2\cdots f_{52})_2\times 2^{\,E-1023}\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;float_bits <- function(x) {&quot;,&quot;  b <- paste(as.integer(rev(numToBits(x))), collapse = &quot;&quot;)&quot;,&quot;  c(sign = substr(b, 1, 1), exponent = substr(b, 2, 12), fraction = substr(b, 13, 64))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">float_bits</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/integer.html">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rev.html">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rawConversion.html">numToBits</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>sign <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html">substr</a></span><span class="op">(</span><span class="va">b</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, exponent <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html">substr</a></span><span class="op">(</span><span class="va">b</span>, <span class="fl">2</span>, <span class="fl">12</span><span class="op">)</span>, fraction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/substr.html">substr</a></span><span class="op">(</span><span class="va">b</span>, <span class="fl">13</span>, <span class="fl">64</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;draw_bits <- function(x, y, lab) {&quot;,&quot;  b <- as.integer(strsplit(paste(float_bits(x), collapse = &quot;&quot;), &quot;&quot;)[[1]])&quot;,&quot;  col <- c(&quot;#e36414&quot;, rep(&quot;#FFCC00&quot;, 11), rep(&quot;#A7D5E8&quot;, 52))&quot;,&quot;  rect(0:63, y - .38, 1:64, y + .38, col = col, border = &quot;white&quot;, lwd = 2)&quot;,&quot;  text(0:63 + .5, y, b, cex = 1.35, font = 2)&quot;,&quot;  text(-0.5, y, lab, pos = 2, cex = 1.6, xpd = NA)&quot;,&quot;}&quot;,&quot;par(mar = c(0, 5, 1.5, 0))&quot;,&quot;plot(NULL, xlim = c(0, 64), ylim = c(0.5, 2.6), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;)&quot;,&quot;draw_bits(-6.25, 2, &quot;-6.25&quot;); draw_bits(0.1, 1, &quot;0.1&quot;)&quot;,&quot;text(c(-0.5, 6.8, 38), 2.62, c(&quot;sign&quot;, &quot;exponent E (11 bits)&quot;, &quot;fraction (52 bits)&quot;), cex = 1.4, font = 2, xpd = NA)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/15-floating-point/bits-plot-1.png" class="quarto-figure quarto-figure-center" style="width:88.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<span class="math inline">\(-6.25=-(110.01)_2=-(1.1001)_2\times 2^2\)</span>, so <span class="math inline">\(E=2+1023=1025\)</span>.</li>
+<li>
+<span class="math inline">\(0.1=1.6\times 2^{-4}\)</span>, so <span class="math inline">\(E=1019\)</span>. The fraction <span class="math inline">\(0.6\)</span> repeats <code>1001</code> and is finally rounded.</li>
+<li>The leading 1 is not stored: we get <strong>53 significant bits</strong>, about <strong>16 decimal digits</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Walk through -6.25 on the board first, then show the picture. Students should be able to do this by hand for small numbers.</li>
+<li>The last bits of 0.1 are 1010, not 1001: the infinite expansion was rounded up.</li>
+<li>The exponents 0 and 2047 are reserved: zero and very small (subnormal) numbers, and Inf / NaN.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-toy-computer-with-three-significant-bits" class="slide level2"><h2>A Toy Computer With Three Significant Bits</h2>
+<p>Keep only <span class="math inline">\((1.b_1b_2)_2\times 2^e\)</span>. These are <strong>all</strong> the numbers between 0.5 and 16:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;toy <- c(outer(c(1, 1.25, 1.5, 1.75), 2^(-1:3)), 16)&quot;,&quot;toy_axis <- function(ylim = c(0.7, 1.5), main = &quot;&quot;) {&quot;,&quot;  par(mar = c(3.5, 1, 2.5, 1))&quot;,&quot;  plot(NULL, xlim = c(0, 16), ylim = ylim, axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;, main = main, cex.main = 1.6)&quot;,&quot;  abline(h = 1, col = &quot;grey60&quot;, lwd = 2)&quot;,&quot;  segments(toy, 0.92, toy, 1.08, lwd = 3, col = &quot;#003366&quot;)&quot;,&quot;  axis(1, at = c(0, 2^(0:4)), cex.axis = 1.6, lwd = 0)&quot;,&quot;  axis(1, at = 0.5, labels = &quot;0.5&quot;, cex.axis = 1.6, lwd = 0)&quot;,&quot;}&quot;,&quot;toy_axis()&quot;,&quot;pw <- 2^(-1:3)&quot;,&quot;text(pw * 1.5, 1.35, sprintf(&quot;gap %s&quot;, pw / 4), cex = ifelse(pw < 1, 0.0001, 1.4), col = &quot;#e36414&quot;, font = 2)&quot;,&quot;arrows(pw[-1], 1.22, 2 * pw[-1], 1.22, code = 3, length = 0.08, col = &quot;#e36414&quot;, lwd = 2)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/15-floating-point/toy-line-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>Every interval <span class="math inline">\([2^e, 2^{e+1})\)</span> contains the <strong>same number</strong> of representable values, so the gap <strong>doubles</strong> at each power of two.</li>
+<li>A result that falls between two ticks is <strong>rounded to the nearest</strong> one (ties go to the neighbor whose last bit is 0).</li>
+</ul>
+<div class="question">
+<p>On this machine, what is <span class="math inline">\(4 + 0.5\)</span>? And <span class="math inline">\(8 + 0.75\)</span>?</p>
+</div>
+<aside class="notes"><ul>
+<li>4 + 0.5 = 4.5 is a tie between 4 = 1.00 x 2^2 and 5 = 1.01 x 2^2. Last bit 0 wins: 4. So adding 0.5 to 4 does nothing.</li>
+<li>8 + 0.75 = 8.75, the neighbors are 8 and 10, so the result is 8.</li>
+<li>A double has the same structure, with 2^52 values per interval instead of 4.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="adding-on-the-toy-computer-step-by-step" class="slide level2"><h2>Adding on the Toy Computer, Step by Step</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;round_toy <- function(x, p = 3) { gap <- 2^(floor(log2(x)) - p + 1); round(x / gap) * gap }&quot;,&quot;s <- 0&quot;,&quot;for (k in 0:15) {&quot;,&quot;  exact_step <- s + 0.625&quot;,&quot;  new <- round_toy(exact_step)&quot;,&quot;  what <- if (k == 0) &quot;Add 0.625 again and again. Orange: exact total. Blue: the toy computer.&quot; else&quot;,&quot;    sprintf(&quot;Step %d: %g + 0.625 = %g%s&quot;, k, s, exact_step,&quot;,&quot;            if (new == exact_step) &quot;, representable, no error&quot; else&quot;,&quot;              if (new == s) sprintf(&quot;, rounded back to %g. Stuck!&quot;, new) else sprintf(&quot;, rounded to %g&quot;, new))&quot;,&quot;  toy_axis(ylim = c(0.55, 1.6), main = what)&quot;,&quot;  if (k > 0) {&quot;,&quot;    arrows(s, 1.12, exact_step, 1.3, length = 0.12, lwd = 3, col = &quot;grey50&quot;)&quot;,&quot;    if (new != exact_step) arrows(exact_step + 0.04, 1.3, if (new == s) new + 0.28 else new, 1.12, length = 0.12, lwd = 3, lty = 2, col = &quot;#e36414&quot;)&quot;,&quot;    s <- new&quot;,&quot;  }&quot;,&quot;  if (s > 0) points(s, 1, pch = 19, cex = 4, col = &quot;#003366&quot;)&quot;,&quot;  points(k * 0.625, 0.72, pch = 18, cex = 4, col = &quot;#e36414&quot;)&quot;,&quot;  text(16, c(1.5, 0.66), c(sprintf(&quot;computed %g&quot;, s), sprintf(&quot;exact %g&quot;, k * 0.625)), pos = 2, cex = 1.6,&quot;,&quot;       col = c(&quot;#003366&quot;, &quot;#e36414&quot;), font = 2)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="1600" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/15-floating-point/toy-anim-1.png" class="stepper-frame active" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 1 of 16)"><img src="./images/15-floating-point/toy-anim-2.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 2 of 16)"><img src="./images/15-floating-point/toy-anim-3.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 3 of 16)"><img src="./images/15-floating-point/toy-anim-4.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 4 of 16)"><img src="./images/15-floating-point/toy-anim-5.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 5 of 16)"><img src="./images/15-floating-point/toy-anim-6.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 6 of 16)"><img src="./images/15-floating-point/toy-anim-7.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 7 of 16)"><img src="./images/15-floating-point/toy-anim-8.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 8 of 16)"><img src="./images/15-floating-point/toy-anim-9.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 9 of 16)"><img src="./images/15-floating-point/toy-anim-10.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 10 of 16)"><img src="./images/15-floating-point/toy-anim-11.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 11 of 16)"><img src="./images/15-floating-point/toy-anim-12.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 12 of 16)"><img src="./images/15-floating-point/toy-anim-13.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 13 of 16)"><img src="./images/15-floating-point/toy-anim-14.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 14 of 16)"><img src="./images/15-floating-point/toy-anim-15.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 15 of 16)"><img src="./images/15-floating-point/toy-anim-16.png" class="stepper-frame" alt="Repeatedly adding 0.625 in a three-bit floating-point system; the rounded sum drifts and finally gets stuck at 8 (step 16 of 16)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="16" value="1" aria-label="Step"><span class="stepper-count">1 / 16</span>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>Step by hand. Before each click ask: which two ticks are the neighbors, and which one wins?</li>
+<li>Two effects to notice. First, the error goes up and down while the gaps are small. Second, once the gap is more than twice the increment, the sum stops moving, no matter how many terms we add. This is called stagnation.</li>
+<li>The same thing happens with doubles: 1e16 + 1 == 1e16.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="spacing-and-machine-epsilon" class="slide level2"><h2>Spacing and Machine Epsilon</h2>
+<div class="columns">
+<div class="column" style="width:52%;">
+<p><strong>Gap</strong> between <span class="math inline">\(x\)</span> and the next double: <span class="math display">\[\text{gap}(x)=2^{\lfloor\log_2|x|\rfloor-52}\]</span></p>
+<p><strong>Machine epsilon</strong> is the gap at 1: <span class="math display">\[\epsilon = 2^{-52}\approx 2.2\times10^{-16}\]</span></p>
+<p>Rounding moves a number by at most half a gap: <span class="math display">\[\mathrm{fl}(x)=x(1+\delta),\quad |\delta|\le u=\epsilon/2\]</span></p>
+<p>The same bound holds for <strong>one</strong> operation <span class="math inline">\(+,-,\times,/\)</span> and <span class="math inline">\(\sqrt{\ }\)</span>.</p>
+</div><div class="column" style="width:48%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;gap <- function(x) {&quot;,&quot;  2^(floor(log2(abs(x))) - 52)&quot;,&quot;}&quot;,&quot;x <- c(1, 1000, 1e6, 1.8e9, 1e16)&quot;,&quot;data.frame(x, gap = gap(x))&quot;,&quot;c(1e16 + 1 == 1e16,&quot;,&quot;  gap(1) == .Machine$double.eps)&quot;,&quot;gap(sum(clock^2))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">gap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fl">2</span><span class="op">^</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">floor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log2</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fl">52</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1000</span>, <span class="fl">1e6</span>, <span class="fl">1.8e9</span>, <span class="fl">1e16</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="va">x</span>, gap <span class="op">=</span> <span class="fu">gap</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        x       gap
+1 1.0e+00 2.220e-16
+2 1.0e+03 1.137e-13
+3 1.0e+06 1.164e-10
+4 1.8e+09 2.384e-07
+5 1.0e+16 2.000e+00</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1e16</span> <span class="op">+</span> <span class="fl">1</span> <span class="op">==</span> <span class="fl">1e16</span>,</span>
+<span>  <span class="fu">gap</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">==</span> <span class="va">.Machine</span><span class="op">$</span><span class="va">double.eps</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">gap</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">clock</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 8192</code></pre>
+</div>
+</div>
+</div></div>
+<div class="alert">
+<p>In the opening, <span class="math inline">\(\sum x_i^2\approx 3.9\times 10^{19}\)</span>: doubles there are <strong>8192</strong> apart. We wanted a variance below 1.</p>
+</div>
+<aside class="notes"><ul>
+<li>This resolves the opening question: both terms are known only to within thousands, and we subtract them. The error after dividing by n - 1 = 11 is a multiple of 8192 / 11, about 745.</li>
+<li>Relative error is constant (about 1e-16), absolute error grows with the magnitude. That one sentence is the summary of the first half.</li>
+<li>The bound ignores overflow and underflow.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="integers-have-limits-too" class="slide level2"><h2>Integers Have Limits Too</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;.Machine$integer.max                          # R integers use 32 bits&quot;,&quot;.Machine$integer.max + 1L                     # overflow: NA, with a warning&quot;,&quot;2^53 + 1 == 2^53                              # doubles count exactly only up to 2^53&quot;,&quot;sprintf(&quot;%.0f&quot;, 12345678901234567)            # a 17-digit ID, read as a number&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">.Machine</span><span class="op">$</span><span class="va">integer.max</span>                          <span class="co"># R integers use 32 bits</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 2147483647</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">.Machine</span><span class="op">$</span><span class="va">integer.max</span> <span class="op">+</span> <span class="fl">1L</span>                     <span class="co"># overflow: NA, with a warning</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] NA</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fl">2</span><span class="op">^</span><span class="fl">53</span> <span class="op">+</span> <span class="fl">1</span> <span class="op">==</span> <span class="fl">2</span><span class="op">^</span><span class="fl">53</span>                              <span class="co"># doubles count exactly only up to 2^53</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html">sprintf</a></span><span class="op">(</span><span class="st">"%.0f"</span>, <span class="fl">12345678901234567</span><span class="op">)</span>            <span class="co"># a 17-digit ID, read as a number</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "12345678901234568"</code></pre>
+</div>
+</div>
+<ul>
+<li>R turns an integer overflow into <code>NA</code>. <strong>C++ does not</strong>: the result is undefined and usually wraps to a negative number (Lecture 19).</li>
+<li>Whole numbers stored as doubles are exact up to <span class="math inline">\(2^{53}\approx 9\times 10^{15}\)</span>. After that the gap is 2, then 4.</li>
+</ul>
+<div class="tip">
+<p>Read identifiers (accounts, specimens) as <strong>text</strong>, with <code>colClasses</code> in <code><a href="https://rdrr.io/r/utils/read.table.html">read.csv()</a></code>.</p>
+</div>
+</section><section id="two-real-incidents" class="slide level2"><h2>Two Real Incidents</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Patriot missile battery, Dhahran, 1991</strong></p>
+<ul>
+<li>The clock counted tenths of a second and multiplied by a <strong>chopped 24-bit</strong> version of <span class="math inline">\(1/10\)</span>.</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;tenth <- floor(0.1 * 2^23) / 2^23&quot;,&quot;err   <- 0.1 - tenth&quot;,&quot;ticks <- 100 * 3600 * 10    # 100 hours&quot;,&quot;c(per_tick = err, drift = err * ticks)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">tenth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">floor</a></span><span class="op">(</span><span class="fl">0.1</span> <span class="op">*</span> <span class="fl">2</span><span class="op">^</span><span class="fl">23</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">^</span><span class="fl">23</span></span>
+<span><span class="va">err</span>   <span class="op">&lt;-</span> <span class="fl">0.1</span> <span class="op">-</span> <span class="va">tenth</span></span>
+<span><span class="va">ticks</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fl">3600</span> <span class="op">*</span> <span class="fl">10</span>    <span class="co"># 100 hours</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>per_tick <span class="op">=</span> <span class="va">err</span>, drift <span class="op">=</span> <span class="va">err</span> <span class="op">*</span> <span class="va">ticks</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> per_tick     drift 
+9.537e-08 3.433e-01 </code></pre>
+</div>
+</div>
+<ul>
+<li>In a third of a second a Scud missile flies more than 500 meters. The interception failed and 28 soldiers were killed.</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Ariane 5, first flight, 1996</strong></p>
+<ul>
+<li>A 64-bit floating-point value, related to the horizontal velocity, was converted to a <strong>16-bit signed integer</strong>: at most <span class="math inline">\(2^{15}-1=32767\)</span>.</li>
+<li>The value was larger, the conversion raised an unhandled error, and the guidance system shut down.</li>
+<li>The code came from Ariane 4, whose trajectory never produced such values. The rocket was lost about 40 seconds after launch.</li>
+</ul>
+</div></div>
+<div class="alert">
+<p>Neither was a typing error. Both programs ran <strong>outside the range</strong> for which they had been checked.</p>
+</div>
+<aside class="notes"><ul>
+<li>Patriot source: U.S. General Accounting Office report IMTEC-92-26 (1992). Ariane source: the inquiry board report, July 1996.</li>
+<li>Ask: what test would have caught each one? Patriot: run the clock for 100 hours. Ariane: replay the software with the new trajectory.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="comparing-computed-numbers" class="slide level2"><h2>Comparing Computed Numbers</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;sprintf(&quot;%.17f&quot;, 0.1 + 0.2)&quot;,&quot;0.1 + 0.2 == 0.3&quot;,&quot;isTRUE(all.equal(0.1 + 0.2, 0.3))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html">sprintf</a></span><span class="op">(</span><span class="st">"%.17f"</span>, <span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "0.30000000000000004"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">==</span> <span class="fl">0.3</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html">all.equal</a></span><span class="op">(</span><span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span>, <span class="fl">0.3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<div class="danger">
+<p>This loop never stops when we start at 0:</p>
+<p><code>while (x != 1) x &lt;- x + 0.1</code></p>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;is_close <- function(a, b, rtol = 1e-8,&quot;,&quot;                     atol = 1e-12) {&quot;,&quot;  size <- pmax(abs(a), abs(b))&quot;,&quot;  abs(a - b) <= pmax(atol, rtol * size)&quot;,&quot;}&quot;,&quot;is_close(1e10, 1e10 + 1)&quot;,&quot;is_close(1e-10, 2e-10)&quot;,&quot;is_close(0, 1e-15)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">is_close</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, <span class="va">rtol</span> <span class="op">=</span> <span class="fl">1e-8</span>,</span>
+<span>                     <span class="va">atol</span> <span class="op">=</span> <span class="fl">1e-12</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">size</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">a</span> <span class="op">-</span> <span class="va">b</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="va">atol</span>, <span class="va">rtol</span> <span class="op">*</span> <span class="va">size</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu">is_close</span><span class="op">(</span><span class="fl">1e10</span>, <span class="fl">1e10</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">is_close</span><span class="op">(</span><span class="fl">1e-10</span>, <span class="fl">2e-10</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">is_close</span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1e-15</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+</div></div>
+<ul>
+<li>A <strong>relative</strong> tolerance asks for the same number of digits at every scale. An <strong>absolute</strong> tolerance is needed when the target is 0.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/all.equal.html">all.equal()</a></code> uses a relative tolerance of about <span class="math inline">\(1.5\times 10^{-8}\)</span> and returns text when it fails: always wrap it in <code><a href="https://rdrr.io/r/base/Logic.html">isTRUE()</a></code>.</li>
+<li>Choose the tolerance from the <strong>problem</strong> (how many digits matter?), not to make a test pass.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Ask why is_close(0, x) can never be TRUE with a relative tolerance only: the relative difference is always 1.</li>
+<li>In iterative algorithms (Lectures 20 and 21) the stopping rule is exactly this comparison, applied to two successive iterates.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="underflow-probabilities-that-vanish" class="slide level2"><h2>Underflow: Probabilities That Vanish</h2>
+<p>Three models, equal prior probabilities. Posterior probability of model <span class="math inline">\(j\)</span>: <span class="math inline">\(\;p_j = e^{\ell_j}\big/\sum_k e^{\ell_k}\)</span>, with log-likelihoods <span class="math inline">\(\ell_j\)</span>.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;loglik <- c(-1210, -1212, -1215)&quot;,&quot;exp(loglik) / sum(exp(loglik))&quot;,&quot;c(exp(-745), exp(-746), exp(709), exp(710))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">loglik</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1210</span>, <span class="op">-</span><span class="fl">1212</span>, <span class="op">-</span><span class="fl">1215</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">loglik</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">loglik</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] NaN NaN NaN</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">745</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="op">-</span><span class="fl">746</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="fl">709</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="fl">710</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 4.941e-324  0.000e+00 8.218e+307        Inf</code></pre>
+</div>
+</div>
+<ul>
+<li>Doubles cover about <span class="math inline">\(10^{-308}\)</span> to <span class="math inline">\(10^{308}\)</span>, and down to <span class="math inline">\(5\times 10^{-324}\)</span> with fewer and fewer digits. Smaller results <strong>underflow</strong> to 0, larger ones <strong>overflow</strong> to <code>Inf</code>.</li>
+<li>Here every likelihood becomes 0, and <span class="math inline">\(0/0\)</span> is <code>NaN</code>. The posterior probabilities themselves are perfectly ordinary numbers.</li>
+</ul>
+<div class="question">
+<p>The answer depends only on the <strong>differences</strong> of the <span class="math inline">\(\ell_j\)</span>. How can you use that?</p>
+</div>
+<aside class="notes"><ul>
+<li>Underflow is gradual: between about 1e-308 and 5e-324 numbers are stored with fewer and fewer digits (subnormal numbers). That is why exp(-745) is not yet zero.</li>
+<li>Expected answer: subtract the maximum first. The largest term becomes exp(0) = 1.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-log-sum-exp-trick" class="slide level2"><h2>The Log-Sum-Exp Trick</h2>
+<p>With <span class="math inline">\(m=\max_k \ell_k\)</span>, factor out <span class="math inline">\(e^m\)</span>:</p>
+<p><span class="math display">\[\log\sum_k e^{\ell_k} \;=\; m+\log\sum_k e^{\ell_k-m}\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;log_sum_exp <- function(l) { m <- max(l); m + log(sum(exp(l - m))) }&quot;,&quot;round(exp(loglik - log_sum_exp(loglik)), 4)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">log_sum_exp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">l</span><span class="op">)</span> <span class="op">{</span> <span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">l</span><span class="op">)</span>; <span class="va">m</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">l</span> <span class="op">-</span> <span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="va">loglik</span> <span class="op">-</span> <span class="fu">log_sum_exp</span><span class="op">(</span><span class="va">loglik</span><span class="op">)</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.8756 0.1185 0.0059</code></pre>
+</div>
+</div>
+<ul>
+<li>The largest term is now <span class="math inline">\(e^0=1\)</span>: no overflow, and the sum cannot be 0. Tiny terms may still underflow, but they do not matter.</li>
+<li>The same trick is used in the <strong>softmax</strong> function (Lecture 25), in mixture models and in hidden Markov models.</li>
+</ul>
+<div class="tip">
+<p>Keep products of many probabilities on the <strong>log scale</strong> from beginning to end: <code>dnorm(x, log = TRUE)</code>, <code>pnorm(x, log.p = TRUE)</code>, <code><a href="https://rdrr.io/r/base/Special.html">lgamma()</a></code>, <code><a href="https://rdrr.io/r/base/Special.html">lchoose()</a></code>.</p>
+</div>
+</section></section><section><section id="cancellation" class="title-slide slide level1 center"><h1>Cancellation</h1>
+
+</section><section id="digits-that-disappear" class="slide level2"><h2>Digits That Disappear</h2>
+<p>Store two close numbers with six significant digits, then subtract.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;a <- 1.2345681; b <- 1.2341174&quot;,&quot;a6 <- signif(a, 6); b6 <- signif(b, 6)&quot;,&quot;data.frame(exact = c(a, a - b), stored = c(a6, a6 - b6), row.names = c(&quot;a&quot;, &quot;a - b&quot;),&quot;,&quot;           rel_error = c(abs(a6 / a - 1), abs((a6 - b6) / (a - b) - 1)))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fl">1.2345681</span>; <span class="va">b</span> <span class="op">&lt;-</span> <span class="fl">1.2341174</span></span>
+<span><span class="va">a6</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="va">a</span>, <span class="fl">6</span><span class="op">)</span>; <span class="va">b6</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="va">b</span>, <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>exact <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">a</span> <span class="op">-</span> <span class="va">b</span><span class="op">)</span>, stored <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">a6</span>, <span class="va">a6</span> <span class="op">-</span> <span class="va">b6</span><span class="op">)</span>, row.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a - b"</span><span class="op">)</span>,</span>
+<span>           rel_error <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">a6</span> <span class="op">/</span> <span class="va">a</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="op">(</span><span class="va">a6</span> <span class="op">-</span> <span class="va">b6</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">a</span> <span class="op">-</span> <span class="va">b</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          exact  stored rel_error
+a     1.2345681 1.23457 1.539e-06
+a - b 0.0004507 0.00045 1.553e-03</code></pre>
+</div>
+</div>
+<ul>
+<li>The leading digits <code>1.234</code> cancel. Two digits are left, and the last one is a rounded digit.</li>
+</ul>
+<p><span class="math display">\[\left|\frac{\mathrm{fl}(a)-\mathrm{fl}(b)}{a-b}-1\right|\;\le\; u\,\frac{|a|+|b|}{|a-b|}\]</span></p>
+<div class="alert">
+<p>The subtraction is innocent: for <span class="math inline">\(b/2\le a\le 2b\)</span> it is computed <strong>without any error</strong>. It only <strong>reveals</strong> the rounding errors that were already in <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>.</p>
+</div>
+<aside class="notes"><ul>
+<li>Write 1.23457 - 1.23412 = 0.00045 on the board and cross out the leading digits.</li>
+<li>The factor (|a| + |b|) / |a - b| is the amplification. In Lecture 16 we will call it a condition number.</li>
+<li>The exact-subtraction fact is Sterbenz’s lemma. The name is not needed for the exam, the idea is.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-positive-number-that-becomes-zero" class="slide level2"><h2>A Positive Number That Becomes Zero</h2>
+<div class="columns">
+<div class="column" style="width:46%;">
+<p><span class="math display">\[\sqrt{x+1}-\sqrt{x}\]</span></p>
+<p>Multiply and divide by the sum of the roots:</p>
+<p><span class="math display">\[=\frac{1}{\sqrt{x+1}+\sqrt{x}}\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;f1 <- function(x) sqrt(x + 1) - sqrt(x)&quot;,&quot;f2 <- function(x) {&quot;,&quot;  1 / (sqrt(x + 1) + sqrt(x))&quot;,&quot;}&quot;,&quot;c(f1(1e16), f2(1e16))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">f1</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span><span class="va">f2</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu">f1</span><span class="op">(</span><span class="fl">1e16</span><span class="op">)</span>, <span class="fu">f2</span><span class="op">(</span><span class="fl">1e16</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0e+00 5e-09</code></pre>
+</div>
+</div>
+<ul>
+<li>Same function in algebra, two different functions on a computer.</li>
+</ul>
+</div><div class="column" style="width:54%;">
+<div class="cell" data-layout-align="center" data-original.code="[&quot;xx <- 10^seq(0, 17, by = 0.05)&quot;,&quot;re <- abs(f1(xx) / f2(xx) - 1)&quot;,&quot;par(mar = c(5, 5, 3, 1))&quot;,&quot;plot(xx, pmax(re, 1e-17), log = &quot;xy&quot;, pch = 19, cex = 0.8, col = &quot;#e36414&quot;, xlab = &quot;x&quot;, yaxt = &quot;n&quot;,&quot;,&quot;     ylab = &quot;relative error of the subtraction&quot;, main = &quot;One digit is lost for each factor of 10 in x&quot;,&quot;,&quot;     cex.lab = 1.6, cex.axis = 1.5, cex.main = 1.5)&quot;,&quot;axis(2, at = 10^c(-16, -12, -8, -4, 0), labels = expression(10^-16, 10^-12, 10^-8, 10^-4, 1), cex.axis = 1.4)&quot;,&quot;lines(xx, pmin(2^-53 * 4 * xx, 1), col = &quot;#003366&quot;, lwd = 3, lty = 2)&quot;,&quot;legend(&quot;bottomright&quot;, c(&quot;measured&quot;, &quot;amplification x u&quot;), col = c(&quot;#e36414&quot;, &quot;#003366&quot;), pch = c(19, NA),&quot;,&quot;       lty = c(NA, 2), lwd = 3, cex = 1.5, bty = &quot;n&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/15-floating-point/cancel-plot-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<aside class="notes"><ul>
+<li>The reference is the rewritten formula: it only adds positive numbers and divides, so its relative error is a few times 1e-16.</li>
+<li>Amplification: (|a| + |b|) / |a - b| = 2 sqrt(x) times 2 sqrt(x) = 4x. The dashed line is 4x times u.</li>
+<li>After x of about 1e16 the gap is 2, so x + 1 rounds to x and the difference is exactly 0: relative error 1.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="rewrite-before-you-compute" class="slide level2"><h2>Rewrite Before You Compute</h2>
+<div class="midi">
+<div class="cell" data-layout-align="center" data-tbl-colwidths="[12,22,15,14,24,13]" data-original.code="[&quot;x <- 1e-8; y <- 1e-12&quot;,&quot;tab <- data.frame(&quot;,&quot;  Goal    = c(&quot;$1-\\cos x$&quot;, &quot;$\\log(1+x)$&quot;, &quot;$e^x-1$&quot;, &quot;$\\mathrm{P}(Z>z)$&quot;, &quot;$x^2-y^2$&quot;),&quot;,&quot;  At      = c(&quot;$x=10^{-8}$&quot;, &quot;$x=10^{-12}$&quot;, &quot;$x=10^{-12}$&quot;, &quot;$z=9$&quot;, &quot;$x=10^8+1,\\; y=10^8$&quot;),&quot;,&quot;  Direct  = c(&quot;`1 - cos(x)`&quot;, &quot;`log(1 + x)`&quot;, &quot;`exp(x) - 1`&quot;, &quot;`1 - pnorm(z)`&quot;, &quot;`x^2 - y^2`&quot;),&quot;,&quot;  r1      = c(format(1 - cos(x), digits = 7), format(log(1 + y), digits = 7), format(exp(y) - 1, digits = 7),&quot;,&quot;              format(1 - pnorm(9), digits = 4), format((1e8 + 1)^2 - 1e8^2, scientific = FALSE)),&quot;,&quot;  Better  = c(&quot;`2 * sin(x / 2)^2`&quot;, &quot;`log1p(x)`&quot;, &quot;`expm1(x)`&quot;, &quot;`pnorm(-z)`&quot;, &quot;`(x - y) * (x + y)`&quot;),&quot;,&quot;  r2      = c(format(2 * sin(x / 2)^2, digits = 7), format(log1p(y), digits = 7), format(expm1(y), digits = 7),&quot;,&quot;              format(pnorm(9, lower.tail = FALSE), digits = 4), format((1e8 + 1 - 1e8) * (2e8 + 1), digits = 10)))&quot;,&quot;names(tab) <- c(&quot;Goal&quot;, &quot;At&quot;, &quot;Direct&quot;, &quot;Result&quot;, &quot;Better&quot;, &quot;Result&quot;)&quot;,&quot;kable(tab, align = &quot;llllll&quot;)&quot;]">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 22%">
+<col style="width: 15%">
+<col style="width: 14%">
+<col style="width: 24%">
+<col style="width: 13%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Goal</th>
+<th style="text-align: left;">At</th>
+<th style="text-align: left;">Direct</th>
+<th style="text-align: left;">Result</th>
+<th style="text-align: left;">Better</th>
+<th style="text-align: left;">Result</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(1-\cos x\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(x=10^{-8}\)</span></td>
+<td style="text-align: left;"><code>1 - cos(x)</code></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;"><code>2 * sin(x / 2)^2</code></td>
+<td style="text-align: left;">5e-17</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\log(1+x)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(x=10^{-12}\)</span></td>
+<td style="text-align: left;"><code>log(1 + x)</code></td>
+<td style="text-align: left;">1.000089e-12</td>
+<td style="text-align: left;"><code>log1p(x)</code></td>
+<td style="text-align: left;">1e-12</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(e^x-1\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(x=10^{-12}\)</span></td>
+<td style="text-align: left;"><code>exp(x) - 1</code></td>
+<td style="text-align: left;">1.000089e-12</td>
+<td style="text-align: left;"><code>expm1(x)</code></td>
+<td style="text-align: left;">1e-12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\mathrm{P}(Z&gt;z)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(z=9\)</span></td>
+<td style="text-align: left;"><code>1 - pnorm(z)</code></td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;"><code>pnorm(-z)</code></td>
+<td style="text-align: left;">1.129e-19</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(x^2-y^2\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(x=10^8+1,\; y=10^8\)</span></td>
+<td style="text-align: left;"><code>x^2 - y^2</code></td>
+<td style="text-align: left;">200000000</td>
+<td style="text-align: left;"><code>(x - y) * (x + y)</code></td>
+<td style="text-align: left;">200000001</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Three ways to avoid a subtraction of close numbers:</p>
+<ol type="1">
+<li>
+<strong>Algebra:</strong> factor, rationalize, use a trigonometric identity or a symmetry.</li>
+<li>
+<strong>A library function</strong> written for the difficult case: <code><a href="https://rdrr.io/r/base/Log.html">log1p()</a></code>, <code><a href="https://rdrr.io/r/base/Log.html">expm1()</a></code>, <code>lower.tail = FALSE</code>.</li>
+<li>
+<strong>Shift the data first:</strong> subtract a common offset <strong>before</strong> squaring, not after.</li>
+</ol>
+<div class="question">
+<p>Which of the three would you use for the opening variance?</p>
+</div>
+<aside class="notes"><ul>
+<li>For the variance: number 3. sum((x - mean(x))^2) subtracts first and squares later. This is the usual two-pass formula.</li>
+<li>Common wrong idea: “use more digits”. It postpones the problem, and it does not work in the activity on the next slide.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-you-are-the-computer" class="slide level2"><h2>Group Activity: You Are the Computer</h2>
+<div class="activity">
+<p><span class="timer" data-minutes="10"></span> &nbsp; Groups of three: <strong>computer A</strong>, <strong>computer B</strong> and an <strong>auditor</strong> (or pairs). You own a decimal computer: after <strong>every single</strong> operation, round to <strong>3 significant digits</strong>. No calculators.</p>
+<ol type="1">
+<li>
+<strong>(5 min)</strong> Data: <span class="math inline">\(x = (10.1,\ 10.2,\ 10.3)\)</span>. A computes <span class="math inline">\(s^2=\dfrac{\sum x_i^2-n\bar x^2}{n-1}\)</span>. B computes <span class="math inline">\(s^2=\dfrac{\sum (x_i-\bar x)^2}{n-1}\)</span>. The auditor finds the exact answer and checks every rounding.</li>
+<li>
+<strong>(2 min)</strong> Everybody: compute <span class="math inline">\(\dfrac{1}{56}-\dfrac{1}{57}\)</span> using <span class="math inline">\(\dfrac1{56}\to 0.0179\)</span> and <span class="math inline">\(\dfrac1{57}\to 0.0175\)</span>.</li>
+<li>
+<strong>(3 min)</strong> Find a formula for <span class="math inline">\(\dfrac1x-\dfrac1{x+1}\)</span> that keeps three correct digits on your computer, and use it for <span class="math inline">\(x=56\)</span> (note that <span class="math inline">\(1/3190\to 0.000313\)</span>).</li>
+</ol>
+<p><strong>Deliver:</strong> a table with exact value, computed value and relative error for each formula, and <strong>one sentence</strong> that explains which operation lost the digits.</p>
+</div>
+<aside class="notes"><ul>
+<li>In a pair there is no auditor: A and B check each other’s roundings.</li>
+<li>Part 1, A: squares 102, 104, 106; sum 206, then 312; mean: 20.3, 30.6, 10.2; mean squared 104; times 3 is 312; difference 0; variance 0. Relative error 100 percent.</li>
+<li>Part 1, B: deviations -0.1, 0, 0.1; squares 0.01, 0, 0.01; sum 0.02; divided by 2 is 0.01, which is exact.</li>
+<li>Part 2: 0.0179 - 0.0175 = 0.0004. The exact value is 0.000313, so the error is about 28 percent.</li>
+<li>Part 3: 1 / (x (x + 1)); 56 times 57 is 3192, rounded to 3190; 1/3190 gives 0.000313.</li>
+<li>Typical mistakes: rounding only at the end; rounding to 3 decimals instead of 3 significant digits.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity-with-code" class="slide level2"><h2>Checking the Activity With Code</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;r3 <- function(x) signif(x, 3)          # our computer: round after each operation&quot;,&quot;add_all <- function(v) Reduce(function(a, b) r3(a + b), v)&quot;,&quot;x <- c(10.1, 10.2, 10.3); n <- 3&quot;,&quot;m <- r3(add_all(x) / n)&quot;,&quot;A <- r3(r3(add_all(r3(x^2)) - r3(n * r3(m^2))) / (n - 1))&quot;,&quot;B <- r3(add_all(r3(r3(x - m)^2)) / (n - 1))&quot;,&quot;c(A = A, B = B, exact = var(x))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">r3</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">3</span><span class="op">)</span>          <span class="co"># our computer: round after each operation</span></span>
+<span><span class="va">add_all</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/funprog.html">Reduce</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="fu">r3</span><span class="op">(</span><span class="va">a</span> <span class="op">+</span> <span class="va">b</span><span class="op">)</span>, <span class="va">v</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">10.1</span>, <span class="fl">10.2</span>, <span class="fl">10.3</span><span class="op">)</span>; <span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
+<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">r3</span><span class="op">(</span><span class="fu">add_all</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">/</span> <span class="va">n</span><span class="op">)</span></span>
+<span><span class="va">A</span> <span class="op">&lt;-</span> <span class="fu">r3</span><span class="op">(</span><span class="fu">r3</span><span class="op">(</span><span class="fu">add_all</span><span class="op">(</span><span class="fu">r3</span><span class="op">(</span><span class="va">x</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fu">r3</span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="fu">r3</span><span class="op">(</span><span class="va">m</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">B</span> <span class="op">&lt;-</span> <span class="fu">r3</span><span class="op">(</span><span class="fu">add_all</span><span class="op">(</span><span class="fu">r3</span><span class="op">(</span><span class="fu">r3</span><span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="va">m</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">n</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>A <span class="op">=</span> <span class="va">A</span>, B <span class="op">=</span> <span class="va">B</span>, exact <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">var</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    A     B exact 
+ 0.00  0.01  0.01 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;x <- 56; exact <- 1 / x - 1 / (x + 1)&quot;,&quot;v <- c(direct = r3(r3(1 / x) - r3(1 / (x + 1))), better = r3(1 / r3(x * (x + 1))))&quot;,&quot;rbind(value = v, rel_error = abs(v / exact - 1))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">56</span>; <span class="va">exact</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">x</span> <span class="op">-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>direct <span class="op">=</span> <span class="fu">r3</span><span class="op">(</span><span class="fu">r3</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fu">r3</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, better <span class="op">=</span> <span class="fu">r3</span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu">r3</span><span class="op">(</span><span class="va">x</span> <span class="op">*</span> <span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>value <span class="op">=</span> <span class="va">v</span>, rel_error <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">v</span> <span class="op">/</span> <span class="va">exact</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>          direct   better
+value     0.0004 0.000313
+rel_error 0.2768 0.000904</code></pre>
+</div>
+</div>
+<ul>
+<li>R has 16 digits instead of 3. The <strong>mechanism</strong> is the same; it only takes larger numbers to see it.</li>
+</ul></section></section><section><section id="summing-carefully" class="title-slide slide level1 center"><h1>Summing Carefully</h1>
+
+</section><section id="the-order-of-additions-matters" class="slide level2"><h2>The Order of Additions Matters</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;c((1e16 + 1) - 1e16, (1e16 - 1e16) + 1)     # addition is not associative&quot;,&quot;sum_loop <- function(x) { s <- 0; for (v in x) s <- s + v; s }&quot;,&quot;x <- 1 / (1:1e6)^2&quot;,&quot;c(large_first = sum_loop(x), small_first = sum_loop(rev(x))) - sum(x)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">(</span><span class="fl">1e16</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1e16</span>, <span class="op">(</span><span class="fl">1e16</span> <span class="op">-</span> <span class="fl">1e16</span><span class="op">)</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span>     <span class="co"># addition is not associative</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0 1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">sum_loop</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span> <span class="va">s</span> <span class="op">&lt;-</span> <span class="fl">0</span>; <span class="kw">for</span> <span class="op">(</span><span class="va">v</span> <span class="kw">in</span> <span class="va">x</span><span class="op">)</span> <span class="va">s</span> <span class="op">&lt;-</span> <span class="va">s</span> <span class="op">+</span> <span class="va">v</span>; <span class="va">s</span> <span class="op">}</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">1e6</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>large_first <span class="op">=</span> <span class="fu">sum_loop</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, small_first <span class="op">=</span> <span class="fu">sum_loop</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rev.html">rev</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>large_first small_first 
+  4.352e-14  -2.220e-16 </code></pre>
+</div>
+</div>
+<ul>
+<li>Adding the <strong>small</strong> terms first lets them grow before they meet a large partial sum.</li>
+<li>Each of the <span class="math inline">\(n-1\)</span> additions makes a relative error of at most <span class="math inline">\(u\)</span>, so to first order <span class="math display">\[|\text{error}|\;\le\;(n-1)\,u\sum_i|x_i| .\]</span>
+</li>
+</ul>
+<div class="fact">
+<p>On Intel and AMD machines <code><a href="https://rdrr.io/r/base/sum.html">sum()</a></code> keeps its running total in 80 bits (long double). We write a loop only to <strong>see</strong> the error; in your analyses use <code><a href="https://rdrr.io/r/base/sum.html">sum()</a></code>.</p>
+</div>
+<aside class="notes"><ul>
+<li>If a student has an Apple Silicon laptop: there long double is the same as double, so sum() is no more accurate than the loop. Check with .Machine$sizeof.longdouble.</li>
+<li>The bound is pessimistic. Rounding errors have both signs, so the typical error grows more like sqrt(n).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="kahans-idea-keep-the-change" class="slide level2"><h2>Kahan’s Idea: Keep the Change</h2>
+<p>A small number added to a large sum loses its last digits. <strong>Compute what fell off</strong> and add it next time.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;sum_kahan <- function(x) {&quot;,&quot;  s <- 0; lost <- 0&quot;,&quot;  for (v in x) {&quot;,&quot;    y    <- v + lost          # the new term plus the change from last time&quot;,&quot;    t    <- s + y             # large + small: the low digits of y are rounded away&quot;,&quot;    lost <- y - (t - s)       # t - s is what was really added&quot;,&quot;    s    <- t&quot;,&quot;  }&quot;,&quot;  s&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">sum_kahan</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fl">0</span>; <span class="va">lost</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">v</span> <span class="kw">in</span> <span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">y</span>    <span class="op">&lt;-</span> <span class="va">v</span> <span class="op">+</span> <span class="va">lost</span>          <span class="co"># the new term plus the change from last time</span></span>
+<span>    <span class="va">t</span>    <span class="op">&lt;-</span> <span class="va">s</span> <span class="op">+</span> <span class="va">y</span>             <span class="co"># large + small: the low digits of y are rounded away</span></span>
+<span>    <span class="va">lost</span> <span class="op">&lt;-</span> <span class="va">y</span> <span class="op">-</span> <span class="op">(</span><span class="va">t</span> <span class="op">-</span> <span class="va">s</span><span class="op">)</span>       <span class="co"># t - s is what was really added</span></span>
+<span>    <span class="va">s</span>    <span class="op">&lt;-</span> <span class="va">t</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">s</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>In exact arithmetic <code>lost</code> is always 0. The algorithm only makes sense <strong>because</strong> of rounding.</li>
+<li>4 additions per term instead of 1. The error bound drops from about <span class="math inline">\(n\,u\sum|x_i|\)</span> to <span class="math inline">\(2u\sum|x_i|\)</span>.</li>
+</ul>
+<div class="danger">
+<p>A compiler that is allowed to use algebra (<code>-ffast-math</code>) simplifies <code>lost</code> to 0 and deletes the algorithm.</p>
+</div>
+<aside class="notes"><ul>
+<li>The usual textbook version stores the correction with the opposite sign. Same algorithm.</li>
+<li>Ask: why is t - s computed without error? s and t are close, so the subtraction is exact (cancellation used as a tool).</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="kahan-summation-step-by-step" class="slide level2"><h2>Kahan Summation, Step by Step</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;draw_kahan <- function(tab, naive, exact, s, exact_t = NA, title = &quot;&quot;) {&quot;,&quot;  par(mar = c(3.5, 1, 3, 1))&quot;,&quot;  plot(NULL, xlim = c(99, 103), ylim = c(0, 3.6), axes = FALSE, xlab = &quot;&quot;, ylab = &quot;&quot;, main = title, cex.main = 1.6)&quot;,&quot;  axis(1, at = 100:103, cex.axis = 1.7, lwd = 3, col = &quot;#003366&quot;, line = 0)&quot;,&quot;  abline(v = 100:103, col = &quot;grey85&quot;, lwd = 2)&quot;,&quot;  y <- c(2.9, 2.0, 1.1); col <- c(&quot;#e36414&quot;, &quot;#8a8a8a&quot;, &quot;#003366&quot;); val <- c(exact, naive, s)&quot;,&quot;  segments(99.95, y, 103, y, col = &quot;grey85&quot;); points(val, y, pch = c(18, 19, 19), cex = c(5, 4.5, 4.5), col = col)&quot;,&quot;  text(99.85, y, c(sprintf(&quot;exact %.1f&quot;, exact), sprintf(&quot;ordinary %g&quot;, naive), sprintf(&quot;Kahan %g&quot;, s)),&quot;,&quot;       pos = 2, cex = 1.7, font = 2, col = col)&quot;,&quot;  if (!is.na(exact_t)) { arrows(exact_t, 1.55, s, 1.25, lwd = 3, length = 0.12, col = &quot;#003366&quot;)&quot;,&quot;                         text(exact_t, 1.68, sprintf(&quot;%.1f&quot;, exact_t), cex = 1.5, col = &quot;#003366&quot;) }&quot;,&quot;  text(101.5, 0.35, tab, cex = 1.75, family = &quot;mono&quot;)&quot;,&quot;}&quot;,&quot;r3 <- function(x) signif(x, 3)&quot;,&quot;s <- 100; lost <- 0; naive <- 100; exact <- 100&quot;,&quot;draw_kahan(&quot;s = 100    lost = 0&quot;, naive, exact, s, title = &quot;Three-digit decimal computer: start at 100 and add 0.4 five times&quot;)&quot;,&quot;for (k in 1:5) {&quot;,&quot;  y <- r3(0.4 + lost); full <- s + y; tt <- r3(full); exact <- exact + 0.4; naive <- r3(naive + 0.4)&quot;,&quot;  draw_kahan(sprintf(&quot;y = v + lost = 0.4 + (%g) = %g&quot;, lost, y), naive, exact, s,&quot;,&quot;             title = sprintf(&quot;Term %d: add the change from last time to the new term&quot;, k))&quot;,&quot;  new_lost <- r3(y - r3(tt - s))&quot;,&quot;  draw_kahan(sprintf(&quot;s + y = %.1f -> %g      lost = %g - (%g) = %g&quot;, full, tt, y, tt - s, new_lost), naive, exact, tt,&quot;,&quot;             exact_t = full, title = if (abs(full - tt) < 1e-9) sprintf(&quot;Term %d: %g fits, so nothing is lost&quot;, k, tt) else&quot;,&quot;               sprintf(&quot;Term %d: %.1f is rounded to %g, and we remember the difference&quot;, k, full, tt))&quot;,&quot;  s <- tt; lost <- new_lost&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="2200" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/15-floating-point/kahan-anim-1.png" class="stepper-frame active" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 1 of 11)"><img src="./images/15-floating-point/kahan-anim-2.png" class="stepper-frame" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 2 of 11)"><img src="./images/15-floating-point/kahan-anim-3.png" class="stepper-frame" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 3 of 11)"><img src="./images/15-floating-point/kahan-anim-4.png" class="stepper-frame" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 4 of 11)"><img src="./images/15-floating-point/kahan-anim-5.png" class="stepper-frame" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 5 of 11)"><img src="./images/15-floating-point/kahan-anim-6.png" class="stepper-frame" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 6 of 11)"><img src="./images/15-floating-point/kahan-anim-7.png" class="stepper-frame" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 7 of 11)"><img src="./images/15-floating-point/kahan-anim-8.png" class="stepper-frame" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 8 of 11)"><img src="./images/15-floating-point/kahan-anim-9.png" class="stepper-frame" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 9 of 11)"><img src="./images/15-floating-point/kahan-anim-10.png" class="stepper-frame" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 10 of 11)"><img src="./images/15-floating-point/kahan-anim-11.png" class="stepper-frame" alt="Compensated summation of 100 plus five times 0.4 in three-digit decimal arithmetic, compared with ordinary summation (step 11 of 11)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="11" value="1" aria-label="Step"><span class="stepper-count">1 / 11</span>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>The ordinary sum never moves: 100.4 always rounds back to 100.</li>
+<li>Kahan: after two terms the change (0.8) is large enough to move the sum. Sometimes the sum moves too far and the change becomes negative: -0.2 means “you owe me 0.2”.</li>
+<li>The final answer 102 is exact.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="ten-million-additions" class="slide level2"><h2>Ten Million Additions</h2>
+<p>Add <span class="math inline">\(n\)</span> copies of <span class="math inline">\(0.1\)</span> and compare with <span class="math inline">\(n\times 0.1\)</span>, a single rounded operation.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;n <- 10^(3:7)&quot;,&quot;err <- sapply(n, function(m) {&quot;,&quot;  x <- rep(0.1, m)&quot;,&quot;  c(loop = sum_loop(x), kahan = sum_kahan(x), sum = sum(x)) - m * 0.1&quot;,&quot;})&quot;,&quot;colnames(err) <- format(n, scientific = TRUE)&quot;,&quot;signif(err, 2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">10</span><span class="op">^</span><span class="op">(</span><span class="fl">3</span><span class="op">:</span><span class="fl">7</span><span class="op">)</span></span>
+<span><span class="va">err</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">n</span>, <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>loop <span class="op">=</span> <span class="fu">sum_loop</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, kahan <span class="op">=</span> <span class="fu">sum_kahan</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, sum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="va">m</span> <span class="op">*</span> <span class="fl">0.1</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">err</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/format.html">format</a></span><span class="op">(</span><span class="va">n</span>, scientific <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="va">err</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         1e+03    1e+04    1e+05   1e+06    1e+07
+loop  -1.4e-12  1.6e-10  1.9e-08 1.3e-06 -1.6e-04
+kahan  0.0e+00  0.0e+00  0.0e+00 0.0e+00  0.0e+00
+sum    0.0e+00 -1.1e-13 -1.8e-12 8.7e-10  8.7e-08</code></pre>
+</div>
+</div>
+<ul>
+<li>Loop: 10 times more terms, about 100 times the error, 10 times the sum: <strong>one more digit</strong> lost.</li>
+<li>Kahan is correct to the last bit. <code><a href="https://rdrr.io/r/base/sum.html">sum()</a></code> is in between: 11 extra bits, the same kind of growth.</li>
+</ul>
+<div class="question">
+<p>You add ten million payments of 10 cents. Is an error of 0.0002 dollars a problem? What if the numbers are stored in <strong>single</strong> precision, with 24 significant bits?</p>
+</div>
+<aside class="notes"><ul>
+<li>In double precision nobody cares. In single precision the unit roundoff is about 6e-8, and the relative error can reach whole percents: the running sum reaches 1e6, where the gap between single-precision numbers is 0.0625, more than half of 0.1.</li>
+<li>Neural networks are trained in single or half precision, so this is not a historical curiosity.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="welford-the-variance-in-one-pass" class="slide level2"><h2>Welford: The Variance in One Pass</h2>
+<p>Keep a running <strong>mean</strong> <span class="math inline">\(m_k\)</span> and a running <strong>sum of squared deviations</strong> <span class="math inline">\(S_k\)</span>: <span class="math inline">\(\;s^2=S_n/(n-1)\)</span> with</p>
+<p><span class="math display">\[m_k=m_{k-1}+\frac{x_k-m_{k-1}}{k},\qquad S_k=S_{k-1}+(x_k-m_{k-1})(x_k-m_k)\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;var_welford <- function(x) {&quot;,&quot;  m <- 0; S <- 0; k <- 0&quot;,&quot;  for (v in x) {&quot;,&quot;    k <- k + 1; d <- v - m     # deviation from the old mean&quot;,&quot;    m <- m + d / k; S <- S + d * (v - m)&quot;,&quot;  }&quot;,&quot;  S / (k - 1)&quot;,&quot;}&quot;,&quot;c(textbook = textbook_var(clock), welford = var_welford(clock), R = var(clock))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">var_welford</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">0</span>; <span class="va">S</span> <span class="op">&lt;-</span> <span class="fl">0</span>; <span class="va">k</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">v</span> <span class="kw">in</span> <span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">k</span> <span class="op">&lt;-</span> <span class="va">k</span> <span class="op">+</span> <span class="fl">1</span>; <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">v</span> <span class="op">-</span> <span class="va">m</span>     <span class="co"># deviation from the old mean</span></span>
+<span>    <span class="va">m</span> <span class="op">&lt;-</span> <span class="va">m</span> <span class="op">+</span> <span class="va">d</span> <span class="op">/</span> <span class="va">k</span>; <span class="va">S</span> <span class="op">&lt;-</span> <span class="va">S</span> <span class="op">+</span> <span class="va">d</span> <span class="op">*</span> <span class="op">(</span><span class="va">v</span> <span class="op">-</span> <span class="va">m</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">S</span> <span class="op">/</span> <span class="op">(</span><span class="va">k</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>textbook <span class="op">=</span> <span class="fu">textbook_var</span><span class="op">(</span><span class="va">clock</span><span class="op">)</span>, welford <span class="op">=</span> <span class="fu">var_welford</span><span class="op">(</span><span class="va">clock</span><span class="op">)</span>, R <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">var</a></span><span class="op">(</span><span class="va">clock</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> textbook   welford         R 
+-744.7273    0.2698    0.2698 </code></pre>
+</div>
+</div>
+<ul>
+<li>It never squares the large raw numbers, and every term added to <span class="math inline">\(S\)</span> is <span class="math inline">\(\ge 0\)</span>.</li>
+<li>One pass, three numbers of memory: it works for data that arrive as a <strong>stream</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Why nonnegative: x_k - m_k = (1 - 1/k)(x_k - m_{k-1}), so the product is a square times a positive factor.</li>
+<li>Deriving the S update is a good homework problem.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="which-variance-can-you-trust" class="slide level2"><h2>Which Variance Can You Trust?</h2>
+<p>1000 whole numbers plus a common offset. The exact variance does <strong>not</strong> depend on the offset.</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;z <- as.numeric(1:1000 %% 7); vz <- var(z)&quot;,&quot;two_pass <- function(x) sum((x - mean(x))^2) / (length(x) - 1)&quot;,&quot;offs <- 10^seq(0, 12, by = 0.25)&quot;,&quot;E <- sapply(offs, function(o) { x <- z + round(o)&quot;,&quot;  abs(c(textbook_var(x), var_welford(x), two_pass(x)) / vz - 1) })&quot;,&quot;E <- pmax(E, 1e-16); E <- pmin(E, 1e4)&quot;,&quot;par(mar = c(5, 7, 1, 1))&quot;,&quot;matplot(offs, t(E), log = &quot;xy&quot;, type = &quot;b&quot;, pch = 19, lty = 1, lwd = 3, col = c(&quot;#e36414&quot;, &quot;#003366&quot;, &quot;#F26BAA&quot;),&quot;,&quot;        xlab = &quot;offset added to every observation&quot;, ylab = &quot;&quot;, xaxt = &quot;n&quot;, yaxt = &quot;n&quot;, cex.lab = 1.6)&quot;,&quot;axis(1, at = 10^seq(0, 12, 3), labels = expression(1, 10^3, 10^6, 10^9, 10^12), cex.axis = 1.5)&quot;,&quot;axis(2, at = 10^c(-16, -12, -8, -4, 0, 4), labels = expression(10^-16, 10^-12, 10^-8, 10^-4, 1, 10^4), las = 1, cex.axis = 1.4)&quot;,&quot;abline(h = 1, lty = 2, col = &quot;grey50&quot;); mtext(&quot;relative error&quot;, side = 2, line = 4.8, cex = 1.6)&quot;,&quot;legend(&quot;topleft&quot;, c(&quot;textbook formula&quot;, &quot;Welford&quot;, &quot;two passes&quot;), col = c(&quot;#e36414&quot;, &quot;#003366&quot;, &quot;#F26BAA&quot;),&quot;,&quot;       lwd = 4, pch = 19, cex = 1.6, bty = &quot;n&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/15-floating-point/offset-plot-1.png" class="quarto-figure quarto-figure-center" style="width:73.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The textbook formula squares first: it loses <strong>two digits for each factor of 10</strong> in the offset.</li>
+<li>Two passes are the most accurate. Welford needs one pass and still has about 8 digits at <span class="math inline">\(10^9\)</span>.</li>
+</ul></section><section id="explain-it-without-a-computer" class="slide level2"><h2>Explain It Without a Computer</h2>
+<p>Practice for the exams: <strong>closed book, no code</strong>, about 10 minutes.</p>
+<div class="question">
+<p>A pocket computer stores numbers with <strong>4 significant decimal digits</strong> and rounds after every operation.</p>
+<ol type="1">
+<li>What is the gap between neighboring numbers near 1? Near 5000? Which number does it return for <span class="math inline">\(5000+0.4+0.4+0.4\)</span>, added from left to right? How would you get a better answer?</li>
+<li>The function <span class="math inline">\(g(x)=\dfrac{1-\cos x}{x^2}\)</span> is close to <span class="math inline">\(\tfrac12\)</span> for small <span class="math inline">\(x\)</span>, but the computer returns 0 for <span class="math inline">\(x=0.01\)</span>. Which operation is responsible? Rewrite <span class="math inline">\(g\)</span>.</li>
+<li>A student stops an iteration with <code>if (error == 0) break</code>, and the program never stops. Explain why, and propose a better rule.</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li><ol type="1">
+<li>Gaps 0.001 and 1. The sum stays at 5000. Add the small numbers first: 1.2, then 5001; or use compensated summation.</li>
+</ol></li>
+<li><ol start="2" type="1">
+<li>cos(0.01) = 0.9999500004 rounds to 1.000, so 1 - cos x = 0: the subtraction reveals the rounding of the cosine. Rewrite: 1 - cos x = 2 sin^2(x/2), so g(x) = 2 (sin(x/2) / x)^2, which gives 0.5.</li>
+</ol></li>
+<li><ol start="3" type="1">
+<li>The iterates may alternate between neighboring doubles and never hit the exact value. Stop when the change is below atol + rtol times the size of the iterate, and always add a maximum number of iterations.</li>
+</ol></li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-scicomp-0.0.15" class="slide level2"><h2>Into the Package: <code>SciComp</code> 0.0.15</h2>
+<div class="checkpoint">
+<p>Three functions and their tests move from today’s slides into <code>R/lec15-floating.R</code>:</p>
+<ul>
+<li>
+<code>float_bits(x)</code>: sign, exponent and fraction bits of one number</li>
+<li>
+<code>sum_kahan(x)</code>: compensated summation</li>
+<li>
+<code>var_welford(x)</code>: one-pass variance</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;test_that(&quot;the variance does not change when the data are shifted&quot;, {&quot;,&quot;  z <- as.numeric(1:1000 %% 7)                    # whole numbers: the shift is exact&quot;,&quot;  for (offset in c(0, 1e3, 1e6, 1e9)) {&quot;,&quot;    expect_equal(var_welford(z + offset), var(z), tolerance = 1e-7)&quot;,&quot;  }&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">test_that</span><span class="op">(</span><span class="st">"the variance does not change when the data are shifted"</span>, <span class="op">{</span></span>
+<span>  <span class="va">z</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">1000</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html">%%</a></span> <span class="fl">7</span><span class="op">)</span>                    <span class="co"># whole numbers: the shift is exact</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">offset</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1e3</span>, <span class="fl">1e6</span>, <span class="fl">1e9</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu">expect_equal</span><span class="op">(</span><span class="fu">var_welford</span><span class="op">(</span><span class="va">z</span> <span class="op">+</span> <span class="va">offset</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">var</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span>, tolerance <span class="op">=</span> <span class="fl">1e-7</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>We test an <strong>invariant</strong>: shifting the data must not change the variance. More of this in Lecture 16.</li>
+<li>
+<code>expect_equal()</code> compares with a tolerance, <code>expect_identical()</code> compares bits.</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb58-2"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-3"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> sum_kahan(x):</span>
+<span id="cb58-4"><a aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Compensated summation: carry the rounding error to the next term."""</span></span>
+<span id="cb58-5"><a aria-hidden="true" tabindex="-1"></a>    s, lost <span class="op">=</span> <span class="fl">0.0</span>, <span class="fl">0.0</span></span>
+<span id="cb58-6"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> v <span class="kw">in</span> x:</span>
+<span id="cb58-7"><a aria-hidden="true" tabindex="-1"></a>        y <span class="op">=</span> v <span class="op">+</span> lost</span>
+<span id="cb58-8"><a aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> s <span class="op">+</span> y</span>
+<span id="cb58-9"><a aria-hidden="true" tabindex="-1"></a>        lost <span class="op">=</span> y <span class="op">-</span> (t <span class="op">-</span> s)</span>
+<span id="cb58-10"><a aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> t</span>
+<span id="cb58-11"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> s</span>
+<span id="cb58-12"><a aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb58-13"><a aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> [<span class="fl">0.1</span>] <span class="op">*</span> <span class="dv">10</span><span class="op">**</span><span class="dv">6</span></span>
+<span id="cb58-14"><a aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(sum_kahan(x) <span class="op">-</span> math.fsum(x))          <span class="co"># 0.0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>math.fsum()</code> returns the correctly rounded sum: a ready-made oracle for the test.</li>
+<li>Python’s own <code><a href="https://rdrr.io/r/base/sum.html">sum()</a></code> has used compensated summation for floats since version 3.12.</li>
+<li>The full script, with Welford and the bits of a double, is <code>python/15-floating-point.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>A double has 53 significant bits: relative error at most <span class="math inline">\(u\approx 1.1\times 10^{-16}\)</span> per operation, and <strong>gaps that grow with the magnitude</strong>.</li>
+<li>
+<strong>Cancellation</strong> reveals old rounding errors. Rewrite the formula, or shift the data, <strong>before</strong> you subtract.</li>
+<li>
+<strong>Kahan</strong> remembers what was rounded away. <strong>Welford</strong> never squares the large numbers.</li>
+<li>Work on the <strong>log scale</strong> when probabilities multiply; compare with <strong>tolerances</strong>.</li>
+</ul>
+<div class="prep">
+<p><strong>Conditioning, stability and validation (Lecture 16).</strong> Use the reading on the <a href="https://mmadoliat.github.io/scicomp-s27/prep.html">prep page</a> and be ready to answer:</p>
+<ol type="1">
+<li>The system <span class="math inline">\(x+y=2,\ \ x+1.01y=2.01\)</span> has the solution <span class="math inline">\((1,1)\)</span>. Change <span class="math inline">\(2.01\)</span> to <span class="math inline">\(2.02\)</span>. What is the new solution?</li>
+<li>What is the residual of an approximate solution <span class="math inline">\(\hat{x}\)</span> of <span class="math inline">\(Ax=b\)</span>? Do you need the true solution to compute it?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/scicomp-s27/">mmadoliat.github.io/scicomp-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MSSC 6000 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/scicomp-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>

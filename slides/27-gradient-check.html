@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="author" content="Dr.&nbsp;Mehdi Maadooliat">
+<title>MSSC 6000 – Checking and Training 🔍</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+<link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+<style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+<link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-d696723cb6b06a1bcde26eed0242fee8.css">
+<link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+<link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+<style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+<meta property="og:title" content="Checking and Training 🔍 – MSSC 6000">
+<meta property="og:description" content="MSSC 6000 Scientific Computing">
+<meta property="og:site_name" content="MSSC 6000">
+<meta name="twitter:title" content="Checking and Training 🔍 – MSSC 6000">
+<meta name="twitter:description" content="MSSC 6000 Scientific Computing">
+<meta name="twitter:image" content="https://mmadoliat.github.io/scicomp-s27/slides/images/twitter-card.png">
+<meta name="twitter:creator" content="@mmadoliat">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" data-background-image="mu-bg.png" data-background-size="stretch" data-slide-number="none" class="quarto-title-block center"><h1 class="title">Checking and Training 🔍</h1>
+  <p class="subtitle">MSSC 6000 Scientific Computing</p>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Dr.&nbsp;Mehdi Maadooliat
+</div>
+        <p class="quarto-title-affiliation">
+            Marquette University <br> MSSC 6000 - Spring 2027
+          </p>
+    </div>
+</div>
+
+</section><section><section id="lecture-27-checking-and-training" class="title-slide slide level1 center"><h1>Lecture 27: Checking and Training</h1>
+<h2>
+“It trains” is not a proof: check the gradient
+</h2>
+<h2>
+Central differences as an independent referee
+</h2>
+<h2>
+Mini-batches: noise against cost
+</h2>
+<h2>
+Epochs, step size, decay, seeds: one honest training run
+</h2>
+<aside class="notes"><ul>
+<li>Pacing (Thursday, 75 min): opening vote ~5 | central differences, relative error, the verdict ~14 | choosing h, kinks ~8 | group activity and answers ~13 | mini-batches: variance, epochs, code ~12 | animation ~6 | step size, decay, batch size ~8 | on-paper practice, package, wrap-up ~9.</li>
+<li>For the 5-minute activity “An AI Shuffled the Data”, leave “Same Code, Other Seeds” and “Batch Size in Practice” as reading. “Explain It Without a Computer” is practice for home; do its question 1 in class.</li>
+<li>Functions from Lectures 24 to 26 are loaded silently at the top of the deck.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="one-of-these-programs-is-wrong" class="slide level2"><h2>One of These Programs Is Wrong</h2>
+<p>Two versions of <code>nn_backprop()</code>, the same spirals, the same random start, 1,500 steps each:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mar = c(4.6, 5.4, 0.8, 1))&quot;,&quot;matplot(cbind(run$A$loss, run$B$loss), type = &quot;l&quot;, lty = 1, lwd = 6, log = &quot;y&quot;, col = c(&quot;#e36414&quot;, &quot;#003366&quot;),&quot;,&quot;        xlab = &quot;step&quot;, ylab = &quot;training loss (log scale)&quot;, cex.lab = 1.6, cex.axis = 1.4)&quot;,&quot;legend(&quot;topright&quot;, c(&quot;program A&quot;, &quot;program B&quot;), lwd = 6, col = c(&quot;#e36414&quot;, &quot;#003366&quot;), cex = 1.7, bty = &quot;n&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-gradient-check/two-programs-1.png" class="quarto-figure quarto-figure-center" style="width:82.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="round(sapply(run, function(r) c(final_loss = r$loss[1500], accuracy = accuracy(r$net, train))), 4)">
+<div class="cell-output cell-output-stdout">
+<pre><code>                A      B
+final_loss 0.0064 0.0066
+accuracy   1.0000 1.0000</code></pre>
+</div>
+</div>
+<div class="question">
+<p>One of the two gradients is <strong>wrong</strong>. Vote: A or B? What evidence do you use?</p>
+</div>
+<aside class="notes"><ul>
+<li>Let them vote and write the count on the board. Do not reveal the answer; it comes in “The Verdict”.</li>
+<li>Both reach 100 percent. The lesson: a decreasing loss is very weak evidence. A small step against any vector that has a positive inner product with the true gradient lowers the loss.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="todays-goals" class="slide level2"><h2>Today’s Goals</h2>
+<p>By the end of the lecture you should be able to</p>
+<ol type="1">
+<li>check a gradient with <strong>central differences</strong> and a <strong>relative error</strong>, and choose the step <span class="math inline">\(h\)</span>;</li>
+<li>read a gradient-check report and <strong>locate the bug</strong>;</li>
+<li>explain what a <strong>mini-batch</strong> gradient is, and the trade between noise and cost;</li>
+<li>organize a training run: epochs, shuffling, step size, decay, seeds;</li>
+<li>
+<strong>describe one training step in words</strong>.</li>
+</ol>
+<div class="alert">
+<p>Backpropagation is fast and easy to get wrong. Finite differences are slow and hard to get wrong. Use the second to <strong>test</strong> the first, then train with the first.</p>
+</div>
+</section></section><section><section id="is-the-gradient-right" class="title-slide slide level1 center"><h1>Is the Gradient Right?</h1>
+
+</section><section id="an-independent-referee" class="slide level2"><h2>An Independent Referee</h2>
+<p>Move <strong>one</strong> parameter by <span class="math inline">\(\pm h\)</span> and look at the loss. By Taylor’s theorem</p>
+<p><span class="math display">\[\frac{L(\theta_i+h)-L(\theta_i-h)}{2h}=\frac{\partial L}{\partial\theta_i}+O(h^2)\qquad\text{(one-sided differences: only } O(h))\]</span></p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;loss_of   <- function(net, X, y) cross_entropy_scores(nn_forward(net, X)$output, y)&quot;,&quot;num_block <- function(net, X, y, l, part, h) {        # e.g. l = 2, part = &quot;W&quot;&quot;,&quot;  g <- net[[l]][[part]]                               # right shape, wrong values&quot;,&quot;  for (i in seq_along(g)) {&quot;,&quot;    up <- down <- net&quot;,&quot;    up[[l]][[part]][i]   <- up[[l]][[part]][i] + h&quot;,&quot;    down[[l]][[part]][i] <- down[[l]][[part]][i] - h&quot;,&quot;    g[i] <- (loss_of(up, X, y) - loss_of(down, X, y)) / (2 * h)&quot;,&quot;  }&quot;,&quot;  g&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">loss_of</span>   <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span><span class="op">)</span> <span class="fu">cross_entropy_scores</span><span class="op">(</span><span class="fu">nn_forward</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span><span class="op">)</span><span class="op">$</span><span class="va">output</span>, <span class="va">y</span><span class="op">)</span></span>
+<span><span class="va">num_block</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span>, <span class="va">l</span>, <span class="va">part</span>, <span class="va">h</span><span class="op">)</span> <span class="op">{</span>        <span class="co"># e.g. l = 2, part = "W"</span></span>
+<span>  <span class="va">g</span> <span class="op">&lt;-</span> <span class="va">net</span><span class="op">[[</span><span class="va">l</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="va">part</span><span class="op">]</span><span class="op">]</span>                               <span class="co"># right shape, wrong values</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">up</span> <span class="op">&lt;-</span> <span class="va">down</span> <span class="op">&lt;-</span> <span class="va">net</span></span>
+<span>    <span class="va">up</span><span class="op">[[</span><span class="va">l</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="va">part</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>   <span class="op">&lt;-</span> <span class="va">up</span><span class="op">[[</span><span class="va">l</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="va">part</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">+</span> <span class="va">h</span></span>
+<span>    <span class="va">down</span><span class="op">[[</span><span class="va">l</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="va">part</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">down</span><span class="op">[[</span><span class="va">l</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="va">part</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">-</span> <span class="va">h</span></span>
+<span>    <span class="va">g</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fu">loss_of</span><span class="op">(</span><span class="va">up</span>, <span class="va">X</span>, <span class="va">y</span><span class="op">)</span> <span class="op">-</span> <span class="fu">loss_of</span><span class="op">(</span><span class="va">down</span>, <span class="va">X</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">h</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">g</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>It uses only the <strong>forward</strong> pass, so an error in the backward pass cannot hide in it.</li>
+<li>Two forward passes per parameter: use a <strong>small network and a few cases</strong>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Prep question 1: (1.331 - 0.729) / 0.2 = 3.01, error 0.01 = h^2 (for x^3 the error is exactly h^2).</li>
+<li>The same idea as the brute-force oracle in Lectures 6 and 7: slow, simple, independent.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="how-different-is-too-different" class="slide level2"><h2>How Different Is Too Different?</h2>
+<p>An absolute difference of <span class="math inline">\(10^{-4}\)</span> is tiny if the gradient is 50 and a disaster if it is <span class="math inline">\(10^{-4}\)</span>. Use a <strong>relative</strong> error, one for each block (a <span class="math inline">\(\mathbf{W}^{(l)}\)</span> or a <span class="math inline">\(\mathbf{b}^{(l)}\)</span>):</p>
+<p><span class="math display">\[r=\frac{\lVert g-g_{\text{num}}\rVert}{\lVert g\rVert+\lVert g_{\text{num}}\rVert}\in[0,1]\]</span></p>
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: center;">Relative error</th>
+<th style="text-align: left;">Typical meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">below <span class="math inline">\(10^{-7}\)</span>
+</td>
+<td style="text-align: left;">correct</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">
+<span class="math inline">\(10^{-7}\)</span> to <span class="math inline">\(10^{-2}\)</span>
+</td>
+<td style="text-align: left;">look closer: bad choice of <span class="math inline">\(h\)</span>, a kink of the ReLU, single precision</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">above <span class="math inline">\(10^{-2}\)</span>
+</td>
+<td style="text-align: left;">a bug</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">exactly <span class="math inline">\(1\)</span>
+</td>
+<td style="text-align: left;">
+<span class="math inline">\(g\)</span> is zero, or has the wrong sign</td>
+</tr>
+</tbody>
+</table>
+<div class="question">
+<p>Suppose the only bug is a forgotten factor: <span class="math inline">\(g=c\,g_{\text{num}}\)</span>. What is <span class="math inline">\(r\)</span> as a function of <span class="math inline">\(c\)</span>?</p>
+</div>
+<aside class="notes"><ul>
+<li>r = |c - 1| / (|c| + 1). For c &gt; 1: c = (1 + r) / (1 - r). They need this in the activity.</li>
+<li>These limits are rules of thumb for double precision and h near 1e-5.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-gradient-check" class="slide level2"><h2>The Gradient Check</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;rel_error <- function(g, g_num) {&quot;,&quot;  norm2 <- function(v) sqrt(sum(v^2))&quot;,&quot;  norm2(g - g_num) / max(norm2(g) + norm2(g_num), 1e-300)          # 0 if both are zero&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">rel_error</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">g</span>, <span class="va">g_num</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">norm2</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">v</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">norm2</span><span class="op">(</span><span class="va">g</span> <span class="op">-</span> <span class="va">g_num</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu">norm2</span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="op">+</span> <span class="fu">norm2</span><span class="op">(</span><span class="va">g_num</span><span class="op">)</span>, <span class="fl">1e-300</span><span class="op">)</span>          <span class="co"># 0 if both are zero</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;grad_check <- function(net, X, y, h = 1e-5, backprop = nn_backprop) {&quot;,&quot;  g <- backprop(net, X, y)$grads&quot;,&quot;  report <- c()&quot;,&quot;  for (l in seq_along(net)) for (part in c(&quot;W&quot;, &quot;b&quot;))&quot;,&quot;    report[paste0(part, l)] <-&quot;,&quot;      rel_error(g[[l]][[part]], num_block(net, X, y, l, part, h))&quot;,&quot;  report&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">grad_check</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span>, <span class="va">h</span> <span class="op">=</span> <span class="fl">1e-5</span>, <span class="va">backprop</span> <span class="op">=</span> <span class="va">nn_backprop</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">g</span> <span class="op">&lt;-</span> <span class="fu">backprop</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span><span class="op">)</span><span class="op">$</span><span class="va">grads</span></span>
+<span>  <span class="va">report</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">l</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span><span class="op">)</span> <span class="kw">for</span> <span class="op">(</span><span class="va">part</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"W"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="va">report</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="va">part</span>, <span class="va">l</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span></span>
+<span>      <span class="fu">rel_error</span><span class="op">(</span><span class="va">g</span><span class="op">[[</span><span class="va">l</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="va">part</span><span class="op">]</span><span class="op">]</span>, <span class="fu">num_block</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span>, <span class="va">l</span>, <span class="va">part</span>, <span class="va">h</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">report</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>The function to check is an <strong>argument</strong>: we can hand over a broken version as well.</li>
+<li>One number per block tells us <strong>where</strong> the disagreement starts.</li>
+</ul>
+<div class="question">
+<p>What is the cost of one check, in forward passes, for our network with 354 parameters? And for one with a million?</p>
+</div>
+<aside class="notes"><ul>
+<li>708 forward passes for 354 parameters: a moment. Two million for a million parameters: hopeless. Check the code on a small network, then train the large one with the same code.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="a-first-report" class="slide level2"><h2>A First Report</h2>
+<p>A small network (3 inputs, hidden layers with 6 and 5 units, 3 classes) and <strong>8 cases</strong>:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(4)&quot;,&quot;X8 <- matrix(rnorm(24), 8, 3); y8 <- c(1, 2, 3, 1, 2, 3, 1, 2)&quot;,&quot;small <- nn_init(c(3, 6, 5, 3), seed = 5)&quot;,&quot;for (l in 1:3) small[[l]]$b <- rnorm(length(small[[l]]$b), sd = 0.1)&quot;,&quot;signif(grad_check(small, X8, y8), 2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
+<span><span class="va">X8</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">24</span><span class="op">)</span>, <span class="fl">8</span>, <span class="fl">3</span><span class="op">)</span>; <span class="va">y8</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">small</span> <span class="op">&lt;-</span> <span class="fu">nn_init</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">3</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">l</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">)</span> <span class="va">small</span><span class="op">[[</span><span class="va">l</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">small</span><span class="op">[[</span><span class="va">l</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">b</span><span class="op">)</span>, sd <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="fu">grad_check</span><span class="op">(</span><span class="va">small</span>, <span class="va">X8</span>, <span class="va">y8</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     W1      b1      W2      b2      W3      b3 
+2.0e-11 2.1e-11 1.2e-11 1.7e-11 1.5e-11 1.8e-11 </code></pre>
+</div>
+</div>
+<ul>
+<li>Six blocks, all near <span class="math inline">\(10^{-11}\)</span>: the gradient is <strong>correct</strong>. This took 154 forward passes for 77 parameters.</li>
+<li>Not exactly zero, because the referee itself is only an approximation, computed in double precision.</li>
+<li>Use <strong>random</strong> inputs and weights. With special values (zeros, symmetric weights) a wrong formula can give the right number by accident.</li>
+</ul>
+<div class="question">
+<p>Which bugs could this check never find, even in principle?</p>
+</div>
+<aside class="notes"><ul>
+<li>A wrong loss function or a wrong forward pass: both sides use it, so they agree. The check says “this is the gradient of the function you programmed”, not “you programmed the right function”. The hand-computed example of Lecture 24 covers the forward pass.</li>
+<li>Wrong labels, wrong scaling of the data, a bad step size: also invisible here.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="the-verdict-on-programs-a-and-b" class="slide level2"><h2>The Verdict on Programs A and B</h2>
+<div class="cell" data-layout-align="center" data-original.code="signif(sapply(programs, function(bp) grad_check(small, X8, y8, backprop = bp)), 2)">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">programs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">bp</span><span class="op">)</span> <span class="fu">grad_check</span><span class="op">(</span><span class="va">small</span>, <span class="va">X8</span>, <span class="va">y8</span>, backprop <span class="op">=</span> <span class="va">bp</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         A       B
+W1 1.0e-01 2.0e-11
+b1 1.1e-01 2.1e-11
+W2 1.1e-01 1.2e-11
+b2 3.3e-01 1.7e-11
+W3 1.5e-11 1.5e-11
+b3 1.8e-11 1.8e-11</code></pre>
+</div>
+</div>
+<p><strong>Program A is wrong</strong>, although its final loss is lower. Read the report from the output backward:</p>
+<ul>
+<li>Layer 3 (<code>W3</code>, <code>b3</code>) is right, so the start <span class="math inline">\((\mathbf{P}-\mathbf{Y})/n\)</span> and the two gradient formulas are right.</li>
+<li>Everything <strong>below</strong> is wrong, so the error happens when the signal passes from layer 3 to layer 2.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">tcrossprod</a></span><span class="op">(</span><span class="va">D</span>, <span class="va">net</span><span class="op">[[</span><span class="va">l</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">W</span><span class="op">)</span>                          <span class="co"># program A: no gate</span></span>
+<span><span class="va">D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html">tcrossprod</a></span><span class="op">(</span><span class="va">D</span>, <span class="va">net</span><span class="op">[[</span><span class="va">l</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">W</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="va">Z</span><span class="op">[[</span><span class="va">l</span> <span class="op">-</span> <span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>       <span class="co"># program B</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="danger">
+<p>In 96% of its steps program A still moved <strong>downhill</strong> (positive inner product with the true gradient), so the loss fell. On a harder problem you would blame the data.</p>
+</div>
+<aside class="notes"><ul>
+<li>Look at the vote. Votes for B often come from the end of the curve, where A looks a little better.</li>
+<li>“Downhill” is not guaranteed for a wrong gradient. In the other steps program A moved uphill.</li>
+<li>The rule for reading a report: find the last layer that is right. The bug sits between that layer and the next one down.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="choosing-h-not-too-small" class="slide level2"><h2>Choosing h: Not Too Small</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;one_sided <- function(net, X, y, h) {&quot;,&quot;  g <- nn_backprop(net, X, y)$grads; base <- loss_of(net, X, y); r <- c()&quot;,&quot;  for (l in seq_along(net)) for (part in c(&quot;W&quot;, &quot;b&quot;)) {&quot;,&quot;    num <- net[[l]][[part]]&quot;,&quot;    for (i in seq_along(num)) { up <- net; up[[l]][[part]][i] <- up[[l]][[part]][i] + h; num[i] <- (loss_of(up, X, y) - base) / h }&quot;,&quot;    r[paste0(part, l)] <- rel_error(g[[l]][[part]], num)&quot;,&quot;  }&quot;,&quot;  max(r)&quot;,&quot;}&quot;,&quot;hs <- 10^seq(-1, -14, by = -0.5)&quot;,&quot;e_central <- sapply(hs, function(h) max(grad_check(small, X8, y8, h = h)))&quot;,&quot;e_one     <- sapply(hs, function(h) one_sided(small, X8, y8, h))&quot;,&quot;par(mar = c(4.8, 5.6, 0.8, 1))&quot;,&quot;matplot(hs, cbind(e_central, e_one), log = &quot;xy&quot;, type = &quot;b&quot;, pch = 19, lty = 1, lwd = 5, cex = 1.4, col = c(&quot;#003366&quot;, &quot;#e36414&quot;),&quot;,&quot;        xlab = &quot;step h&quot;, ylab = &quot;largest relative error&quot;, cex.lab = 1.7, cex.axis = 1.4, xlim = rev(range(hs)))&quot;,&quot;abline(v = c(.Machine$double.eps^(1 / 3), sqrt(.Machine$double.eps)), lty = 2, lwd = 3, col = c(&quot;#003366&quot;, &quot;#e36414&quot;))&quot;,&quot;legend(&quot;bottomleft&quot;, c(&quot;central&quot;, &quot;one-sided&quot;), col = c(&quot;#003366&quot;, &quot;#e36414&quot;), lwd = 5, pch = 19, cex = 1.6, bty = &quot;n&quot;)&quot;,&quot;text(1e-4, 1e-3, &quot;truncation&quot;, cex = 1.5); text(1e-11, 1e-8, &quot;rounding&quot;, cex = 1.5)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-gradient-check/h-curve-1.png" class="quarto-figure quarto-figure-center" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="math display">\[\text{error}\;\approx\;\underbrace{c_1h^2}_{\text{truncation}}+\underbrace{c_2\,\varepsilon/h}_{\text{cancellation}},\qquad \varepsilon\approx2\cdot10^{-16}\;\;\Rightarrow\;\; h^\ast\sim\varepsilon^{1/3}\approx 6\cdot10^{-6}\]</span></p>
+<ul>
+<li>Two nearly equal losses are subtracted, then the rounding error is divided by <span class="math inline">\(2h\)</span> (Lectures 15, 16).</li>
+<li>One-sided differences are best at <span class="math inline">\(h\sim\varepsilon^{1/2}\approx10^{-8}\)</span>, and about three digits <strong>worse</strong> even there.</li>
+<li>Practical rule: central differences with <span class="math inline">\(h=10^{-5}\)</span>.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Derive h*: minimize c1 h^2 + c2 eps / h, derivative 2 c1 h - c2 eps / h^2 = 0, so h^3 is proportional to eps.</li>
+<li>The horizontal axis runs from large to small h, in the order in which people usually try them.</li>
+<li>For h above 0.01 the central difference is as bad as the one-sided one: some hidden units cross the kink of the ReLU, and Taylor’s theorem does not apply.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="sometimes-the-referee-is-wrong" class="slide level2"><h2>Sometimes the Referee Is Wrong</h2>
+<p>The same network, exactly as <code>nn_init()</code> returns it, with all biases equal to <strong>zero</strong>:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;fresh <- nn_init(c(3, 6, 5, 3), seed = 5)&quot;,&quot;signif(grad_check(fresh, X8, y8), 2)&quot;,&quot;A1 <- nn_forward(fresh, X8)$cache$A[[2]]&quot;,&quot;which(rowSums(A1) == 0)                        # cases that switch off all of layer 1&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fresh</span> <span class="op">&lt;-</span> <span class="fu">nn_init</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">3</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="fu">grad_check</span><span class="op">(</span><span class="va">fresh</span>, <span class="va">X8</span>, <span class="va">y8</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     W1      b1      W2      b2      W3      b3 
+2.3e-11 2.2e-11 1.2e-11 1.9e-01 1.1e-11 2.0e-11 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">A1</span> <span class="op">&lt;-</span> <span class="fu">nn_forward</span><span class="op">(</span><span class="va">fresh</span>, <span class="va">X8</span><span class="op">)</span><span class="op">$</span><span class="va">cache</span><span class="op">$</span><span class="va">A</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/which.html">which</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="va">A1</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span>                        <span class="co"># cases that switch off all of layer 1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 5 6 8</code></pre>
+</div>
+</div>
+<ul>
+<li>For these cases <span class="math inline">\(\mathbf{a}^{(1)}=\mathbf{0}\)</span>, so in layer 2 <span class="math inline">\(\;\mathbf{z}^{(2)}=\mathbf{0}+\mathbf{b}^{(2)}=\mathbf{0}\)</span>: exactly <strong>on the kink</strong> of the ReLU.</li>
+<li>There the slope is 0 on one side and 1 on the other. The central difference reports the average, <span class="math inline">\(\tfrac12\)</span>. Backpropagation uses the convention 0.</li>
+</ul>
+<div class="alert">
+<p>Backpropagation is right and the check complains. <strong>Before</strong> you search for a bug: give the biases small random values, change <span class="math inline">\(h\)</span>, change the cases. A real bug stays, an artifact moves.</p>
+</div>
+<aside class="notes"><ul>
+<li>Only b2 fails here: W2 is multiplied by a zero input for these cases, so a small change of W2 does not move them off the kink. The package has a test for this situation.</li>
+<li>During training this does not matter: after the first update the biases are no longer zero.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="group-activity-four-reports-four-diagnoses" class="slide level2"><h2>Group Activity: Four Reports, Four Diagnoses</h2>
+<div class="activity">
+<p><span class="timer" data-minutes="10"></span> &nbsp; Groups of three (a pair shares R). Four students, P, Q, R and S, checked their code with <span class="math inline">\(n=8\)</span> cases:</p>
+<div class="cell" data-layout-align="center" data-original.code="knitr::kable(apply(reports, 2, function(v) formatC(v, format = &quot;g&quot;, digits = 2)), align = &quot;c&quot;)">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;">W1</th>
+<th style="text-align: center;">b1</th>
+<th style="text-align: center;">W2</th>
+<th style="text-align: center;">b2</th>
+<th style="text-align: center;">W3</th>
+<th style="text-align: center;">b3</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">P</td>
+<td style="text-align: center;">0.78</td>
+<td style="text-align: center;">0.78</td>
+<td style="text-align: center;">0.78</td>
+<td style="text-align: center;">0.78</td>
+<td style="text-align: center;">0.78</td>
+<td style="text-align: center;">0.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Q</td>
+<td style="text-align: center;">2e-11</td>
+<td style="text-align: center;">0.78</td>
+<td style="text-align: center;">1.2e-11</td>
+<td style="text-align: center;">0.78</td>
+<td style="text-align: center;">1.5e-11</td>
+<td style="text-align: center;">0.78</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">R</td>
+<td style="text-align: center;">2e-11</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1.2e-11</td>
+<td style="text-align: center;">1.7e-11</td>
+<td style="text-align: center;">1.5e-11</td>
+<td style="text-align: center;">1.8e-11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">S</td>
+<td style="text-align: center;">0.0024</td>
+<td style="text-align: center;">0.0014</td>
+<td style="text-align: center;">0.0014</td>
+<td style="text-align: center;">0.0028</td>
+<td style="text-align: center;">0.00098</td>
+<td style="text-align: center;">0.0016</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Backward pass: (a) <span class="math inline">\((\mathbf{P}-\mathbf{Y})/n\)</span>; (b) <span class="math inline">\(\mathbf{A}^{\text{T}}\mathbf{D}\)</span>; (c) column sums of <span class="math inline">\(\mathbf{D}\)</span>; (d) <span class="math inline">\(\mathbf{D}\mathbf{W}^{\text{T}}\)</span> and the gate.</p>
+<ol type="1">
+<li>
+<strong>One report each, then S (5 min):</strong> is the gradient wrong? Which line do you suspect?</li>
+<li>
+<strong>P and Q (3 min):</strong> if <span class="math inline">\(g=c\,g_{\text{num}}\)</span>, which <span class="math inline">\(c\)</span> gives <span class="math inline">\(0.78\)</span>? What is the bug?</li>
+<li>
+<strong>R (2 min):</strong> name two bugs that give <strong>exactly 1</strong>, and one line of code that tells them apart.</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>Ask for the pattern first: which blocks are wrong, and are they wrong by the same amount? The solution is in the notes of the next slide.</li>
+<li>Hint for task 2 if a group is stuck: solve 0.78 = |c - 1| / (c + 1). There are two solutions. Which number in this problem do they remind you of?</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="checking-the-activity-with-code" class="slide level2"><h2>Checking the Activity With Code</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;r <- reports[&quot;P&quot;, &quot;W1&quot;]&quot;,&quot;c(r = r, c = (1 + r) / (1 - r))                    # P: too large by a factor n = 8&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="va">reports</span><span class="op">[</span><span class="st">"P"</span>, <span class="st">"W1"</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>r <span class="op">=</span> <span class="va">r</span>, c <span class="op">=</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">r</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span>                    <span class="co"># P: too large by a factor n = 8</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     r      c 
+0.7778 8.0000 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;g_Q <- make_backprop(&quot;colMeans&quot;)(small, X8, y8)$grads[[2]]$b&quot;,&quot;round(g_Q / num_block(small, X8, y8, 2, &quot;b&quot;, 1e-5), 4)       # Q: too small, factor 1/8&quot;,&quot;g_R <- make_backprop(&quot;b1 forgotten&quot;)(small, X8, y8)$grads[[1]]$b&quot;,&quot;g_R                                                # R: zero, not a wrong sign&quot;,&quot;signif(grad_check(small, X8, y8, h = 1e-5), 2)     # S: same gradient, better h&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">g_Q</span> <span class="op">&lt;-</span> <span class="fu">make_backprop</span><span class="op">(</span><span class="st">"colMeans"</span><span class="op">)</span><span class="op">(</span><span class="va">small</span>, <span class="va">X8</span>, <span class="va">y8</span><span class="op">)</span><span class="op">$</span><span class="va">grads</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">b</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">g_Q</span> <span class="op">/</span> <span class="fu">num_block</span><span class="op">(</span><span class="va">small</span>, <span class="va">X8</span>, <span class="va">y8</span>, <span class="fl">2</span>, <span class="st">"b"</span>, <span class="fl">1e-5</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>       <span class="co"># Q: too small, factor 1/8</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.125 0.125 0.125 0.125 0.125</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">g_R</span> <span class="op">&lt;-</span> <span class="fu">make_backprop</span><span class="op">(</span><span class="st">"b1 forgotten"</span><span class="op">)</span><span class="op">(</span><span class="va">small</span>, <span class="va">X8</span>, <span class="va">y8</span><span class="op">)</span><span class="op">$</span><span class="va">grads</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">b</span></span>
+<span><span class="va">g_R</span>                                                <span class="co"># R: zero, not a wrong sign</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0 0 0 0 0 0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="fu">grad_check</span><span class="op">(</span><span class="va">small</span>, <span class="va">X8</span>, <span class="va">y8</span>, h <span class="op">=</span> <span class="fl">1e-5</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>     <span class="co"># S: same gradient, better h</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     W1      b1      W2      b2      W3      b3 
+2.0e-11 2.1e-11 1.2e-11 1.7e-11 1.5e-11 1.8e-11 </code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>P</strong> behaves like a step size 8 times too large, <strong>Q</strong> and <strong>R</strong> move the biases wrongly. All three may still “train”. <strong>S</strong> was correct all the time.</li>
+<li>The habit: do not stare at the code. Compute the <strong>ratio</strong> of the two gradients.</li>
+</ul>
+<aside class="notes"><ul>
+<li>P: every block is off by the same factor. r = (c - 1) / (c + 1) = 7/9 gives c = 8 = n: the mean was replaced by a sum, line (a). The direction is right, only the length is wrong, so training behaves as if the step were 8 times larger.</li>
+<li>Q: only the biases, factor 1/8: colMeans instead of colSums, line (c). (c = 1/8 gives the same r because r is symmetric in g and g_num.)</li>
+<li>R: only b1: it is zero (forgotten) or has the wrong sign. Print the gradient of b1, or its ratio to the numerical one.</li>
+<li>S: all blocks between 1e-3 and 3e-3, no pattern: h is too small (1e-13). The gradient is right. Repeat with h = 1e-5.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section></section><section><section id="from-full-batch-to-mini-batches" class="title-slide slide level1 center"><h1>From Full Batch to Mini-Batches</h1>
+
+</section><section id="do-we-need-all-cases-for-one-step" class="slide level2"><h2>Do We Need All Cases for One Step?</h2>
+<p>The loss is an average over <span class="math inline">\(n\)</span> training cases, and so is its gradient. A random batch <span class="math inline">\(B\)</span> of <span class="math inline">\(m\)</span> cases gives an <strong>estimate</strong>:</p>
+<p><span class="math display">\[g=\frac1n\sum_{i=1}^n g_i,\qquad \hat g_B=\frac1m\sum_{i\in B}g_i,\qquad \mathrm{E}(\hat g_B)=g,\qquad \mathrm{Var}(\hat g_B)\approx\frac{\sigma^2}{m}\]</span></p>
+<p>You know this problem: it is the <strong>mean of a random sample</strong>. The code does not change: <code>nn_backprop()</code> receives the <span class="math inline">\(m\)</span> rows of the batch and divides by <span class="math inline">\(m\)</span>.</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Cost</strong> grows like <span class="math inline">\(m\)</span>.</p>
+<p><strong>Error</strong> shrinks only like <span class="math inline">\(1/\sqrt m\)</span>.</p>
+<p>Four times the work, half the error.</p>
+</div><div class="column" style="width:50%;">
+<ul>
+<li>Early in training the direction is obvious, and a rough estimate is enough.</li>
+<li>Close to the minimum the true gradient is small, and the noise dominates.</li>
+</ul>
+</div></div>
+<div class="question">
+<p><span class="math inline">\(n=100{,}000\)</span> cases. You can afford one pass over the data. Would you rather take <strong>1</strong> exact step or <strong>1,000</strong> noisy steps with batches of 100?</p>
+</div>
+<aside class="notes"><ul>
+<li>The approximation ignores the finite population correction (n - m) / (n - 1), which makes the variance zero for the full batch.</li>
+<li>Here sigma^2 is the variance of the single-case derivative for one parameter.</li>
+<li>Most vote for the noisy steps, and they are right when the data are redundant. The animation shows it.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="noise-and-cost-measured" class="slide level2"><h2>Noise and Cost, Measured</h2>
+<p>2,048 spiral cases, a network after 30 training steps, 200 random batches of each size:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;grad_vec <- function(i)&quot;,&quot;  unlist(nn_backprop(net_mid, big$X[i, , drop = FALSE], big$y[i])$grads)&quot;,&quot;g_full <- grad_vec(1:2048)&quot;,&quot;noise <- function(m) {                                 # typical size of the error&quot;,&quot;  err2 <- replicate(200, sum((grad_vec(sample(2048, m)) - g_full)^2))&quot;,&quot;  sqrt(mean(err2) / sum(g_full^2))&quot;,&quot;}&quot;,&quot;millis <- function(m) system.time(for (r in 1:200) grad_vec(1:m))[[&quot;elapsed&quot;]] * 5&quot;,&quot;m <- 4^(0:5)&quot;,&quot;measured <- rbind(batch = m, error = sapply(m, noise), millis = sapply(m, millis))&quot;,&quot;round(measured, 2)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">grad_vec</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="fu">nn_backprop</span><span class="op">(</span><span class="va">net_mid</span>, <span class="va">big</span><span class="op">$</span><span class="va">X</span><span class="op">[</span><span class="va">i</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>, <span class="va">big</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">grads</span><span class="op">)</span></span>
+<span><span class="va">g_full</span> <span class="op">&lt;-</span> <span class="fu">grad_vec</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2048</span><span class="op">)</span></span>
+<span><span class="va">noise</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="op">{</span>                                 <span class="co"># typical size of the error</span></span>
+<span>  <span class="va">err2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="op">(</span><span class="fu">grad_vec</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fl">2048</span>, <span class="va">m</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="va">g_full</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">err2</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">g_full</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">millis</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">m</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/system.time.html">system.time</a></span><span class="op">(</span><span class="kw">for</span> <span class="op">(</span><span class="va">r</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">200</span><span class="op">)</span> <span class="fu">grad_vec</span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="st">"elapsed"</span><span class="op">]</span><span class="op">]</span> <span class="op">*</span> <span class="fl">5</span></span>
+<span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">4</span><span class="op">^</span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">measured</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span>batch <span class="op">=</span> <span class="va">m</span>, error <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">noise</span><span class="op">)</span>, millis <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">millis</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">measured</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        [,1] [,2]  [,3]  [,4]   [,5]    [,6]
+batch   1.00 4.00 16.00 64.00 256.00 1024.00
+error  16.12 8.26  4.03  2.01   0.98    0.37
+millis  0.17 0.18  0.19  0.25   0.53    1.67</code></pre>
+</div>
+</div>
+<ul>
+<li>An <code>error</code> of 1 means that the noise is as large as the gradient itself.</li>
+<li>From <span class="math inline">\(m=1\)</span> to <span class="math inline">\(64\)</span>, theory says: error divided by 8, arithmetic times 64. And the table?</li>
+</ul>
+<aside class="notes"><ul>
+<li>Error: expected factor 8, and the table agrees. Time: 64 times more arithmetic, but the measured time grows only by a small factor (roughly 1.5 to 2 on our machine).</li>
+<li>millis: 200 repetitions, elapsed seconds times 1000 / 200 = 5 gives milliseconds per gradient.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="half-the-noise-for-four-times-the-work" class="slide level2"><h2>Half the Noise for Four Times the Work?</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 2), mar = c(4.8, 5.2, 0.8, 1))&quot;,&quot;plot(m, measured[2, ], log = &quot;xy&quot;, type = &quot;b&quot;, pch = 19, lwd = 5, cex = 1.6, col = &quot;#003366&quot;, xlab = &quot;batch size m&quot;, ylab = &quot;relative error&quot;,&quot;,&quot;     cex.lab = 1.7, cex.axis = 1.4)&quot;,&quot;lines(m, measured[2, 1] / sqrt(m), lty = 2, lwd = 4, col = &quot;#e36414&quot;); legend(&quot;bottomleft&quot;, &quot;slope -1/2&quot;, lty = 2, lwd = 4, col = &quot;#e36414&quot;, cex = 1.6, bty = &quot;n&quot;)&quot;,&quot;plot(m, measured[3, ], log = &quot;x&quot;, type = &quot;b&quot;, pch = 19, lwd = 5, cex = 1.6, col = &quot;#003366&quot;, xlab = &quot;batch size m&quot;, ylab = &quot;ms per gradient&quot;,&quot;,&quot;     cex.lab = 1.7, cex.axis = 1.4, ylim = c(0, max(measured[3, ])))&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-gradient-check/noise-cost-1.png" class="quarto-figure quarto-figure-center" style="width:84.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>The noise follows <span class="math inline">\(1/\sqrt m\)</span>. The <strong>time</strong> grows by a factor of 1.5 from <span class="math inline">\(m=1\)</span> to <span class="math inline">\(m=64\)</span>, not 64: R’s overhead per call is shared by all cases of the batch (Lecture 18).</li>
+<li>A single case gives a very bad gradient and is not much cheaper. Batches of 16 to 256 are the usual compromise.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The last point (m = 1024) lies below the dashed line: the batch is half of all cases, so the finite population correction, a factor sqrt(1/2), is visible.</li>
+<li>The relative error for m = 1 is far above 1: the noise is many times larger than the signal, and single-case training still works, because the noise averages out over many small steps.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="epochs-batches-and-shuffling" class="slide level2"><h2>Epochs, Batches and Shuffling</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;make_batches <- function(n, batch_size)&quot;,&quot;  split(sample(n), ceiling(seq_len(n) / batch_size))       # shuffle, then cut&quot;,&quot;set.seed(6027)&quot;,&quot;batches <- make_batches(10, 4)&quot;,&quot;str(batches)&quot;,&quot;identical(sort(unlist(batches, use.names = FALSE)), 1:10)  # every case exactly once&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">make_batches</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">batch_size</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/split.html">split</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">ceiling</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">/</span> <span class="va">batch_size</span><span class="op">)</span><span class="op">)</span>       <span class="co"># shuffle, then cut</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">6027</span><span class="op">)</span></span>
+<span><span class="va">batches</span> <span class="op">&lt;-</span> <span class="fu">make_batches</span><span class="op">(</span><span class="fl">10</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/str.html">str</a></span><span class="op">(</span><span class="va">batches</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 3
+ $ 1: int [1:4] 10 2 5 1
+ $ 2: int [1:4] 8 6 4 7
+ $ 3: int [1:2] 9 3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/identical.html">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html">unlist</a></span><span class="op">(</span><span class="va">batches</span>, use.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">)</span>  <span class="co"># every case exactly once</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>Epoch:</strong> one pass over all <span class="math inline">\(n\)</span> cases, that is <span class="math inline">\(\lceil n/m\rceil\)</span> updates. The last batch may be smaller.</li>
+<li>
+<strong>Shuffle in every epoch.</strong> If the file is sorted by class, unshuffled batches hold only one class, and each step undoes the previous one.</li>
+</ul>
+<div class="question">
+<p>Always compare runs at equal <strong>data passes</strong> or equal <strong>time</strong>, never at equal numbers of updates. Why?</p>
+</div>
+<aside class="notes"><ul>
+<li>Prep question 2: 1000 / 50 = 20 updates per epoch.</li>
+<li>One update with m = 1000 costs as many case gradients as 1000 updates with m = 1.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="mini-batch-training-in-r" class="slide level2"><h2>Mini-Batch Training in R</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;nn_train <- function(net, X, y, step, epochs, batch_size, seed, decay = 0) {&quot;,&quot;  set.seed(seed); value <- numeric(epochs)&quot;,&quot;  for (e in seq_len(epochs)) {&quot;,&quot;    for (i in make_batches(nrow(X), batch_size)) {&quot;,&quot;      g   <- nn_backprop(net, X[i, , drop = FALSE], y[i])$grads&quot;,&quot;      net <- nn_update(net, g, step / (1 + decay * (e - 1)))&quot;,&quot;    }&quot;,&quot;    value[e] <- loss_of(net, X, y)                             # loss on all cases&quot;,&quot;  }&quot;,&quot;  list(net = net, trace = data.frame(iter = seq_len(epochs), value = value))&quot;,&quot;}&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">nn_train</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span>, <span class="va">step</span>, <span class="va">epochs</span>, <span class="va">batch_size</span>, <span class="va">seed</span>, <span class="va">decay</span> <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="va">seed</span><span class="op">)</span>; <span class="va">value</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">numeric</a></span><span class="op">(</span><span class="va">epochs</span><span class="op">)</span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">e</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">epochs</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu">make_batches</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span>, <span class="va">batch_size</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="va">g</span>   <span class="op">&lt;-</span> <span class="fu">nn_backprop</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span><span class="op">[</span><span class="va">i</span>, , drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>, <span class="va">y</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">grads</span></span>
+<span>      <span class="va">net</span> <span class="op">&lt;-</span> <span class="fu">nn_update</span><span class="op">(</span><span class="va">net</span>, <span class="va">g</span>, <span class="va">step</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">decay</span> <span class="op">*</span> <span class="op">(</span><span class="va">e</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span>    <span class="va">value</span><span class="op">[</span><span class="va">e</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu">loss_of</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span><span class="op">)</span>                             <span class="co"># loss on all cases</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>net <span class="op">=</span> <span class="va">net</span>, trace <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">epochs</span><span class="op">)</span>, value <span class="op">=</span> <span class="va">value</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;fit <- nn_train(start, train$X, train$y, 0.3, epochs = 100, batch_size = 25, seed = 1)&quot;,&quot;c(loss = fit$trace$value[100], accuracy = accuracy(fit$net, train))&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">nn_train</span><span class="op">(</span><span class="va">start</span>, <span class="va">train</span><span class="op">$</span><span class="va">X</span>, <span class="va">train</span><span class="op">$</span><span class="va">y</span>, <span class="fl">0.3</span>, epochs <span class="op">=</span> <span class="fl">100</span>, batch_size <span class="op">=</span> <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>loss <span class="op">=</span> <span class="va">fit</span><span class="op">$</span><span class="va">trace</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">100</span><span class="op">]</span>, accuracy <span class="op">=</span> <span class="fu">accuracy</span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">net</span>, <span class="va">train</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    loss accuracy 
+0.005624 1.000000 </code></pre>
+</div>
+</div>
+<ul>
+<li>100 passes over the data. The full batch with the same step size needs 1,115 passes to reach this loss.</li>
+<li>
+<code>batch_size = 1</code> is <strong>stochastic gradient descent</strong>. Today the name SGD covers all batch sizes.</li>
+</ul>
+<aside class="notes"><ul>
+<li>The seed controls the shuffling. The seed of the initial weights is separate, in nn_init().</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="same-data-passes-three-batch-sizes" class="slide level2"><h2>Same Data Passes, Three Batch Sizes</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;set.seed(6027)&quot;,&quot;n2 <- 200&quot;,&quot;U <- matrix(rnorm(2 * n2), n2, 2) %*% matrix(c(1, 0.6, 0, 0.8), 2, 2)&quot;,&quot;v <- rbinom(n2, 1, plogis(U %*% c(2, -1)))&quot;,&quot;f2 <- function(b) { s <- U %*% b; mean(log1p(exp(s)) - v * s) }&quot;,&quot;g2 <- function(b, i) { u <- U[i, , drop = FALSE]; drop(crossprod(u, plogis(u %*% b) - v[i])) / length(i) }&quot;,&quot;best <- optim(c(0, 0), f2, function(b) g2(b, 1:n2), method = &quot;BFGS&quot;)&quot;,&quot;sgd_path <- function(m, step, epochs, seed, decay = 0) {&quot;,&quot;  set.seed(seed); b <- c(-2, 2); P <- matrix(b, 1)&quot;,&quot;  for (e in seq_len(epochs)) for (i in make_batches(n2, m)) { b <- b - step / (1 + decay * (e - 1)) * g2(b, i); P <- rbind(P, b) }&quot;,&quot;  P&quot;,&quot;}&quot;,&quot;paths <- list(sgd_path(200, 0.8, 5, 1), sgd_path(20, 0.8, 5, 1), sgd_path(1, 0.8, 5, 1))&quot;,&quot;sizes2 <- c(200, 20, 1); names2 <- c(&quot;full batch (200)&quot;, &quot;mini-batch (20)&quot;, &quot;single case (1)&quot;)&quot;,&quot;b1 <- seq(-2.8, 4, length.out = 90); b2 <- seq(-3, 2.9, length.out = 90)&quot;,&quot;surf <- outer(b1, b2, Vectorize(function(p, q) f2(c(p, q))))&quot;,&quot;for (pass in seq(0, 5, by = 0.25)) {&quot;,&quot;  par(mfrow = c(1, 3), oma = c(0, 0, 3, 0), mar = c(4.6, 4.8, 3.6, 0.8))&quot;,&quot;  for (k in 1:3) {&quot;,&quot;    done <- 1 + floor(pass * n2 / sizes2[k]); P <- paths[[k]][seq_len(done), , drop = FALSE]&quot;,&quot;    contour(b1, b2, surf, levels = f2(best$par) + c(0.01, 0.05, 0.12, 0.25, 0.45, 0.7, 1, 1.4, 1.9, 2.5), drawlabels = FALSE, col = &quot;grey70&quot;, lwd = 2,&quot;,&quot;            xlab = expression(theta[1]), ylab = expression(theta[2]), cex.lab = 1.9, cex.axis = 1.6,&quot;,&quot;            main = sprintf(&quot;%s\n%d updates, loss %.3f&quot;, names2[k], done - 1, f2(P[done, ])), cex.main = 1.9)&quot;,&quot;    lines(P, col = c(&quot;#003366&quot;, &quot;#e36414&quot;, &quot;#F26BAA&quot;)[k], lwd = 3); points(P, pch = 19, cex = if (k == 3) 0.6 else 1.4, col = c(&quot;#003366&quot;, &quot;#e36414&quot;, &quot;#F26BAA&quot;)[k])&quot;,&quot;    points(P[done, 1], P[done, 2], pch = 21, bg = &quot;#FFCC00&quot;, cex = 3, lwd = 2)&quot;,&quot;    points(best$par[1], best$par[2], pch = 4, cex = 3, lwd = 6)&quot;,&quot;  }&quot;,&quot;  msg <- if (pass == 0) &quot;Same start, same step size, same loss surface&quot; else if (pass < 1) &quot;The full batch is still computing its first gradient&quot; else&quot;,&quot;    if (pass < 5) &quot;Few exact steps, many noisy steps&quot; else &quot;Equal work: too slow, about right, fast but never at rest&quot;&quot;,&quot;  mtext(sprintf(&quot;After %.2f passes over the data. %s&quot;, pass, msg), outer = TRUE, cex = 1.6, font = 2, line = 0.6)&quot;,&quot;}&quot;]">
+<div class="cell-output-display">
+<div class="stepper" data-interval="900" style="width:88%">
+<div class="stepper-frames">
+<img src="./images/27-gradient-check/sgd-anim-1.png" class="stepper-frame active" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 1 of 21)"><img src="./images/27-gradient-check/sgd-anim-2.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 2 of 21)"><img src="./images/27-gradient-check/sgd-anim-3.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 3 of 21)"><img src="./images/27-gradient-check/sgd-anim-4.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 4 of 21)"><img src="./images/27-gradient-check/sgd-anim-5.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 5 of 21)"><img src="./images/27-gradient-check/sgd-anim-6.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 6 of 21)"><img src="./images/27-gradient-check/sgd-anim-7.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 7 of 21)"><img src="./images/27-gradient-check/sgd-anim-8.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 8 of 21)"><img src="./images/27-gradient-check/sgd-anim-9.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 9 of 21)"><img src="./images/27-gradient-check/sgd-anim-10.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 10 of 21)"><img src="./images/27-gradient-check/sgd-anim-11.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 11 of 21)"><img src="./images/27-gradient-check/sgd-anim-12.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 12 of 21)"><img src="./images/27-gradient-check/sgd-anim-13.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 13 of 21)"><img src="./images/27-gradient-check/sgd-anim-14.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 14 of 21)"><img src="./images/27-gradient-check/sgd-anim-15.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 15 of 21)"><img src="./images/27-gradient-check/sgd-anim-16.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 16 of 21)"><img src="./images/27-gradient-check/sgd-anim-17.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 17 of 21)"><img src="./images/27-gradient-check/sgd-anim-18.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 18 of 21)"><img src="./images/27-gradient-check/sgd-anim-19.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 19 of 21)"><img src="./images/27-gradient-check/sgd-anim-20.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 20 of 21)"><img src="./images/27-gradient-check/sgd-anim-21.png" class="stepper-frame" alt="Paths of full-batch, mini-batch and single-case gradient descent on the same loss surface at equal numbers of passes over the data (step 21 of 21)">
+</div>
+<div class="stepper-bar">
+<button type="button" data-act="first" title="Restart">↺</button><button type="button" data-act="prev" title="Previous step">◀</button><button type="button" data-act="play" title="Play / pause">▶ Play</button><button type="button" data-act="next" title="Next step">▶</button><input type="range" min="1" max="21" value="1" aria-label="Step"><span class="stepper-count">1 / 21</span>
+</div>
+</div>
+</div>
+</div>
+<aside class="notes"><ul>
+<li>Logistic regression with two coefficients, 200 cases. The cross is the maximum likelihood estimate.</li>
+<li>Before the first full pass, the full batch has not moved at all. Single-case descent has already crossed the surface.</li>
+<li>Then the roles change: single-case descent keeps jumping around the minimum, because each case pulls toward its own opinion.</li>
+<li>Be fair: all three use the same step 0.8. The full batch could take larger steps, but it would still have only five of them.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="step-size-and-decay" class="slide level2"><h2>Step Size and Decay</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;par(mfrow = c(1, 2), mar = c(4.8, 5.4, 2.8, 1))&quot;,&quot;cols <- c(&quot;#A7D5E8&quot;, &quot;#003366&quot;, &quot;#e36414&quot;)&quot;,&quot;curves <- sapply(c(0.005, 0.3, 3), function(s) nn_train(start, train$X, train$y, s, 60, 25, 6027)$trace$value)&quot;,&quot;matplot(curves, type = &quot;l&quot;, lty = 1, lwd = 5, log = &quot;y&quot;, ylim = c(0.003, 1), col = cols, xlab = &quot;epoch&quot;, ylab = &quot;training loss&quot;, main = &quot;Network on the spirals, batches of 25&quot;,&quot;,&quot;        cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.6)&quot;,&quot;legend(&quot;bottomleft&quot;, c(&quot;step 0.005&quot;, &quot;step 0.3&quot;, &quot;step 3&quot;), lwd = 5, col = cols, cex = 1.5, bty = &quot;n&quot;)&quot;,&quot;excess <- function(decay) rowMeans(sapply(1:6, function(s) {&quot;,&quot;  P <- sgd_path(1, 0.8, 30, s, decay); apply(P[1 + n2 * (1:30), ], 1, f2) - f2(best$par) }))&quot;,&quot;ex <- cbind(excess(0), excess(1))&quot;,&quot;matplot(ex, type = &quot;l&quot;, lty = 1, lwd = 5, log = &quot;y&quot;, ylim = c(5e-6, 0.1), col = c(&quot;#F26BAA&quot;, &quot;#003366&quot;), xlab = &quot;epoch&quot;, ylab = &quot;loss above the minimum&quot;,&quot;,&quot;        main = &quot;Single-case descent, two parameters&quot;, cex.lab = 1.7, cex.axis = 1.4, cex.main = 1.6)&quot;,&quot;legend(&quot;bottomleft&quot;, c(&quot;constant step 0.8&quot;, &quot;step 0.8 / epoch&quot;), lwd = 5, col = c(&quot;#F26BAA&quot;, &quot;#003366&quot;), cex = 1.5, bty = &quot;n&quot;)&quot;]">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure><p><img data-src="./images/27-gradient-check/step-decay-1.png" class="quarto-figure quarto-figure-center" style="width:80.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<strong>Left:</strong> too small wastes time, too large never settles. Try <span class="math inline">\(0.01, 0.03, 0.1, 0.3, 1\)</span> for a few epochs.</li>
+<li>
+<strong>Right:</strong> a <strong>constant</strong> step keeps noisy descent at a floor above the minimum. A <strong>decreasing</strong> step <span class="math inline">\(\eta_e=\eta/(1+\delta(e-1))\)</span> goes below it.</li>
+<li>Like the cooling schedule of simulated annealing (Lecture 14): explore first, settle later.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Decrease too fast and the method freezes before it arrives, as in annealing.</li>
+<li>The right panel averages 6 runs with different shuffles.</li>
+<li>Classical condition for convergence of SGD (Robbins and Monro, 1951): the steps sum to infinity, their squares sum to a finite number.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="batch-size-in-practice" class="slide level2"><h2>Batch Size in Practice</h2>
+<p>2,048 cases, sizes 2, 16, 16, 2, <strong>five</strong> epochs each, from the same start:</p>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;trial <- function(m) {&quot;,&quot;  tm  <- system.time(a <- nn_train(start, big$X, big$y, 0.05, 5, m, 6027))[[&quot;elapsed&quot;]]&quot;,&quot;  b   <- nn_train(start, big$X, big$y, 0.5, 5, m, 6027)&quot;,&quot;  mem <- as.numeric(object.size(nn_forward(start, big$X[seq_len(m), , drop = FALSE])$cache)) / 1e6&quot;,&quot;  c(&quot;updates per epoch&quot; = ceiling(2048 / m), &quot;seconds per epoch&quot; = tm / 5, &quot;cache (MB)&quot; = mem,&quot;,&quot;    &quot;loss, step 0.05&quot; = a$trace$value[5], &quot;loss, step 0.5&quot; = b$trace$value[5])&quot;,&quot;}&quot;,&quot;tab <- t(sapply(c(1, 16, 128, 2048), trial))&quot;,&quot;show_tab <- sapply(seq_len(ncol(tab)), function(j) vapply(if (j == 1) tab[, 1] else signif(tab[, j], 2), function(v)&quot;,&quot;  format(v, scientific = FALSE, drop0trailing = TRUE), character(1)))&quot;,&quot;colnames(show_tab) <- colnames(tab)&quot;,&quot;knitr::kable(cbind(&quot;batch size&quot; = c(1, 16, 128, 2048), show_tab), align = &quot;c&quot;, row.names = FALSE)&quot;]">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 12%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 12%">
+<col style="width: 17%">
+<col style="width: 16%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: center;">batch size</th>
+<th style="text-align: center;">updates per epoch</th>
+<th style="text-align: center;">seconds per epoch</th>
+<th style="text-align: center;">cache (MB)</th>
+<th style="text-align: center;">loss, step 0.05</th>
+<th style="text-align: center;">loss, step 0.5</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2048</td>
+<td style="text-align: center;">0.28</td>
+<td style="text-align: center;">0.0026</td>
+<td style="text-align: center;">0.1</td>
+<td style="text-align: center;">0.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">0.024</td>
+<td style="text-align: center;">0.011</td>
+<td style="text-align: center;">0.19</td>
+<td style="text-align: center;">0.044</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">128</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">0.0082</td>
+<td style="text-align: center;">0.074</td>
+<td style="text-align: center;">0.54</td>
+<td style="text-align: center;">0.19</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2048</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0.006</td>
+<td style="text-align: center;">1.1</td>
+<td style="text-align: center;">0.64</td>
+<td style="text-align: center;">0.55</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<ul>
+<li>
+<strong>Large batches:</strong> fast epochs, little noise, but few updates, and memory for all the activations.</li>
+<li>
+<strong>Small batches:</strong> many updates per epoch, but slow epochs in R and a noisy gradient.</li>
+<li>Batch size and step size belong <strong>together</strong>: small batches need small steps, large batches tolerate large ones.</li>
+</ul>
+<div class="alert">
+<p>The fair question is not “which epoch is fastest?” but “how long until the loss (later: the validation loss) reaches my target?”</p>
+</div>
+<aside class="notes"><ul>
+<li>Point at the two loss columns: the best batch size depends on the step.</li>
+<li>The memory column is the cache of the forward pass. It grows linearly with the batch size and with the number of units. For images and deep networks it is gigabytes.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="same-code-other-seeds" class="slide level2"><h2>Same Code, Other Seeds</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;final <- function(seed) {&quot;,&quot;  net <- nn_init(c(2, 16, 16, 2), seed = seed)&quot;,&quot;  nn_train(net, train$X, train$y, 0.3, epochs = 40, 25, seed)$trace$value[40]&quot;,&quot;}&quot;,&quot;runs <- sapply(1:10, final)&quot;,&quot;signif(range(runs), 2)&quot;,&quot;final(1) == final(1)&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">final</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">seed</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">net</span> <span class="op">&lt;-</span> <span class="fu">nn_init</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">16</span>, <span class="fl">16</span>, <span class="fl">2</span><span class="op">)</span>, seed <span class="op">=</span> <span class="va">seed</span><span class="op">)</span></span>
+<span>  <span class="fu">nn_train</span><span class="op">(</span><span class="va">net</span>, <span class="va">train</span><span class="op">$</span><span class="va">X</span>, <span class="va">train</span><span class="op">$</span><span class="va">y</span>, <span class="fl">0.3</span>, epochs <span class="op">=</span> <span class="fl">40</span>, <span class="fl">25</span>, <span class="va">seed</span><span class="op">)</span><span class="op">$</span><span class="va">trace</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">40</span><span class="op">]</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">runs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="va">final</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="va">runs</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.025 0.047</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">final</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span> <span class="op">==</span> <span class="fu">final</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] TRUE</code></pre>
+</div>
+</div>
+<ul>
+<li>Same seed, same number, to the last bit. <strong>Another</strong> seed, another loss: report several runs, not the best one.</li>
+</ul>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;zero <- lapply(start, function(layer) lapply(layer, function(p) 0 * p))&quot;,&quot;nn_train(zero, train$X, train$y, 0.3, 40, 25, seed = 1)$trace$value[40]&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">zero</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">start</span>, <span class="kw">function</span><span class="op">(</span><span class="va">layer</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">layer</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fl">0</span> <span class="op">*</span> <span class="va">p</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">nn_train</span><span class="op">(</span><span class="va">zero</span>, <span class="va">train</span><span class="op">$</span><span class="va">X</span>, <span class="va">train</span><span class="op">$</span><span class="va">y</span>, <span class="fl">0.3</span>, <span class="fl">40</span>, <span class="fl">25</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">trace</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">40</span><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6959</code></pre>
+</div>
+</div>
+<ul>
+<li>All weights zero: the loss stays near <span class="math inline">\(\log 2\approx0.693\)</span>. Every unit is equal and every gate is closed (Lecture 24).</li>
+</ul>
+<aside class="notes"><ul>
+<li>Bitwise equality holds on one machine with one version of R and of the linear algebra library. On another computer the last digits may differ.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="cheap-tests-before-a-long-run" class="slide level2"><h2>Cheap Tests Before a Long Run</h2>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;ten <- nn_train(start, train$X[1:10, ], train$y[1:10], step = 0.3, epochs = 500,&quot;,&quot;                batch_size = 10, seed = 1)&quot;,&quot;c(log_K        = log(2),&quot;,&quot;  first_loss   = loss_of(start, train$X, train$y),&quot;,&quot;  worst_block  = max(grad_check(small, X8, y8)),&quot;,&quot;  loss_ten     = ten$trace$value[500])&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ten</span> <span class="op">&lt;-</span> <span class="fu">nn_train</span><span class="op">(</span><span class="va">start</span>, <span class="va">train</span><span class="op">$</span><span class="va">X</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, <span class="op">]</span>, <span class="va">train</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span>, step <span class="op">=</span> <span class="fl">0.3</span>, epochs <span class="op">=</span> <span class="fl">500</span>,</span>
+<span>                batch_size <span class="op">=</span> <span class="fl">10</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>log_K        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>,</span>
+<span>  first_loss   <span class="op">=</span> <span class="fu">loss_of</span><span class="op">(</span><span class="va">start</span>, <span class="va">train</span><span class="op">$</span><span class="va">X</span>, <span class="va">train</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>,</span>
+<span>  worst_block  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu">grad_check</span><span class="op">(</span><span class="va">small</span>, <span class="va">X8</span>, <span class="va">y8</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  loss_ten     <span class="op">=</span> <span class="va">ten</span><span class="op">$</span><span class="va">trace</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="fl">500</span><span class="op">]</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      log_K  first_loss worst_block    loss_ten 
+  6.931e-01   6.709e-01   2.088e-11   2.239e-03 </code></pre>
+</div>
+</div>
+<div class="algo">
+<p>Four tests, a few seconds each. Stop at the first one that fails:</p>
+<ol type="1">
+<li>The <strong>first loss</strong> is near <span class="math inline">\(\log K\)</span>. If not: wrong labels, wrong loss, or weights of the wrong size.</li>
+<li>The <strong>gradient check</strong> passes on a small network with random biases.</li>
+<li>The network can <strong>memorize 10 cases</strong> (loss near 0). If not: a bug, or a step size that is far off.</li>
+<li>A short run on <strong>all</strong> cases with three step sizes: the loss falls for at least one of them.</li>
+</ol>
+</div>
+<ul>
+<li>Only then start the run that takes the whole night.</li>
+</ul>
+<aside class="notes"><ul>
+<li>Test 3 is cheap and strong: ten cases and 354 parameters, there is no excuse for a large loss.</li>
+<li>None of these tests says that the model is useful. That is Lecture 28.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="an-ai-shuffled-the-data" class="slide level2"><h2>An AI Shuffled the Data</h2>
+<p><strong>Prompt:</strong> <em>Shuffle the training data at the start of every epoch.</em></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw">for</span> <span class="op">(</span><span class="va">e</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">epochs</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">X</span> <span class="op">&lt;-</span> <span class="va">X</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
+<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="va">y</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>        <span class="co"># then the mini-batch steps, as before</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="aisays">
+<p>“Done. The gradient check still passes, with a relative error of 2e-11.”</p>
+</div>
+<p>That is true. But ten runs of 100 epochs end with a loss of 0.68 to 0.70 and a training accuracy of 51% on average.</p>
+<div class="activity">
+<p><span class="timer" data-minutes="5"></span> &nbsp; Groups of three.</p>
+<ol type="1">
+<li>
+<strong>(2 min)</strong> What happens to case 17 and its label? Why is the loss close to 0.69?</li>
+<li>
+<strong>(2 min)</strong> Why does the gradient check see nothing? Which of the four cheap tests <strong>does</strong>?</li>
+<li>
+<strong>(1 min)</strong> Repair the code.</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>The answers are in the private lecture notes, not here.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="explain-it-without-a-computer" class="slide level2"><h2>Explain It Without a Computer</h2>
+<p>Practice for the exams: <strong>closed book, no code</strong>, about 10 minutes.</p>
+<div class="question">
+<p>A blog post explains one training step. It contains <strong>four mistakes</strong>:</p>
+<p><em>“The network receives a batch of cases. In the forward pass it computes the loss of every weight. Then backpropagation changes the weights so that the loss goes down. To do this, the gradient is multiplied by the step size and added to the weights. After this step the network has seen the training data once, which is called an epoch.”</em></p>
+<ol type="1">
+<li>Find the four mistakes.</li>
+<li>Write a correct version in five or six sentences. Say what <strong>changes</strong> in a training step and what stays <strong>fixed</strong>.</li>
+<li>Your gradient check gives <span class="math inline">\(10^{-9}\)</span> for layer 3 and <span class="math inline">\(0.4\)</span> for layers 1 and 2. Where is the bug?</li>
+<li>You have 10,000 cases, batches of 50 and 20 epochs. How many updates? What happens to the noise of the gradient and to the cost of one update with batches of 200?</li>
+</ol>
+</div>
+<aside class="notes"><ul>
+<li>Mistakes: (1) the forward pass computes predictions, and from them ONE loss for the batch; (2) backpropagation computes the gradient, it does not change anything; (3) the scaled gradient is subtracted; (4) an epoch is a pass over all batches, not one step.</li>
+<li>Model answer: Take a batch of cases. The forward pass computes scores layer by layer, and softmax turns them into probabilities. The loss (cross-entropy) measures in one number how badly they fit the true classes. The backward pass computes the derivative of this loss with respect to every weight and bias. Then every weight and bias is moved against its derivative, by the step size times the derivative. Only the weights and biases change; the data, the architecture and the step size are fixed.</li>
+<li>3: in the step that passes the signal from layer 3 to layer 2 (gate, transpose or wrong weights).</li>
+<li>4: 200 updates per epoch, 4,000 in total. With 200 cases per batch the noise is halved and an update costs four times as many case gradients.</li>
+</ul><style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside></section><section id="into-the-package-scicomp-0.0.27" class="slide level2"><h2>Into the Package: <code>SciComp</code> 0.0.27</h2>
+<div class="checkpoint">
+<p><code>R/lec27-training.R</code> completes the small network:</p>
+<ul>
+<li>
+<code>grad_check(net, X, y, loss, h, by_block, backprop)</code>: largest relative error, or one per block</li>
+<li>
+<code>nn_train(net, X, y, loss, step, epochs, batch_size, seed, decay)</code>: a list with <code>net</code> and <code>trace</code>
+</li>
+<li>
+<code>nn_predict(net, X, type)</code>: <code>"class"</code> or <code>"prob"</code>
+</li>
+</ul>
+</div>
+<div class="cell" data-layout-align="center" data-original.code="[&quot;test_that(&quot;grad_check accepts the correct gradient and finds a planted bug&quot;, {&quot;,&quot;  expect_lt(grad_check(net, X, y), 1e-6)&quot;,&quot;  no_bias <- function(net, X, y, loss) {&quot;,&quot;    out <- nn_backprop(net, X, y, loss)&quot;,&quot;    out$grads[[1]]$b <- 0 * out$grads[[1]]$b&quot;,&quot;    out&quot;,&quot;  }&quot;,&quot;  expect_equal(grad_check(net, X, y, by_block = TRUE, backprop = no_bias)[[&quot;b1&quot;]], 1)&quot;,&quot;})&quot;]">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">test_that</span><span class="op">(</span><span class="st">"grad_check accepts the correct gradient and finds a planted bug"</span>, <span class="op">{</span></span>
+<span>  <span class="fu">expect_lt</span><span class="op">(</span><span class="fu">grad_check</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span><span class="op">)</span>, <span class="fl">1e-6</span><span class="op">)</span></span>
+<span>  <span class="va">no_bias</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span>, <span class="va">loss</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">nn_backprop</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span>, <span class="va">loss</span><span class="op">)</span></span>
+<span>    <span class="va">out</span><span class="op">$</span><span class="va">grads</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fl">0</span> <span class="op">*</span> <span class="va">out</span><span class="op">$</span><span class="va">grads</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">b</span></span>
+<span>    <span class="va">out</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu">expect_equal</span><span class="op">(</span><span class="fu">grad_check</span><span class="op">(</span><span class="va">net</span>, <span class="va">X</span>, <span class="va">y</span>, by_block <span class="op">=</span> <span class="cn">TRUE</span>, backprop <span class="op">=</span> <span class="va">no_bias</span><span class="op">)</span><span class="op">[[</span><span class="st">"b1"</span><span class="op">]</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>We also test the <strong>test</strong>: a check that never fails is worth nothing.</li>
+</ul></section><section id="the-same-idea-in-python" class="slide level2"><h2>The Same Idea in Python</h2>
+<div class="midi">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> nn_train(net, X, y, step, epochs, batch_size, seed, decay<span class="op">=</span><span class="fl">0.0</span>):</span>
+<span id="cb41-2"><a aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Mini-batch gradient descent; returns the network and the loss per epoch."""</span></span>
+<span id="cb41-3"><a aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(seed)</span>
+<span id="cb41-4"><a aria-hidden="true" tabindex="-1"></a>    trace <span class="op">=</span> []</span>
+<span id="cb41-5"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> e <span class="kw">in</span> <span class="bu">range</span>(epochs):</span>
+<span id="cb41-6"><a aria-hidden="true" tabindex="-1"></a>        order <span class="op">=</span> rng.permutation(<span class="bu">len</span>(y))                      <span class="co"># shuffle</span></span>
+<span id="cb41-7"><a aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, <span class="bu">len</span>(y), batch_size):</span>
+<span id="cb41-8"><a aria-hidden="true" tabindex="-1"></a>            i <span class="op">=</span> order[k:k <span class="op">+</span> batch_size]</span>
+<span id="cb41-9"><a aria-hidden="true" tabindex="-1"></a>            _, grads <span class="op">=</span> nn_backprop(net, X[i], y[i])</span>
+<span id="cb41-10"><a aria-hidden="true" tabindex="-1"></a>            net <span class="op">=</span> [(W <span class="op">-</span> step <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> decay <span class="op">*</span> e) <span class="op">*</span> dW, b <span class="op">-</span> step <span class="op">/</span> (<span class="dv">1</span> <span class="op">+</span> decay <span class="op">*</span> e) <span class="op">*</span> db)</span>
+<span id="cb41-11"><a aria-hidden="true" tabindex="-1"></a>                   <span class="cf">for</span> (W, b), (dW, db) <span class="kw">in</span> <span class="bu">zip</span>(net, grads)]</span>
+<span id="cb41-12"><a aria-hidden="true" tabindex="-1"></a>        trace.append(nn_backprop(net, X, y)[<span class="dv">0</span>])</span>
+<span id="cb41-13"><a aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> net, trace</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<ul>
+<li>
+<code>default_rng(seed)</code> is a <strong>local</strong> random generator: the function does not disturb the rest of the program. In R, <code><a href="https://rdrr.io/r/base/Random.html">set.seed()</a></code> changes the global state. Full script with the gradient check: <code>python/27-gradient-check.py</code>.</li>
+</ul></section><section id="summary" class="slide level2"><h2>Summary</h2>
+<ul>
+<li>A falling loss does not prove a correct gradient. <strong>Central differences</strong> with <span class="math inline">\(h=10^{-5}\)</span> and a <strong>relative error per block</strong> do the job, and the pattern of the report locates the bug.</li>
+<li>A mini-batch gradient is a <strong>sample mean</strong>: unbiased, noise <span class="math inline">\(\propto1/\sqrt m\)</span>, cost <span class="math inline">\(\propto m\)</span>.</li>
+<li>One <strong>epoch</strong> = every case once, in random order. Decrease the step to settle down.</li>
+<li>Fix seeds, report several of them, and compare at equal time or equal data passes.</li>
+</ul>
+<div class="prep">
+<p><strong>Validation, imbalance and scientific usefulness (Lecture 28, quiz).</strong> Read the pages linked on the <a href="https://mmadoliat.github.io/scicomp-s27/prep.html">prep page</a> and be ready to answer:</p>
+<ol type="1">
+<li>In a sample of 1,000 cases, 10 are positive. A model always says “negative”. What is its accuracy, and what share of the positives does it find?</li>
+<li>Why must the cases used to judge a model be different from the cases used to train it?</li>
+</ol>
+</div>
+
+
+</section></section>
+</div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="logo.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p><a href="https://mmadoliat.github.io/scicomp-s27/">mmadoliat.github.io/scicomp-s27</a></p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="../site_libs/revealjs/dist/reveal.js"></script><!-- reveal.js plugins --><script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script><script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script><script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script><script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script><script src="../site_libs/revealjs/plugin/notes/notes.js"></script><script src="../site_libs/revealjs/plugin/search/search.js"></script><script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script><script src="../site_libs/revealjs/plugin/math/math.js"></script><script>window.define = window.backupDefine; window.backupDefine = undefined;</script><script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': false,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1800,
+
+        height: 1000,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 5.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script><script>
+    /* Animation player (.stepper) and activity countdown (.timer) for MSSC 6000 */
+    (function () {
+      function initStepper(box) {
+        var frames = box.querySelectorAll(".stepper-frame"),
+            slider = box.querySelector("input[type=range]"),
+            count  = box.querySelector(".stepper-count"),
+            play   = box.querySelector("[data-act=play]"),
+            wait   = parseFloat(box.dataset.interval) || 1000,
+            k = 0, id = null;
+        function show(i) {
+          k = Math.max(0, Math.min(frames.length - 1, i));
+          frames.forEach(function (f, j) { f.classList.toggle("active", j === k); });
+          slider.value = k + 1;
+          count.textContent = (k + 1) + " / " + frames.length;
+        }
+        function stop() { clearInterval(id); id = null; play.innerHTML = "&#9654; Play"; }
+        function start() {
+          if (k === frames.length - 1) show(0);
+          play.innerHTML = "&#10074;&#10074; Pause";
+          id = setInterval(function () {
+            if (k >= frames.length - 1) { stop(); } else { show(k + 1); }
+          }, wait);
+        }
+        box.addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          var act = b.dataset.act;
+          if (act === "play") { id ? stop() : start(); }
+          else { stop(); show(act === "first" ? 0 : act === "prev" ? k - 1 : k + 1); }
+          b.blur();
+        });
+        slider.addEventListener("input", function () { stop(); show(slider.value - 1); });
+        slider.addEventListener("change", function () { slider.blur(); });
+        show(0);
+      }
+      function initTimer(el) {
+        var total = Math.round(parseFloat(el.dataset.minutes || el.getAttribute("minutes") || 5) * 60),
+            left = total, id = null;
+        function draw() {
+          var s = Math.abs(left);
+          el.textContent = "⏱ " + (left < 0 ? "-" : "") + Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
+          el.classList.toggle("running", !!id);
+          el.classList.toggle("over", left <= 0);
+        }
+        el.title = "Click: start / pause. Double-click: reset.";
+        el.addEventListener("click", function () {
+          if (id) { clearInterval(id); id = null; }
+          else { id = setInterval(function () { left--; draw(); }, 1000); }
+          draw();
+        });
+        el.addEventListener("dblclick", function () { clearInterval(id); id = null; left = total; draw(); });
+        draw();
+      }
+      document.querySelectorAll(".stepper").forEach(initStepper);
+      document.querySelectorAll(".timer").forEach(initTimer);
+    })();
+    </script><script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script><script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/mmadoliat\.github\.io\/scicomp-s27\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+
+
+</body></html>
