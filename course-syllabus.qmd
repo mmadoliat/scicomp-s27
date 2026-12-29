@@ -67,7 +67,7 @@ There is no required textbook to buy. The slides are the main reference, and the
 ## Grading Breakdown
 
 -   **Quizzes:** 30% (13 quizzes; the lowest two are dropped)
--   **Exams:** 30% (in-class midterm 15% on March 9 and in-class final 15% on May 10, both closed book)
+-   **Exams:** 30% (in-class midterm 15% on March 16 and in-class final 15% on May 10, both closed book)
 -   **Group Project:** 30%
 -   **Homework:** 10% (six assignments)
 
@@ -89,9 +89,9 @@ There is no required textbook to buy. The slides are the main reference, and the
 
 **Notes:**
 
--   Quizzes are given at the beginning of class on Tuesdays. There are no make-up quizzes; the two dropped quizzes cover illness, travel, and late arrivals.
+-   Quizzes are given at the beginning of class on Tuesdays. There is no quiz on the day of the midterm. There are no make-up quizzes; the two dropped quizzes cover illness, travel, and late arrivals.
 
--   Both exams are written on paper and test ideas, not syntax: describing a search space, designing an algorithm, tracing it by hand, estimating its cost, and explaining how to validate it.
+-   The midterm covers Lectures 1 to 14. Both exams are written on paper and test ideas, not syntax: describing a search space, designing an algorithm, tracing it by hand, estimating its cost, and explaining how to validate it.
 
 -   No late homework will be accepted, and no make-up work will be allowed unless in the case of an emergency. Submit incomplete work if necessary.
 
@@ -142,7 +142,7 @@ If you are unsure if the use of a particular resource complies with the academic
     -   Brute force, greedy algorithms, divide-and-conquer
     -   Dynamic programming, backtracking, branch-and-bound
     -   Local search and simulated annealing
--   Reliable and Efficient Scientific Computation (Lectures 16-21)
+-   Reliable and Efficient Scientific Computation (Lectures 15, 16 and 18-21)
     -   Floating-point computation, conditioning, stability, and validation
     -   Vectorization, profiling, compiled code with Rcpp, sparse computation
     -   Gradient-based iteration
@@ -159,14 +159,14 @@ If you are unsure if the use of a particular resource complies with the academic
 -   **Tuesday, January 19:** Classes begin
 -   **Wednesday, January 27:** Add/drop ends
 -   **Friday, February 12:** Project groups due
--   **Tuesday, March 9:** Midterm exam (in class)
 -   **Friday, March 12:** Project proposal due
+-   **Tuesday, March 16:** Midterm exam (in class, closed book)
 -   **Thursday - Monday, March 18 - 29:** Spring/Easter Break
 -   **Friday, April 16:** Last day to withdraw with W; project checkpoint due
 -   **Thursday, May 6:** Project presentations (in class)
 -   **Friday, May 7:** Project report due
 -   **Saturday, May 8:** Classes end
--   **Monday, May 10, 10:30am - 12:30pm:** Final exam (in class, closed book)
+-   **Monday, May 10, 10:30am - 12:30pm:** Final exam (CU 208, closed book)
 
 For more important dates, see the full [MU Academic Calendar](https://www.marquette.edu/central/registrar/2027-spring-academic-calendar.php).
 

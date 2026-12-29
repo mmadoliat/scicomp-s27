@@ -730,7 +730,7 @@ rbind(n = n, function_calls = sapply(n, calls), different_problems = n + 1)
 
 ::: notes
 - Quicksort with bad pivots is the third row: on sorted input with the first element as pivot, one side is empty.
-- The first row still has its uses: halves can run in parallel, and summing in pairs reduces the rounding error (Lecture 16).
+- The first row still has its uses: halves can run in parallel, and summing in pairs reduces the rounding error (Lecture 15).
 :::
 
 ## Recursion Meets Reality in R

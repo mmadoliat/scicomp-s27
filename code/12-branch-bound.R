@@ -180,6 +180,13 @@ axis(2, at = 10^(1:5), labels = format(10^(1:5), big.mark = ",", scientific = FA
 text(16.5, med[, 6], c("full tree", "sum bound", "fractional bound"), pos = 4, xpd = NA, cex = 1.5, font = 2, col = c("#e36414", "#5BA3BF", "#003366"))
 
 
+# An AI Made It Faster. Is It Still Right? ------------------------------------
+
+ai_floor <- function(i, room, w, v) floor(frac_bound(i, room, w, v))
+ai_old <- knapsack_bb(w, v, W); ai_new <- knapsack_bb(w, v, W, bound = ai_floor)
+stopifnot(identical(ai_old$solution, ai_new$solution))
+
+
 # Checking the Activity: The Bound --------------------------------------------
 
 hours <- rbind(c(6, 2, 5, 4), c(5, 8, 7, 8), c(3, 7, 2, 1), c(6, 5, 7, 2))

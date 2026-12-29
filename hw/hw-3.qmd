@@ -4,7 +4,7 @@ subtitle: "Due Friday, March 5, 11:59 pm on D2L"
 editor: visual
 ---
 
-**Covers** Lectures 10 to 13; Problem 1 (f) and Problem 3 (d) need Lecture 14. **Package:** SciComp 0.0.13, and 0.0.14 for Problem 3 (d) ([how to update](../scicomp-package.html)). **Total:** 100 points, about 3 to 4 hours. Problem 1 is good practice for the midterm on Tuesday, March 9.
+**Covers** Lectures 10 to 13; Problem 1 (f) and Problem 3 (d) need Lecture 14. **Package:** SciComp 0.0.13, and 0.0.14 for Problem 3 (d) ([how to update](../scicomp-package.html)). **Total:** 100 points, about 3 to 4 hours. Problem 1 is good practice for the midterm on Tuesday, March 16.
 
 **Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures, and in its first line the link to your GitHub homework repository with the functions in `R/` and the tests in `tests/`.
 

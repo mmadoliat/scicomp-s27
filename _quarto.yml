@@ -75,10 +75,11 @@ website:
             text: "13. Local Search"
           - href: slides/14-annealing.qmd
             text: "14. Simulated Annealing"
-          - href: slides/16-floating-point.qmd
-            text: "16. Floating-Point"
-          - href: slides/17-conditioning.qmd
-            text: "17. Conditioning & Stability"
+          - href: slides/15-floating-point.qmd
+            text: "15. Floating-Point"
+          - href: slides/16-conditioning.qmd
+            text: "16. Conditioning & Stability"
+          - text: "17. Midterm Exam"
           - href: slides/18-profiling.qmd
             text: "18. Vectorize & Profile"
           - href: slides/19-rcpp.qmd

@@ -5,7 +5,7 @@ toc-depth: 2
 editor: visual
 ---
 
-Prepare each lecture **before** class: read what is listed (30 to 60 minutes per week in total) and answer the questions in your own words, on paper. The first two questions are the ones on the last slide of the previous lecture. You do not have to understand everything in the reading. If a question stays open, bring it to class.
+Prepare each lecture **before** class: read what is listed (30 to 65 minutes per week in total) and answer the questions in your own words, on paper. The first two questions are the ones on the last slide of the previous lecture. You do not have to understand everything in the reading. If a question stays open, bring it to class.
 
 Every Tuesday starts with a **10-minute quiz**. It asks about the lectures of the previous week and about the preparation for the day. The questions on this page are the best practice for it: a quiz uses the same ideas, usually with other numbers. If you can answer the questions of the week without looking at your notes, you are ready. There is no quiz on Thursdays, but the Thursday lecture counts for the quiz of the next Tuesday. The two lowest quizzes are dropped (see the [syllabus](course-syllabus.qmd)).
 
@@ -201,7 +201,7 @@ No preparation for the first class. Bring a laptop, paper, and a pen, and start 
 
 ## Week 7: March 2 and 4
 
-*Reading time: about 30 minutes.*
+*Reading time: about 45 minutes.*
 
 ### Lecture 13 (Tuesday): [Local Search and Hill Climbing](slides/13-local-search.qmd)
 
@@ -222,6 +222,7 @@ No preparation for the first class. Bring a laptop, paper, and a pen, and start 
 **Read:**
 
 -   [Luke, *Essentials of Metaheuristics*](https://people.cs.gmu.edu/~sean/book/metaheuristics/) (free PDF), Section 2.4 "Simulated Annealing", from page 25 (10 min). Take care of the sign when we minimize: a candidate that is worse by $\Delta$ is accepted with probability $e^{-\Delta/T}$.
+-   The [linear algebra refresher](#linear-algebra), Parts 1 to 3 (15 min). You need it next week, for Lecture 16.
 -   Look through the midterm checklist at the end of the [Lecture 14 deck](slides/14-annealing.qmd) before class and bring your questions (5 min).
 
 **Be ready to answer:**
@@ -232,9 +233,9 @@ No preparation for the first class. Bring a laptop, paper, and a pen, and start 
 
 ## Linear algebra refresher {#linear-algebra}
 
-*Reading time: about 25 minutes in total. Read Parts 1 to 3 before Lecture 17 (March 16), Part 4 before Lecture 20 (April 6), and Part 5 before Lecture 21 (April 8). The midterm does not use it.*
+*Reading time: about 25 minutes in total. Read Parts 1 to 3 before Lecture 16 (March 11), Part 4 before Lecture 20 (April 6), and Part 5 before Lecture 21 (April 8). The midterm does not use it.*
 
-Linear algebra is not a prerequisite of this course. The five ideas below are what Lectures 17 to 28 use. If they are all new to you, watch chapters 3, 4 and 14 of [*Essence of linear algebra*](https://3blue1brown.com/topics/linear-algebra) first (optional). One small matrix is the example in all of them:
+Linear algebra is not a prerequisite of this course. The five ideas below are what Lectures 16 to 28 use. If they are all new to you, watch chapters 3, 4 and 14 of [*Essence of linear algebra*](https://3blue1brown.com/topics/linear-algebra) first (optional). One small matrix is the example in all of them:
 
 $$A=\begin{pmatrix}2&1\\1&2\end{pmatrix}$$
 
@@ -259,7 +260,7 @@ Solving $Ax=b$ means finding the $x$ that $A$ turns into $b$. For $b=(3,3)$ the 
 
 -   The **norm** of a vector is its length, $\|x\|=\sqrt{x_1^2+\dots+x_p^2}$. In R: `sqrt(sum(x^2))`.
 -   The norm of a matrix is its largest stretch, $\|A\|=\max_{x\ne0}\|Ax\|/\|x\|$. This is why $\|Ax\|\le\|A\|\,\|x\|$ for every $x$. In R: `norm(A, "2")`.
--   Our $A$ stretches $(1,1)$ to $(3,3)$, a factor of 3, and it stretches no vector by more. So $\|A\|=3$. In the same way $\|A^{-1}\|=1$. Lecture 17 explains why the product $\|A\|\,\|A^{-1}\|$ tells how much an input error can grow.
+-   Our $A$ stretches $(1,1)$ to $(3,3)$, a factor of 3, and it stretches no vector by more. So $\|A\|=3$. In the same way $\|A^{-1}\|=1$. Lecture 16 explains why the product $\|A\|\,\|A^{-1}\|$ tells how much an input error can grow.
 
 ### Part 4: Eigenvectors, the directions that stay
 
@@ -311,13 +312,11 @@ eigen(A)                            # Part 4: eigenvectors scaled to length 1
 
 ## Week 8: March 9 and 11
 
-*Reading time: about 35 minutes.*
+*Reading time: about 65 minutes, if you read the linear algebra refresher last week.*
 
-### Tuesday: Midterm Exam
+### Lecture 15 (Tuesday): [Floating-Point Computation](slides/15-floating-point.qmd)
 
-In class, closed book, Lectures 1 to 14. Use the checklist at the end of the [Lecture 14 deck](slides/14-annealing.qmd) and the practice questions of the [review deck](slides/99-review.qmd) that belong to Lectures 1 to 14. Solve the slides "Explain It Without a Computer" again on paper, without looking at your notes. No quiz and no reading for this day.
-
-### Lecture 16 (Thursday): [Floating-Point Computation](slides/16-floating-point.qmd)
+**Quiz 7** covers Lectures 13 and 14 and the preparation for Lecture 15.
 
 **Read:**
 
@@ -331,19 +330,11 @@ In class, closed book, Lectures 1 to 14. Use the checklist at the end of the [Le
 2.  How far is the next larger double from 1? And from 1,000,000?
 3.  Compute $1.23457-1.23412$. How many significant digits did the two numbers have, and how many does the difference have?
 
-## Week 9: March 16
-
-*Reading time: about 45 minutes.*
-
-No class on Thursday, March 18 (Spring Break), Tuesday, March 23 (Spring Break), and Thursday, March 25 (Easter Break).
-
-### Lecture 17 (Tuesday): [Conditioning, Stability, Validation](slides/17-conditioning.qmd)
-
-**Quiz 7** covers the ideas of Lectures 13 and 14, Lecture 16, and the preparation for Lecture 17.
+### Lecture 16 (Thursday): [Conditioning, Stability, Validation](slides/16-conditioning.qmd)
 
 **Read:**
 
--   The [linear algebra refresher](#linear-algebra), Parts 1 to 3 (15 min).
+-   The [linear algebra refresher](#linear-algebra), Parts 1 to 3, if you have not read it yet.
 -   [Heath, *Scientific Computing*, slides for Chapter 1](https://classpages.cselabs.umn.edu/Fall-2021/csci5304/HeathSlides/chap01.pdf): slides 13 to 23, on forward and backward error, conditioning, and stability (25 min).
 -   R help page `?rcond`, the first paragraphs (5 min).
 
@@ -353,13 +344,21 @@ No class on Thursday, March 18 (Spring Break), Tuesday, March 23 (Spring Break),
 2.  What is the residual of an approximate solution $\hat{x}$ of $Ax=b$? Do you need the true solution to compute it?
 3.  Two programs solve the same problem and return the same wrong number. Name two possible explanations.
 
+## Week 9: March 16
+
+### Tuesday, March 16: Midterm Exam
+
+In class, closed book, Lectures 1 to 14. Use the checklist at the end of the [Lecture 14 deck](slides/14-annealing.qmd) and the practice questions of the [review deck](slides/99-review.qmd) that belong to Lectures 1 to 14. Solve the slides "Explain It Without a Computer" again on paper, without looking at your notes. No quiz and no reading for this day.
+
+No class on Thursday, March 18 (Spring Break), Tuesday, March 23 (Spring Break), and Thursday, March 25 (Easter Break).
+
 ## Week 10: March 30 and April 1
 
 *Reading time: about 55 minutes.*
 
 ### Lecture 18 (Tuesday): [Vectorization, Benchmarking and Profiling](slides/18-profiling.qmd)
 
-**Quiz 8** covers Lecture 17 and the preparation for Lecture 18.
+**Quiz 8** covers Lectures 15 and 16 and the preparation for Lecture 18.
 
 **Read:**
 

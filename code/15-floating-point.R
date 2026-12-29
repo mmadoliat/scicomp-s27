@@ -1,5 +1,5 @@
 # MSSC 6000 Scientific Computing: Floating-Point Computation
-# R code from the slides: https://mmadoliat.github.io/scicomp-s27/slides/16-floating-point.html
+# R code from the slides: https://mmadoliat.github.io/scicomp-s27/slides/15-floating-point.html
 # Run it from top to bottom in a fresh session.
 
 library(knitr)
@@ -302,7 +302,7 @@ legend("topleft", c("textbook formula", "Welford", "two passes"), col = c("#e364
        lwd = 4, pch = 19, cex = 1.6, bty = "n")
 
 
-# Into the Package: SciComp 0.0.16 --------------------------------------------
+# Into the Package: SciComp 0.0.15 --------------------------------------------
 
 # (not run on the slide)
 # test_that("the variance does not change when the data are shifted", {

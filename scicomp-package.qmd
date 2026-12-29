@@ -39,8 +39,8 @@ The version number tells you the lecture: version 0.0.*N* contains everything up
 | 12 | Branch and bound | `knapsack_bb()` |
 | 13 | Local search | `hill_climb()`, `random_restart()`, `tour_length()`, `two_opt_move()` |
 | 14 | Simulated annealing | `simulated_anneal()` |
-| 16 | Floating-point computation | `float_bits()`, `sum_kahan()`, `var_welford()` |
-| 17 | Conditioning and stability | `quadratic_roots()`, `solve_report()` |
+| 15 | Floating-point computation | `float_bits()`, `sum_kahan()`, `var_welford()` |
+| 16 | Conditioning and stability | `quadratic_roots()`, `solve_report()` |
 | 18 | Vectorization and profiling | `pairwise_dist()` |
 | 19 | Compiled code | `edit_distance_cpp()`, `pairwise_dist(method = "cpp")` |
 | 20 | Sparse computation | `google_matrix()`, `pagerank()` |

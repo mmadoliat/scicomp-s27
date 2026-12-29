@@ -1,5 +1,5 @@
 # MSSC 6000 Scientific Computing: Conditioning and Stability
-# R code from the slides: https://mmadoliat.github.io/scicomp-s27/slides/17-conditioning.html
+# R code from the slides: https://mmadoliat.github.io/scicomp-s27/slides/16-conditioning.html
 # Run it from top to bottom in a fresh session.
 
 library(knitr)
@@ -105,6 +105,14 @@ solve_report <- function(A, b) {
        error_bound = max(residual, .Machine$double.eps) / rcond(A))
 }
 str(solve_report(hilbert(8), rowSums(hilbert(8)))[-1])
+
+
+# An AI Checked Its Own Answer ------------------------------------------------
+
+ai <- local({
+  A <- hilbert(10); b <- rowSums(A); x <- solve(A, b)
+  c(residual = norm2(b - A %*% x) / norm2(b), kappa = kappa(A, exact = TRUE))
+})
 
 
 # The Quadratic Formula, Done Right -------------------------------------------
@@ -229,7 +237,7 @@ order_of <- function(w) { e <- sapply(n, error, w = w); log2(e[-4] / e[-1]) }
 cbind(n = n[-1], order_v1 = order_of(w_v1), order_v2 = order_of(w_v2))
 
 
-# Into the Package: SciComp 0.0.17 --------------------------------------------
+# Into the Package: SciComp 0.0.16 --------------------------------------------
 
 # (not run on the slide)
 # test_that("the error bound is valid when the true solution is known", {

@@ -247,7 +247,7 @@ bisect(mix, -10, 10)$solution
 - The same loop as in the script. New are the arguments, the two checks, and the last line.
 - Ask what bisect(mix, 10, -10) would do without stopifnot(): the width is negative, so the loop stops after one step and returns 0 as if it were a solution.
 - evals = k + 3: two end points, k midpoints, and one final evaluation for value.
-- Why max_iter if bisection always converges? With a tolerance below the spacing of floating-point numbers the width never gets there (Lecture 16).
+- Why max_iter if bisection always converges? With a tolerance below the spacing of floating-point numbers the width never gets there (Lecture 15).
 :::
 
 ## The Worst Error Is No Error

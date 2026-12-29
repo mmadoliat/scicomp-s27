@@ -459,7 +459,7 @@ for (kp in c(2, 25)) {
 ::: notes
 - For large kappa the factor is 1 - 2/(kappa + 1), so k is about (kappa/2) log(1/tolerance).
 - The vertical axis of the lower panel is stretched; the zigzag is real, the angles are not.
-- Link to Lecture 17: there kappa(A) amplified errors in the data. Here the same number costs iterations.
+- Link to Lecture 16: there kappa(A) amplified errors in the data. Here the same number costs iterations.
 :::
 
 ## Remedy 1: Momentum
@@ -557,7 +557,7 @@ print(data.frame(step = s, t(sapply(s, stop_by_change))), digits = 3)
 
 ::: notes
 - With s = 0.00001 the first move is already below the tolerance, so the rule fires at iteration 1 with f = 280, the value at the start. The gradient norm would have shown it: it is still 45.
-- This is the iterative version of Lecture 17: a small change is not a small error. If the factor is rho, the remaining error is up to rho/(1 - rho) times the last change.
+- This is the iterative version of Lecture 16: a small change is not a small error. If the factor is rho, the remaining error is up to rho/(1 - rho) times the last change.
 :::
 
 ## A Gradient Without Calculus
@@ -613,7 +613,7 @@ legend("bottomleft", c("forward difference", "central difference"), col = c("#e3
 Error of the derivative of $e^{\sin x}$ at $x=1$. Read from **right to left**.
 
 - Right side: **truncation**. Slope 1 for forward, slope 2 for central.
-- Left side: **rounding**. We subtract nearly equal numbers and divide by a tiny one (Lecture 16).
+- Left side: **rounding**. We subtract nearly equal numbers and divide by a tiny one (Lecture 15).
 - Good choices (dashed): $h\approx\varepsilon^{1/3}\approx 6\cdot10^{-6}$ for central, $h\approx\varepsilon^{1/2}\approx 10^{-8}$ for forward.
 :::
 ::::
@@ -651,7 +651,7 @@ nll_grad <- function(beta, X, y) {
 $$L \le \tfrac14\,\lambda_{\max}\left(\bX^\T\bX/n\right) \qquad\text{gives a safe step } s = 1/L \text{ before we start}.$$
 
 ::: notes
-- log(1 + e^eta) overflows for eta = 800. The identity log(1 + e^eta) = max(eta, 0) + log(1 + e^-|eta|) does not. This is Lecture 16 at work.
+- log(1 + e^eta) overflows for eta = 800. The identity log(1 + e^eta) = max(eta, 0) + log(1 + e^-|eta|) does not. This is Lecture 15 at work.
 - f is convex, so a flat point is a global minimum. For neural networks (Lecture 24 on) that will no longer be true.
 :::
 
@@ -709,7 +709,7 @@ best_nll  <- as.numeric(-logLik(reference)) / n
 ::: notes
 - The coefficients on the original scale: beta_j = gamma_j / sd_j, and beta_0 = gamma_0 - sum of gamma_j mean_j / sd_j.
 - kappa here is the condition number of M^T M, a proxy for the Hessian, which also contains the weights W.
-- Same lesson as in Lecture 17: centering a polynomial regression.
+- Same lesson as in Lecture 16: centering a polynomial regression.
 :::
 
 ## Newton in One Slide

@@ -505,7 +505,7 @@ Let `f <- function(v) { v[1] <- 0; sum(v) }`. What happens to `x` after `f(x)`?
 ::: notes
 - If students run this inside RStudio, the last line may be FALSE: the Environment pane can hold a second reference to y, and then R copies once more.
 - x is unchanged. The assignment inside f copies the full vector: for a vector of 1 GB, an extra GB is needed for a moment.
-- On Thursday we meet C++, where this protection does not exist: a function can change the caller's vector.
+- In Lecture 19 we meet C++, where this protection does not exist: a function can change the caller's vector.
 - The prep question: one copy after y <- x, two after y[1] <- 0.
 :::
 
@@ -603,7 +603,7 @@ s <- rowSums(P^2); D2 <- outer(s, s, "+") - 2 * tcrossprod(P)
 data.frame(smallest_square = min(D2), negative = sum(D2 < 0))
 ```
 
-- We subtract $2\,\bx_i^\T\bx_j$ from $s_i+s_j$, both near $6\times10^{8}$ (Lecture 16). `pmax(D2, 0)` prevents the `NaN`, not the error.
+- We subtract $2\,\bx_i^\T\bx_j$ from $s_i+s_j$, both near $6\times10^{8}$ (Lecture 15). `pmax(D2, 0)` prevents the `NaN`, not the error.
 - Distances do not change when we **shift** all points. So center first:
 
 ```{r}
@@ -713,7 +713,7 @@ data.frame(block = blocks, seconds, one_block_MB = 8 * blocks * 4000 / 1e6)
 Stop as soon as it is fast enough. An hour of your time is worth many hours of computer time.
 :::
 
-- Step 6 is Thursday's lecture. Notice that it comes **last**.
+- Step 6 is the topic of Lecture 19. Notice that it comes **last**.
 
 ## Explain It Without a Computer
 
@@ -758,7 +758,7 @@ test_that("both methods agree with each other and with stats::dist", {
 })
 ```
 
-- On Thursday the same function gets a third method, `"cpp"`, and the same tests will check it.
+- In Lecture 19 the same function gets a third method, `"cpp"`, and the same tests will check it.
 
 ## The Same Idea in Python
 

@@ -345,6 +345,20 @@ c(log_K        = log(2),
   loss_ten     = ten$trace$value[500])
 
 
+# An AI Shuffled the Data -----------------------------------------------------
+
+ai_runs <- sapply(1:10, function(seed) {
+  set.seed(seed); net <- start; X <- train$X; y <- train$y; n <- nrow(X)
+  for (e in 1:100) {
+    X <- X[sample(nrow(X)), ]
+    y <- y[sample(length(y))]
+    for (i in split(seq_len(n), ceiling(seq_len(n) / 25)))
+      net <- nn_update(net, nn_backprop(net, X[i, ], y[i])$grads, 0.3)
+  }
+  c(loss = loss_of(net, train$X, train$y), accuracy = 100 * accuracy(net, train))
+})
+
+
 # Into the Package: SciComp 0.0.27 --------------------------------------------
 
 # (not run on the slide)

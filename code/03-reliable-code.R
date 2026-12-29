@@ -285,6 +285,12 @@ sapply(sabotage, function(f) !c(
   order = near(f(x[c(2, 1, 3:6)], 1), f(x, 1))))
 
 
+# An AI Wrote This. Is It Right? ----------------------------------------------
+
+longest_rain <- function(rain) max(rle(rain)$lengths)
+longest_rain(c(TRUE, TRUE, TRUE, FALSE, TRUE))      # 3 is correct
+
+
 # Into the Package: SciComp 0.0.3 ---------------------------------------------
 
 check_count <- function(n, name = deparse(substitute(n))) {

@@ -129,7 +129,7 @@ source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 
 ::: notes
 - Pacing (Thursday, 75 min): opening vote ~5 | central differences, relative error, the verdict ~14 | choosing h, kinks ~8 | group activity and answers ~13 | mini-batches: variance, epochs, code ~12 | animation ~6 | step size, decay, batch size ~8 | on-paper practice, package, wrap-up ~9.
-- If time is short, skip "Same Code, Other Seeds" and "Batch Size in Practice" and assign them as reading. "Explain It Without a Computer" is practice for home; do its question 1 in class.
+- For the 5-minute activity "An AI Shuffled the Data", leave "Same Code, Other Seeds" and "Batch Size in Practice" as reading. "Explain It Without a Computer" is practice for home; do its question 1 in class.
 - Functions from Lectures 24 to 26 are loaded silently at the top of the deck.
 :::
 
@@ -422,7 +422,7 @@ text(1e-4, 1e-3, "truncation", cex = 1.5); text(1e-11, 1e-8, "rounding", cex = 1
 
 $$\text{error}\;\approx\;\underbrace{c_1h^2}_{\text{truncation}}+\underbrace{c_2\,\varepsilon/h}_{\text{cancellation}},\qquad \varepsilon\approx2\cdot10^{-16}\;\;\Rightarrow\;\; h^\ast\sim\varepsilon^{1/3}\approx 6\cdot10^{-6}$$
 
-- Two nearly equal losses are subtracted, then the rounding error is divided by $2h$ (Lectures 16, 17).
+- Two nearly equal losses are subtracted, then the rounding error is divided by $2h$ (Lectures 15, 16).
 - One-sided differences are best at $h\sim\varepsilon^{1/2}\approx10^{-8}$, and about three digits **worse** even there.
 - Practical rule: central differences with $h=10^{-5}$.
 
@@ -826,6 +826,49 @@ Four tests, a few seconds each. Stop at the first one that fails:
 ::: notes
 - Test 3 is cheap and strong: ten cases and 354 parameters, there is no excuse for a large loss.
 - None of these tests says that the model is useful. That is Lecture 28.
+:::
+
+## An AI Shuffled the Data
+
+```{r}
+#| include: false
+ai_runs <- sapply(1:10, function(seed) {
+  set.seed(seed); net <- start; X <- train$X; y <- train$y; n <- nrow(X)
+  for (e in 1:100) {
+    X <- X[sample(nrow(X)), ]
+    y <- y[sample(length(y))]
+    for (i in split(seq_len(n), ceiling(seq_len(n) / 25)))
+      net <- nn_update(net, nn_backprop(net, X[i, ], y[i])$grads, 0.3)
+  }
+  c(loss = loss_of(net, train$X, train$y), accuracy = 100 * accuracy(net, train))
+})
+```
+
+**Prompt:** *Shuffle the training data at the start of every epoch.*
+
+```r
+for (e in seq_len(epochs)) {
+  X <- X[sample(nrow(X)), ]
+  y <- y[sample(length(y))]        # then the mini-batch steps, as before
+}
+```
+
+::: aisays
+"Done. The gradient check still passes, with a relative error of `r sprintf("%.0e", max(grad_check(small, X8, y8)))`."
+:::
+
+That is true. But ten runs of 100 epochs end with a loss of `r sprintf("%.2f", min(ai_runs["loss", ]))` to `r sprintf("%.2f", max(ai_runs["loss", ]))` and a training accuracy of `r round(mean(ai_runs["accuracy", ]))`% on average.
+
+::: activity
+[ ]{.timer minutes="5"} &nbsp; Groups of three.
+
+1. **(2 min)** What happens to case 17 and its label? Why is the loss close to 0.69?
+2. **(2 min)** Why does the gradient check see nothing? Which of the four cheap tests **does**?
+3. **(1 min)** Repair the code.
+:::
+
+::: notes
+- The answers are in the private lecture notes, not here.
 :::
 
 ## Explain It Without a Computer

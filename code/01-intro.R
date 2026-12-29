@@ -52,19 +52,20 @@ text(grade, b, paste0(grade, "%"), cex = 1.5, font = 2, pos = 4)
 
 # A Map of the Semester -------------------------------------------------------
 
-blk <- data.frame(from = c(1, 6, 13, 15, 16, 21, 24, 29), to = c(5, 12, 14, 15, 20, 23, 28, 29),
-  col = c("#003366", "#e36414", "#F26BAA", "grey35", "#003366", "#FFCC00", "#e36414", "grey35"),
-  top = c("Working habits", "Exact algorithms", "Heuristics", "", "Numbers and speed", "Tools", "Neural networks", ""),
+blk <- data.frame(from = c(1, 6, 13, 15, 18, 21, 24, 17, 29), to = c(5, 12, 14, 16, 20, 23, 28, 17, 29),
+  col = c("#003366", "#e36414", "#F26BAA", "#003366", "#003366", "#FFCC00", "#e36414", "grey35", "grey35"),
+  top = c("Working habits", "Exact algorithms", "Heuristics", "", "Numbers and speed", "Tools", "Neural networks", "", ""),
   sub = c("projects, tests,\nGit, complexity", "brute force, greedy,\ndynamic programming,\nbacktracking, bounds",
-          "local\nsearch,\nannealing", "Midterm\nMarch 9", "floating point,\nstability, Rcpp,\nsparse matrices", "gradients,\nclasses,\ndiagnostics",
-          "forward, loss,\nbackpropagation,\ntraining, validation", "Projects\nMay 6"),
-  low = c(0, 0, 0, 1, 0, 0, 0, 1))
+          "local\nsearch,\nannealing", "floating\npoint,\nstability", "profiling,\nRcpp, sparse\nmatrices", "gradients,\nclasses,\ndiagnostics",
+          "forward, loss,\nbackpropagation,\ntraining, validation", "Midterm\nMarch 16", "Projects\nMay 6"),
+  low = c(0, 0, 0, 0, 0, 0, 0, 1, 1))
 par(mar = c(0, 0, 0, 0))
 plot(NULL, xlim = c(0.3, 29.8), ylim = c(-2.9, 1.9), axes = FALSE, xlab = "", ylab = "")
 rect(blk$from - 0.45, 0, blk$to + 0.45, 1, col = blk$col, border = NA)
 text(1:29, 0.5, 1:29, col = ifelse(1:29 %in% 21:23, "black", "white"), cex = 1.4, font = 2)
 mid <- (blk$from + blk$to) / 2
-text(mid, 1.5, blk$top, cex = 1.55, font = 2, col = ifelse(blk$col == "#FFCC00", "black", blk$col))
+text(replace(mid, 5, 17.8), 1.5, blk$top, cex = 1.55, font = 2,      # this block starts before the midterm
+     col = ifelse(blk$col == "#FFCC00", "black", blk$col))
 segments(mid, 0, mid, -1.75 * blk$low, lwd = 2, col = "grey35")
 text(mid, -0.25 - 1.6 * blk$low, blk$sub, cex = 1.35, adj = c(0.5, 1), font = 1 + blk$low)
 

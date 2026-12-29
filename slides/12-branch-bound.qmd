@@ -130,6 +130,7 @@ source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 ::: notes
 - Pacing (one 75-min lecture, no quiz): opening and the two reasons to cut ~8 | relaxation and bound ~10 | tree animation and code ~14 | validation, the lying bound, loose and tight ~11 | group activity and its check ~15 | order, early stopping, DP or B&B ~11 | package, Python, wrap-up ~6.
 - If time is short, skip "Best First in R" and show only the results slide. Next candidate: "Choosing an Exact Method" (assign it as reading).
+- For the 5-minute activity "An AI Made It Faster", leave "Best First in R" and "Same Answer, Different Work" as reading.
 - "Explain It Without a Computer" is homework. Discuss the key in the next class.
 - Node convention as in Lecture 11: a node is a feasible partial solution that we visit, including the empty one. Infeasible children are never visited, so they are not counted.
 :::
@@ -507,6 +508,41 @@ text(16.5, med[, 6], c("full tree", "sum bound", "fractional bound"), pos = 4, x
 - Medians of 15 random instances for each n. The value is the weight plus a number from 0 to 20, so the ratios are similar and the problem is not easy.
 - The trade-off: the perfect bound is the optimum of the subproblem. It would cut everything at once, and computing it is as hard as the problem itself.
 - Our sum_bound sums again at every node. A stored cumulative sum from the right makes it O(1), as rest[] in Lecture 11.
+:::
+
+## An AI Made It Faster. Is It Still Right?
+
+```{r}
+#| include: false
+ai_floor <- function(i, room, w, v) floor(frac_bound(i, room, w, v))
+ai_old <- knapsack_bb(w, v, W); ai_new <- knapsack_bb(w, v, W, bound = ai_floor)
+stopifnot(identical(ai_old$solution, ai_new$solution))
+```
+
+**Prompt:** *Make my branch and bound for the knapsack problem faster.* The AI changes one line:
+
+```r
+ub <- val + bound(i + 1, room, w, v)
+if (i == n || floor(ub) <= best) return()           # was: ub <= best
+```
+
+::: aisays
+"Rounding the bound down cuts more branches. The answer is always still optimal."
+:::
+
+On our balloon data it visits `r ai_new$nodes` nodes instead of `r ai_old$nodes` and finds the same bag.
+
+::: activity
+[ ]{.timer minutes="5"} &nbsp; Groups of three, paper only.
+
+1. **(2 min)** Why can it be legal to round a bound **down**? Which property of the data does the argument use?
+2. **(2 min)** "Always"? Prove it in one sentence, or find **two items** that break it.
+3. **(1 min)** Which test from today would settle the question without a proof?
+:::
+
+::: notes
+- The answers are in the private lecture notes, not here.
+- The extra homework problem on rounding the bound uses the same idea. Do not assign it as well.
 :::
 
 ## Group Activity: Four Technicians, Four Repairs

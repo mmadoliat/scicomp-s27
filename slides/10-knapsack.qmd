@@ -605,7 +605,7 @@ rbind(columns = W / grid + 1, exact = knapsack_brute(w, v, W),
 - Rounding down would do the opposite: the DP could return a bag that is too heavy. The capacity here is a multiple of every grid width; otherwise it must be rounded down.
 - A finer grid gives a better answer and a larger table. For exact answers with real weights we need another idea: branch and bound in Lecture 12.
 - Values may be real numbers. Only the weights index the table.
-- Lecture 16 explains 0.3 / 0.1.
+- Lecture 15 explains 0.3 / 0.1.
 :::
 
 ## When Is a DP Table the Right Tool?

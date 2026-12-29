@@ -29,7 +29,7 @@ Neither option is easier or worth more points. You are evaluated on the quality 
 
 # Format and Timeline
 
-- Groups of **2 or 3** students. All members are responsible for understanding the entire project.
+- Groups of **2 or 3** students. With eight students in the class we plan **three groups**: two groups of three and one pair. All members are responsible for understanding the entire project.
 - Work in **one GitHub repository** per group. The commit history shows how the work was shared.
 - Each group also sends **at least one pull request** to the class package [SciComp](https://github.com/mmadoliat/SciComp) before the checkpoint: a missing test, a clearer error message, a better example, or a faster implementation.
 
@@ -38,7 +38,7 @@ Neither option is easier or worth more points. You are evaluated on the quality 
 | Groups | Send Dr. Maadooliat your **team name and member list**. | **[Friday, Feb 12, 11:59 PM]{.red}** |
 | Proposal | Submit a **one-page PDF** on D2L. | **[Friday, Mar 12, 11:59 PM]{.red}** |
 | Checkpoint | Submit the link to your repository with **a working first algorithm and at least three tests**. | **[Friday, Apr 16, 11:59 PM]{.red}** |
-| Presentation | Present in class; every member speaks. Slides are due before class. | **[Thursday, May 6, in class]{.red}** |
+| Presentation | Present in class, **25 minutes per group** including questions; every member speaks. Slides are due before class. | **[Thursday, May 6, in class]{.red}** |
 | Report and repository | Submit the report and the final repository link. | **[Friday, May 7, 11:59 PM]{.red}** |
 
 ## Late Penalties
@@ -90,7 +90,7 @@ You may propose another topic. Choose a scope that is manageable in the time ava
 
 # Presentation
 
-Each group has about **15 minutes**, followed by **3–5 minutes for questions**; the exact time depends on the number of groups. Every member must present a meaningful part. A clear presentation usually follows this sequence:
+Each group has a slot of **25 minutes**: about **18 minutes** for the presentation, **5 minutes for questions**, and 2 minutes to change over to the next group. Three groups fill the 75 minutes, so we have to start and stop on time. Every member must present a meaningful part. A clear presentation usually follows this sequence:
 
 1. **Problem:** what is being computed, and why does it matter?
 2. **Algorithms:** the idea of each method, on a small example that the audience can follow.

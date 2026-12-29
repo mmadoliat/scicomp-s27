@@ -224,7 +224,7 @@ softmax <- function(Z) {                    # one row per case
 round(softmax(z_big), 4)
 ```
 
-- Lecture 16 again: `exp(1000)` is `Inf`, and `Inf / Inf` is `NaN`. One `NaN` spoils the whole gradient.
+- Lecture 15 again: `exp(1000)` is `Inf`, and `Inf / Inf` is `NaN`. One `NaN` spoils the whole gradient.
 
 ::: notes
 - Ask why recycling is correct here and was wrong for the bias in Lecture 24: apply(Z, 1, max) has one value per ROW, and R recycles down the columns, so row i gets the i-th value.
@@ -321,7 +321,7 @@ cross_entropy_scores(rbind(c(0, 800)), y = 1)
 - That is why libraries ask for the **scores**, not the probabilities, in their cross-entropy function.
 
 ::: notes
-- Same trick as in Lecture 16 (log-sum-exp). Combining two unstable steps, exp then log, into one stable step is a general habit.
+- Same trick as in Lecture 15 (log-sum-exp). Combining two unstable steps, exp then log, into one stable step is a general habit.
 :::
 
 ## Accuracy Is a Staircase

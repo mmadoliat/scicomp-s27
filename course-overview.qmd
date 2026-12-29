@@ -11,7 +11,7 @@ You can find the course syllabus [here](/course-syllabus.html) and the course sc
 | Meeting      | Location | Time                                        |
 |--------------|----------|---------------------------------------------|
 | Lecture      | CU 208   | Tue & Thur 2:00 - 3:15 pm                   |
-| Final Exam   | TBA      | Mon, May 10, 10:30 am - 12:30 pm            |
+| Final Exam   | CU 208   | Mon, May 10, 10:30 am - 12:30 pm            |
 | Office Hours | CU 351   | Tue 12:20 - 1:50 pm and Thur 9:30 - 11:00 am |
 
 ## The course in one table
@@ -20,8 +20,8 @@ You can find the course syllabus [here](/course-syllabus.html) and the course sc
 |:-----|:--------:|:---------|
 | I. Scientific Programming and Reproducibility | 1 - 5 | How do we write computations that others can trust, rerun, and time? |
 | II. Fundamental Algorithmic Methods | 6 - 14 | How do we solve a discrete problem exactly, or well enough? |
-| Midterm | 15 | |
-| III. Reliable and Efficient Scientific Computation | 16 - 21 | Why does correct mathematics give wrong or slow answers, and what can we do about it? |
+| III. Reliable and Efficient Scientific Computation | 15, 16, 18 - 21 | Why does correct mathematics give wrong or slow answers, and what can we do about it? |
+| Midterm: Tuesday, March 16, in class, on Lectures 1 - 14 | 17 | |
 | IV. Scientific Software and Diagnostics | 22 - 23 | How do we turn an algorithm into a tool, and a plot into evidence? |
 | V. Neural-Network Computation | 24 - 28 | What does a neural network compute, and how do we check it? |
 | Project presentations | 29 | |

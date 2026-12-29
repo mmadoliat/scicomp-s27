@@ -131,6 +131,7 @@ source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 ::: notes
 - Pacing (Tuesday: 10 minutes of quiz, 65 minutes of content): rmse opening and goals ~6 | contracts and messages ~9 | tolerances ~7 | testthat, first_bad and bisection animation ~12 | oracle and mutants ~9 | five debugging steps and shrinking ~5 | group activity and check ~14 | wrap-up ~3.
 - There are more slides than minutes. This plan leaves out "The Mutant That Gives Correct Answers", "Read the Traceback" and "Stop the Program and Look Around"; all three are good reading. The last frame of the mutant animation tells the story of the first one.
+- For the 5-minute activity "An AI Wrote This", leave "Five Steps, in This Order" and "Shrink the Failing Input" as reading.
 - "Explain It Without a Computer" is homework, to be discussed at the start of Lecture 4.
 :::
 
@@ -270,7 +271,7 @@ $$\texttt{all.equal(x, y)}:\qquad \frac{\text{mean}\,|x_i-y_i|}{\text{mean}\,|x_
 
 ::: notes
 - When the reference is itself smaller than the tolerance, all.equal() switches from relative to absolute difference: 1e-10 is less than 1.5e-8, so "equal". Two p-values, 1e-10 and 2e-10, count as equal. Compare logs, or scale first.
-- Lecture 16 opens the box: bits, machine epsilon, cancellation.
+- Lecture 15 opens the box: bits, machine epsilon, cancellation.
 :::
 
 ## A Tolerance Is a Claim
@@ -767,6 +768,32 @@ sapply(sabotage, function(f) !c(
 - A true property is not automatically a useful test. Ask what wrong function would violate it.
 - The missing fifth test is the invalid input: expect_error(trim_mean(1:4, 2)).
 - Try == instead of near(): the shift test then "catches" off_by_1, but only because of rounding error. Right verdict, wrong reason.
+:::
+
+## An AI Wrote This. Is It Right?
+
+**Prompt:** *Write an R function for the length of the longest rainy period. The input has one TRUE or FALSE per day.*
+
+```{r}
+longest_rain <- function(rain) max(rle(rain)$lengths)
+longest_rain(c(TRUE, TRUE, TRUE, FALSE, TRUE))      # 3 is correct
+```
+
+- `rle()` cuts a vector into runs of equal values. `$lengths` are the lengths of the runs.
+
+::: activity
+[ ]{.timer minutes="5"} &nbsp; The same groups.
+
+1. **(1 min)** Write the contract: what comes out, for **every** legal input?
+2. **(3 min)** Write two inputs and work out the correct answers **by hand**. Try to make the function fail.
+3. **(1 min)** Run them. Your verdict: keep, repair, or reject?
+:::
+
+In this course some AI answers are right and some are wrong. You decide, **with evidence**.
+
+::: notes
+- First of four short "Is the AI right?" activities (Lectures 3, 12, 16, 27). The answers are in the private lecture notes, not here.
+- Collect the hand-made inputs on the board before anybody runs them.
 :::
 
 ## Explain It Without a Computer

@@ -481,7 +481,7 @@ A definition with zero or several solutions is not ready for a computer. Fix the
 ::: notes
 - Left: the total rank is no longer 1, it decays to 0. The only solution of r = Pr on this web is r = 0.
 - Right: the answer depends on where the surfer starts. A surfer who starts on page 1 is also periodic: the distribution never settles.
-- Connection with Lecture 17: an ill-posed problem cannot be saved by a stable algorithm.
+- Connection with Lecture 16: an ill-posed problem cannot be saved by a stable algorithm.
 :::
 
 ## The Repair: Get Bored and Jump

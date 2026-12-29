@@ -1,8 +1,8 @@
-"""MSSC 6000, Lecture 17: conditioning, stability and validation (Python supplement).
+"""MSSC 6000, Lecture 16: conditioning, stability and validation (Python supplement).
 
 Condition numbers by perturbation, residual versus error, a stable quadratic
 formula, a recurrence in two directions, the best finite-difference step, and
-the convergence-order test. Run with:  python 17-conditioning.py
+the convergence-order test. Run with:  python 16-conditioning.py
 """
 import math
 import numpy as np

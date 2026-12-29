@@ -579,7 +579,7 @@ sapply(c(sd_0.01 = 0.01, sd_ours = sqrt(2 / 100), sd_1 = 1), signal_size)
 - The size stays about the same from layer to layer when $\tfrac{1}{2}\,d\,\var(w)=1$, that is $\mathrm{sd}(w)=\sqrt{2/d}$.
 
 ::: alert
-Too small and the signal vanishes, too large and it explodes: repeated multiplication is unforgiving (Lecture 16). The formula in `nn_init()` is a one-line variance calculation.
+Too small and the signal vanishes, too large and it explodes: repeated multiplication is unforgiving (Lecture 15). The formula in `nn_init()` is a one-line variance calculation.
 :::
 
 ## Count the Parameters

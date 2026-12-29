@@ -1,7 +1,7 @@
-"""MSSC 6000, Lecture 16: floating-point computation (Python supplement).
+"""MSSC 6000, Lecture 15: floating-point computation (Python supplement).
 
 The bits of a double, gaps between doubles, cancellation, compensated (Kahan)
-summation and Welford's one-pass variance. Run with:  python 16-floating-point.py
+summation and Welford's one-pass variance. Run with:  python 15-floating-point.py
 """
 import math
 import struct

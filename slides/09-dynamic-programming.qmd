@@ -281,7 +281,7 @@ data.frame(naive = fib_naive(20), memo = fib_memo(20), F_80 = fib_memo(80))
 
 ::: notes
 - Ask why not a plain list. Next slide.
-- F_80 = 23416728348467685 is larger than 2^53, so a double may no longer hold every such integer exactly. Leave that as a teaser for Lecture 16.
+- F_80 = 23416728348467685 is larger than 2^53, so a double may no longer hold every such integer exactly. Leave that as a teaser for Lecture 15.
 :::
 
 ## A Notebook Nobody Shares
@@ -806,7 +806,7 @@ Our `cut_series()` recomputes every $S(i,j)$ from scratch in $O(n)$ time. What i
 - **Divide and conquer** (Lecture 8) splits into **separate** subproblems. **DP** is for subproblems that are **shared**.
 
 ::: notes
-- True cost: n^2 / 2 pairs, O(n) for each, so O(n^3). Repair with prefix sums: S(i, j) = Q_j - Q_{i-1} - (P_j - P_{i-1})^2 / (j - i + 1), where P and Q are the cumulative sums of y and y^2. Then each S costs O(1). (Numerically one centers y first: Lecture 16.)
+- True cost: n^2 / 2 pairs, O(n) for each, so O(n^3). Repair with prefix sums: S(i, j) = Q_j - Q_{i-1} - (P_j - P_{i-1})^2 / (j - i + 1), where P and Q are the cumulative sums of y and y^2. Then each S costs O(1). (Numerically one centers y first: Lecture 15.)
 :::
 
 ## Explain It Without a Computer

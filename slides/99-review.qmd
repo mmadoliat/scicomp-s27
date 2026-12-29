@@ -160,7 +160,7 @@ Your reader grades what is on the paper. An algorithm that is explained clearly,
 | 9-10 | coins, knapsack | table of subproblems | **dynamic programming**, $O(nW)$ | index 0 is row 1 | oracle, traceback |
 | 11-12 | queens, knapsack | tree of partial solutions | **backtracking**, with bounds | an invalid bound | same without pruning |
 | 13-14 | tours, assignments | state and tweak | **hill climbing, annealing** | losing the best state | many seeds, bounds |
-| 16-17 | sums, $\mathbf{A}\bx=\mathbf{b}$ | binary floating point | **Kahan, Welford**, stable forms | cancellation, `==` | residual, condition no. |
+| 15-16 | sums, $\mathbf{A}\bx=\mathbf{b}$ | binary floating point | **Kahan, Welford**, stable forms | cancellation, `==` | residual, condition no. |
 | 18-19 | slow, correct code | matrices, C++ | same order, smaller constant | no profiling | same as slow code |
 | 20 | PageRank | sparse matrix | **power iteration**, $O(\text{nnz})$ a step | dangling pages | sums to 1, residual |
 | 21 | smooth minimization | vector in $\R^p$ | **gradient descent**, momentum | step size | numerical gradient |

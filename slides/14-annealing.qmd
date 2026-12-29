@@ -130,7 +130,7 @@ source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 ::: notes
 - Pacing (75 min, Thursday, no quiz): stuck climber and the Metropolis rule ~12 | algorithm, code, animation ~14 | Boltzmann example ~10 | design decisions ~12 | group activity and check ~16 | fair comparison ~6 | wrap-up and midterm checklist ~5.
 - If time is short, skip "Cooling Moves the Mass" and "Five Classic Bugs" (both work as reading).
-- This is the last lecture before the midterm. Leave the checklist on the screen at the end.
+- The midterm (Tuesday, March 16) covers the lectures up to this one. Leave the checklist on the screen at the end, and say that Lectures 15 and 16 come before the exam but are not on it.
 :::
 
 ## A Climber in the Wrong Valley
@@ -842,7 +842,7 @@ def simulated_anneal(init, score, tweak, rng, temp0, cooling=0.995, max_iter=10_
 - `best = current` stores a **reference**, not a copy. That is safe only because `tweak` returns a **new** object (Lecture 13).
 - The full script is `python/14-annealing.py`; it repeats the Boltzmann check and the TSP comparison.
 
-## Midterm on Tuesday, March 9: Checklist
+## Midterm on Tuesday, March 16: Checklist
 
 Closed book, on paper, lectures 1 to 14. For a **new** problem, can you ...
 
@@ -871,10 +871,10 @@ Redo every "Explain It Without a Computer" slide on paper, with a timer and with
 - Compare methods at the **same budget** and over many runs.
 
 ::: prep
-**First: the midterm (Tuesday, March 9).** Use the checklist on the previous slide.
-
-**Then: floating-point computation (Lecture 16).** Read the section linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+**Next: floating-point computation (Lecture 15; it starts with a quiz).** Read the section linked on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
 
 1. Why is `0.1 + 0.2 == 0.3` `FALSE` in R?
 2. How far is the next larger double from 1? And from 1,000,000?
+
+**The midterm is on Tuesday, March 16**, on Lectures 1 to 14. Start with the checklist on the previous slide.
 :::

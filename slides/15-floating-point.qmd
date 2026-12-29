@@ -83,7 +83,7 @@ knitr::opts_chunk$set(
     fig.align = "center",
     out.width = "100%",
     fig.retina = 3,
-    fig.path = "./images/16-floating-point/",
+    fig.path = "./images/15-floating-point/",
     message = FALSE,
     warning = FALSE,
     global.par = TRUE
@@ -120,7 +120,7 @@ ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
 source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 ```
 
-# Lecture 16: Floating-Point Computation
+# Lecture 15: Floating-Point Computation
 
 <h2> Real numbers on a finite machine: bits, gaps and rounding </h2>
 <h2> Cancellation: where digits disappear, how to rewrite </h2>
@@ -128,9 +128,8 @@ source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 <h2> Comparing computed numbers without fooling yourself </h2>
 
 ::: notes
-- Pacing (75 min, Thursday, no quiz; first class after the midterm): opening ~5 | bits, toy computer, spacing ~17 | integers, incidents, comparing ~9 | overflow and log-sum-exp ~6 | cancellation and rewriting ~10 | group activity + check ~13 | Kahan and Welford ~11 | wrap-up ~4.
-- If time is short, skip "Integers Have Limits Too" and "Two Real Incidents" (both read well alone).
-- Return the midterms at the end of class, not at the beginning.
+- Pacing (75 min; Tuesday, so the first 10 minutes are the quiz): quiz ~10 | opening ~5 | bits, toy computer, spacing ~15 | comparing ~4 | overflow and log-sum-exp ~5 | cancellation and rewriting ~9 | group activity + check ~13 | Kahan and Welford ~10 | wrap-up ~4.
+- This plan leaves out "Integers Have Limits Too" and "Two Real Incidents" (both read well alone).
 :::
 
 ## A Standard Deviation of NaN
@@ -520,7 +519,7 @@ The subtraction is innocent: for $b/2\le a\le 2b$ it is computed **without any e
 
 ::: notes
 - Write 1.23457 - 1.23412 = 0.00045 on the board and cross out the leading digits.
-- The factor (|a| + |b|) / |a - b| is the amplification. On Tuesday we will call it a condition number.
+- The factor (|a| + |b|) / |a - b| is the amplification. In Lecture 16 we will call it a condition number.
 - The exact-subtraction fact is Sterbenz's lemma. The name is not needed for the exam, the idea is.
 :::
 
@@ -843,10 +842,10 @@ A pocket computer stores numbers with **4 significant decimal digits** and round
 - 3. The iterates may alternate between neighboring doubles and never hit the exact value. Stop when the change is below atol + rtol times the size of the iterate, and always add a maximum number of iterations.
 :::
 
-## Into the Package: `SciComp` 0.0.16
+## Into the Package: `SciComp` 0.0.15
 
 ::: checkpoint
-Three functions and their tests move from today's slides into `R/lec16-floating.R`:
+Three functions and their tests move from today's slides into `R/lec15-floating.R`:
 
 - `float_bits(x)`: sign, exponent and fraction bits of one number
 - `sum_kahan(x)`: compensated summation
@@ -863,7 +862,7 @@ test_that("the variance does not change when the data are shifted", {
 })
 ```
 
-- We test an **invariant**: shifting the data must not change the variance. More of this on Tuesday.
+- We test an **invariant**: shifting the data must not change the variance. More of this in Lecture 16.
 - `expect_equal()` compares with a tolerance, `expect_identical()` compares bits.
 
 ## The Same Idea in Python
@@ -889,7 +888,7 @@ print(sum_kahan(x) - math.fsum(x))          # 0.0
 
 - `math.fsum()` returns the correctly rounded sum: a ready-made oracle for the test.
 - Python's own `sum()` has used compensated summation for floats since version 3.12.
-- The full script, with Welford and the bits of a double, is `python/16-floating-point.py`.
+- The full script, with Welford and the bits of a double, is `python/15-floating-point.py`.
 
 ## Summary
 
@@ -899,7 +898,7 @@ print(sum_kahan(x) - math.fsum(x))          # 0.0
 - Work on the **log scale** when probabilities multiply; compare with **tolerances**.
 
 ::: prep
-**Conditioning, stability and validation (Lecture 17, with a quiz).** Use the reading on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+**Conditioning, stability and validation (Lecture 16).** Use the reading on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
 
 1. The system $x+y=2,\ \ x+1.01y=2.01$ has the solution $(1,1)$. Change $2.01$ to $2.02$. What is the new solution?
 2. What is the residual of an approximate solution $\hat{x}$ of $Ax=b$? Do you need the true solution to compute it?

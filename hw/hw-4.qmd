@@ -4,7 +4,7 @@ subtitle: "Due Friday, April 9, 11:59 pm on D2L"
 editor: visual
 ---
 
-**Covers** Lectures 16 to 20. **Package:** SciComp 0.0.19 or later ([how to update](../scicomp-package.html)); you also need `bench` and a working C++ compiler. **Total:** 100 points, about 3 to 4 hours. You can do Problems 1 (a) to (d) and 3 right after the break; Problem 2 needs Lecture 19.
+**Covers** Lectures 15 to 20. **Package:** SciComp 0.0.19 or later ([how to update](../scicomp-package.html)); you also need `bench` and a working C++ compiler. **Total:** 100 points, about 3 to 4 hours. You can do Problems 1 (a) to (d) and 3 right after the break; Problem 2 needs Lecture 19.
 
 **Submit on D2L:** one rendered Quarto document (HTML with `embed-resources: true`, or PDF) with your answers, code, and figures, and in its first line the link to your GitHub homework repository with the functions in `R/`, the C++ file in `src/`, and the tests in `tests/`.
 

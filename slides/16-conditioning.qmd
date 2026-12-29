@@ -83,7 +83,7 @@ knitr::opts_chunk$set(
     fig.align = "center",
     out.width = "100%",
     fig.retina = 3,
-    fig.path = "./images/17-conditioning/",
+    fig.path = "./images/16-conditioning/",
     message = FALSE,
     warning = FALSE,
     global.par = TRUE
@@ -120,7 +120,7 @@ ggplot2::theme_set(ggplot2::theme_bw(base_size = 16))
 source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 ```
 
-# Lecture 17: Conditioning, Stability, Validation
+# Lecture 16: Conditioning, Stability, Validation
 
 <h2> Is the problem sensitive, or is the algorithm bad? </h2>
 <h2> Condition numbers, forward error and backward error </h2>
@@ -128,7 +128,7 @@ source("R/stepper.R")          # step-by-step animations (opts.label: anim)
 <h2> A checklist for trusting a number that a computer gives you </h2>
 
 ::: notes
-- Pacing (Tuesday, 75 min; last class before spring break): quiz ~10 | two labs + animation ~8 | condition numbers ~9 | forward, backward, residual ~10 | better algorithms ~13 | group activity + check ~15 | checklist, package, wrap-up ~10.
+- Pacing (75 min, Thursday, no quiz): two labs + animation ~8 | condition numbers ~11 | forward, backward, residual, with the 5-minute activity ~15 | better algorithms ~14 | group activity + check ~15 | checklist, package, wrap-up ~7 | questions about the midterm ~5.
 - If time is short, skip "Least Squares: Leave It to QR" (it returns in the regression courses) and "Measure the Sensitivity Yourself".
 :::
 
@@ -175,7 +175,7 @@ By the end of the lecture you should be able to
 5. write a short **validation plan** for a numerical result.
 
 ::: alert
-Last Thursday we asked how large **one** rounding error is. Today we ask **how much it grows** on the way to the answer, and who is responsible.
+In Lecture 15 we asked how large **one** rounding error is. Today we ask **how much it grows** on the way to the answer, and who is responsible.
 :::
 
 # Is It the Problem or the Algorithm?
@@ -240,7 +240,7 @@ kable(tab, align = "lllll")
 If $\kappa\approx 10^k$, you lose about $k$ digits, even if every operation is perfect.
 :::
 
-- The last row is the cancellation of Lecture 16: **subtracting close numbers is ill conditioned**.
+- The last row is the cancellation of Lecture 15: **subtracting close numbers is ill conditioned**.
 
 ::: notes
 - Derive kappa in one line: Delta y is about f'(x) Delta x; divide by f(x) and multiply and divide by x.
@@ -406,6 +406,35 @@ A bound of $10^{-k}$ promises about $k$ correct digits. A bound near 1 promises 
 - All norms here are 1-norms, so that they match rcond().
 :::
 
+## An AI Checked Its Own Answer
+
+```{r}
+#| include: false
+ai <- local({
+  A <- hilbert(10); b <- rowSums(A); x <- solve(A, b)
+  c(residual = norm2(b - A %*% x) / norm2(b), kappa = kappa(A, exact = TRUE))
+})
+```
+
+A lab asks an AI to solve a linear system with 10 equations. This is the report:
+
+::: aisays
+"I solved the system with `solve(A, b)`. The relative residual is `r sprintf("%.1e", ai[["residual"]])`, **so** the solution is correct to about 16 digits. I ran the code a second time and got exactly the same numbers, **so** the solution is verified."
+:::
+
+::: activity
+[ ]{.timer minutes="5"} &nbsp; Groups of three.
+
+1. **(2 min)** Both measurements are true. Which of the two conclusions follow from them?
+2. **(1 min)** You may ask for **one** more number. Which one?
+3. [**(2 min)** `kappa(A, exact = TRUE)` is `r sprintf("%.1e", ai[["kappa"]])`. How many digits do you believe? Describe a second check that could expose the problem.]{.fragment}
+:::
+
+::: notes
+- Question 3 appears with a click, because it gives away the answer to question 2.
+- The answers are in the private lecture notes, not here.
+:::
+
 # Same Problem, Better Algorithm
 
 ## The Quadratic Formula, Done Right
@@ -445,7 +474,7 @@ The problem is well conditioned: both roots barely move when the coefficients ch
 :::
 
 ::: notes
-- Ask for a third method: rationalize as in Lecture 16, x = -2c / (b + sqrt(b^2 - 4ac)). This is the same formula as c / q.
+- Ask for a third method: rationalize as in Lecture 15, x = -2c / (b + sqrt(b^2 - 4ac)). This is the same formula as c / q.
 - What remains: cancellation inside b^2 - 4ac when the roots are nearly equal. That part is the problem's fault: a nearly double root is ill conditioned.
 - The package version also handles complex roots and a = 0 with an error message.
 :::
@@ -741,10 +770,10 @@ Two sensors measure a mixture of two gases with concentrations $c_1$ and $c_2$. 
 - 4. Repeat with perturbed readings; check that concentrations are nonnegative and have a plausible total; measure a prepared mixture with known concentrations.
 :::
 
-## Into the Package: `SciComp` 0.0.17
+## Into the Package: `SciComp` 0.0.16
 
 ::: checkpoint
-Two functions and their tests move from today's slides into `R/lec17-conditioning.R`:
+Two functions and their tests move from today's slides into `R/lec16-conditioning.R`:
 
 - `quadratic_roots(a, b, c)`: stable formula, real or complex roots
 - `solve_report(A, b)`: solution, relative residual, reciprocal condition number and error bound
@@ -786,7 +815,7 @@ print(residual, kappa, abs(x - 1).max(), bound)
 
 - `np.linalg.solve(A, b)` is to be preferred to `np.linalg.inv(A) @ b`, for the same reasons as in R.
 - NumPy does **not** stop for a nearly singular matrix, so checking the condition number is your job.
-- The full script is `python/17-conditioning.py`.
+- The full script is `python/16-conditioning.py`.
 
 ## Summary
 
@@ -796,7 +825,9 @@ print(residual, kappa, abs(x - 1).max(), bound)
 - Validate with **several different** checks, and perturb the data at least once.
 
 ::: prep
-**Vectorization, benchmarking and profiling (Lecture 18, first class after the break, with a quiz).** Use the reading on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
+**First: the midterm (Tuesday, March 16, in class, Lectures 1 to 14).** The checklist is at the end of the Lecture 14 deck.
+
+**Then: vectorization, benchmarking and profiling (Lecture 18, first class after the break, with a quiz).** Use the reading on the [prep page](https://mmadoliat.github.io/scicomp-s27/prep.html) and be ready to answer:
 
 1. A program spends 60 s in step A and 40 s in step B. You make step A three times faster. What is the new total time, and what is the speedup?
 2. After `y <- x`, how many copies of the data are in memory? And after `y[1] <- 0`?

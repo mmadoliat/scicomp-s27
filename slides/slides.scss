@@ -519,3 +519,12 @@ width: 200px;
 html.print-pdf .stepper-bar { display: none; }
 html.print-pdf .stepper-frames img.stepper-frame { display: none; }
 html.print-pdf .stepper-frames img.stepper-frame:last-child { display: block; }
+
+/* What an AI assistant said (short activities in Lectures 12, 16, 27) */
+.reveal .aisays {
+  border-left: 8px solid #003366;
+  background: #f3f6fa;
+  padding: .35em .8em;
+  margin: .3em 0;
+  font-style: italic;
+}
